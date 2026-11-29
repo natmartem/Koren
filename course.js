@@ -36,11 +36,11 @@ path: [
  "t:describe:1","t:describe:2","p:moy-tvoy:adj","p:moy-tvoy:pl",
  "t:food","t:verbs:1","p:acc-masc","p:acc-fem","t:home",
  "p:v-prep","r:kot",
- "t:verbs:2","t:verbs:3","p:ya-form","p:ya-form:i","p:chunks","p:acc-masc:pron","r:kitchen",
+ "t:verbs:2","t:verbs:3","p:ya-form","p:ya-form:i","p:chunks","p:acc-masc:pron","p:ty-vy","r:kitchen",
  "p:ya-form:inf","r:razgovor","t:city","p:v-prep:to","r:amira","p:moy-tvoy:this","t:days:1","t:describe:3","r:walk","r:pharmacy",
- "p:v-prep:tricky","t:transport","r:metro","p:chunks:more",
+ "p:v-prep:tricky","t:transport","p:idu-edu","r:metro","p:chunks:more","p:with",
  "p:nravitsya","r:flat","p:nravitsya:state",
- "t:work","t:days:2","p:u-menya","r:family","r:grandma","p:u-menya:net","r:commute","r:neighbour","t:body","r:doctor",
+ "t:work","p:with:job","t:days:2","p:u-menya","r:family","r:grandma","p:u-menya:net","r:commute","r:neighbour","t:body","r:doctor",
  "t:numbers","p:numbers","p:numbers:age","r:bodyread","t:shop","r:keys","r:cafe","r:market","p:ya-form:imp","t:monopoly","r:monopoly","r:taxi","r:airport",
  "t:days","p:acc-fem:days","r:week","r:day","t:months","r:seasons","r:year","r:birthdays","p:acc-fem:tricky",
  "p:tion","p:ism-ist","p:logy","t:ideas","p:tion:sion","r:brat","r:tourist","r:discussion","r:optimist",
@@ -176,6 +176,60 @@ principles: [
   ["Здра́вствуйте! … , пожа́луйста!","чита́ть","Чита́йте","Чита́й","Чита́ете","Чита́ть","Hello! Read, please!","مرحبًا! اقرئي من فضلك!","imp"],
   ["Ты хо́чешь дом? … !","покупа́ть","Покупа́й","Покупа́ешь","Покупа́ет","Покупа́ть","You want the house? Buy it!","تريدين البيت؟ اشتريه!","imp"],
   ["Э́то моя́ у́лица. … аре́нду!","плати́ть","Плати́","Пла́тишь","Пла́тит","Плати́ть","This is my street. Pay the rent!","هذا شارعي. ادفعي الإيجار!","imp"]
+ ]},
+
+{id:"ty-vy", kind:"grammar", drill:"form",
+ en:"ты and вы: a friend, or polite", ar:"ты وвы: للمقرّبين أو للاحترام",
+ can:{en:"Talk to a friend and to a stranger the right way", ar:"تخاطب⟦ين|⟧ الصديقة والغريب بالطريقة المناسبة"},
+ body:{
+  en:`<p>Russian has two “you”. {ты} is for one person you're close to: a friend, family, a child, a cat. {вы} is for everyone else: a stranger, a teacher, a doctor, someone older. {вы} is also “you all”: {Ма́ма, па́па, вы до́ма?}</p>
+<ul><li>{Приве́т! Как тебя́ зову́т?} · {Здра́вствуйте! Как вас зову́т?}</li><li>{ты зна́ешь} · {вы зна́ете}, even to one person</li><li>your: {твой}, {твоя́} · {ваш}, {ва́ша}, {ва́ше}, {ва́ши}</li></ul>
+<p>Listen for {-те}: {Здра́вствуйте}, {Извини́те}, {Повтори́те} all end in the вы ending. Not sure? Start with {вы}. To switch, ask {Мо́жно на ты?}</p>`,
+  ar:`<p>في الروسية «أنت» اثنتان. {ты} لشخص واحد قريب منك: صديقة، أحد أفراد العائلة، طفل، قطة. و{вы} لكل من عداهم: الغريب، المعلّمة، الطبيب، من هو أكبر سنًّا. و{вы} تعني أيضًا «أنتم»: {Ма́ма, па́па, вы до́ма?} أمي، أبي، هل أنتما في البيت؟</p>
+<ul><li>{Приве́т! Как тебя́ зову́т?} أهلًا! ما اسمك؟ · {Здра́вствуйте! Как вас зову́т?} مرحبًا! ما اسم حضرتك؟</li><li>{ты зна́ешь} · {вы зна́ете}، حتى لشخص واحد</li><li>«ـك»: {твой}، {твоя́} · {ваш}، {ва́ша}، {ва́ше}، {ва́ши}</li></ul>
+<p>انتبه⟦ي|⟧ إلى {-те}: {Здра́вствуйте} و{Извини́те} و{Повтори́те} كلها تنتهي بنهاية вы. لست⟦ِ|⟧ متأكد⟦ة|⟧؟ ⟦ابدئي|ابدأ⟧ بـ{вы}. وللانتقال إلى ты اسأل⟦ي|⟧: {Мо́жно на ты?}</p>`},
+ bridge:{
+  en:`Like <ar>أنتِ</ar> / <ar>أنتَ</ar> next to <ar>حضرتك</ar>: one word for closeness, one for respect. English had this too: “thou” was for friends, and “you”, once a plural, was the polite one, just like {вы}.`,
+  ar:`مثل <ar>أنتِ</ar> / <ar>أنتَ</ar> إلى جانب <ar>حضرتك</ar>: كلمة للقرب وكلمة للاحترام. وكانت الإنجليزية كذلك: thou للأصدقاء، وyou، وكانت للجمع، للاحترام، تمامًا مثل {вы}.`},
+ ex:[["Приве́т! Как тебя́ зову́т?","Hi! What's your name?","أهلًا! ما اسمك؟"],["Здра́вствуйте! Как вас зову́т?","Hello! What's your name? (polite)","مرحبًا! ما اسم حضرتك؟"],["Ма́ма, па́па, вы до́ма?","Mum, Dad, are you home?","أمي، أبي، هل أنتما في البيت؟"],["Мо́жно на ты?","Can we say ты to each other?","هل يمكن أن نتخاطب بـ«ты»؟"]],
+ items:[
+  ["Приве́т! Как … зову́т?","","тебя́","вас","меня́","его́","Hi! What's your name? (to a friend)","أهلًا! ما اسمك؟ (لصديقة)"],
+  ["Здра́вствуйте! Как … зову́т?","","вас","тебя́","меня́","её","Hello! What's your name? (polite)","مرحبًا! ما اسم حضرتك؟"],
+  ["Здра́вствуйте! Э́то … су́мка?","","ва́ша","твоя́","ваш","твой","Hello! Is this your bag? (polite)","مرحبًا! هل هذه حقيبة حضرتك؟"],
+  ["Ами́ра, э́то … су́мка?","","твоя́","ва́ша","твой","ваш","Amira, is this your bag?","أميرة، هل هذه حقيبتك؟"],
+  ["Андре́й, э́то … телефо́н?","","твой","ваш","твоя́","ва́ша","Andrey, is this your phone?","أندريه، هل هذا هاتفك؟"],
+  ["Здра́вствуйте! Э́то … телефо́н?","","ваш","твой","ва́ша","твоя́","Hello! Is this your phone? (polite)","مرحبًا! هل هذا هاتف حضرتك؟"],
+  ["Ма́ма, па́па, … до́ма?","","вы","ты","они́","мы","Mum, Dad, are you home?","أمي، أبي، هل أنتما في البيت؟"],
+  ["Ма́ма, … до́ма?","","ты","вы","она́","мы","Mum, are you home?","أمي، هل أنتِ في البيت؟"],
+  ["Здра́вствуйте! … говори́те по-англи́йски?","","Вы","Ты","Мы","Они́","Hello! Do you speak English? (polite)","مرحبًا! هل تتكلّم حضرتك الإنجليزية؟"]
+ ]},
+
+{id:"idu-edu", kind:"grammar", drill:"form",
+ en:"иду́ or е́ду: on foot or riding", ar:"иду́ أم е́ду: مشيًا أم راكبًا",
+ can:{en:"Say how you're going: on foot, or by bus, metro, car", ar:"تقول⟦ين|⟧ كيف تذهب⟦ين|⟧: مشيًا، أم بالحافلة أو المترو أو السيارة"},
+ body:{
+  en:`<p>English “go” covers everything. Russian asks: on foot, or riding something?</p>
+<ul><li>On foot, {идти́}: {я иду́}, {ты идёшь}, {она́ идёт}, {мы идём}, {вы идёте}, {они́ иду́т}</li>
+<li>Riding a bus, the metro, a car, a bike, a train, {е́хать}: {я е́ду}, {ты е́дешь}, {она́ е́дет}, {мы е́дем}, {вы е́дете}, {они́ е́дут}</li></ul>
+<p>{Я иду́ домо́й пешко́м.} {Я е́ду на метро́.} Another city always means riding: {Мы е́дем в Москву́.}</p>`,
+  ar:`<p>«go» الإنجليزية تصلح لكل شيء. أما الروسية فتسأل: مشيًا أم راكبًا؟</p>
+<ul><li>مشيًا، {идти́}: {я иду́}، {ты идёшь}، {она́ идёт}، {мы идём}، {вы идёте}، {они́ иду́т}</li>
+<li>بالحافلة أو المترو أو السيارة أو الدراجة أو القطار، {е́хать}: {я е́ду}، {ты е́дешь}، {она́ е́дет}، {мы е́дем}، {вы е́дете}، {они́ е́дут}</li></ul>
+<p>{Я иду́ домо́й пешко́м.} أعود إلى البيت مشيًا. {Я е́ду на метро́.} أذهب بالمترو. والمدينة الأخرى تعني الركوب دائمًا: {Мы е́дем в Москву́.} نذهب إلى موسكو.</p>`},
+ bridge:{
+  en:`Arabic <ar>راح</ar> and <ar>ذهب</ar>, like English “go”, don't care how you travel. Arabic does have a riding verb, <ar>ركب</ar>: {е́хать} is “go, riding”, and Russian uses it for every trip on wheels.`,
+  ar:`<ar>راح</ar> و<ar>ذهب</ar>، مثل go الإنجليزية، لا تهتمّ بطريقة الذهاب. وفي العربية فعل للركوب، <ar>ركب</ar>: {е́хать} هو «ذهب راكبًا»، والروسية تستخدمه لكل رحلة على عجلات.`},
+ ex:[["Я иду́ пешко́м.","I'm walking.","أمشي."],["Я е́ду на метро́.","I'm going by metro.","أذهب بالمترو."],["Мы е́дем в Москву́.","We're going to Moscow.","نذهب إلى موسكو."]],
+ items:[
+  ["Я … на метро́.","","е́ду","иду́","е́дет","идёт","I'm going by metro.","أذهب بالمترو."],
+  ["Я … пешко́м.","","иду́","е́ду","идёт","е́дет","I'm walking.","أمشي."],
+  ["Мы … в Москву́.","","е́дем","идём","е́дут","иду́т","We're going to Moscow.","نذهب إلى موسكو."],
+  ["Ты … домо́й пешко́м?","","идёшь","е́дешь","идёт","е́дет","Are you walking home?","هل تعودين إلى البيت مشيًا؟"],
+  ["Ма́ма … на рабо́ту на авто́бусе.","","е́дет","идёт","е́ду","иду́","Mum is going to work by bus.","أمي ذاهبة إلى العمل بالحافلة."],
+  ["Они́ … в парк пешко́м.","","иду́т","е́дут","идёт","е́дет","They're walking to the park.","يمشون إلى الحديقة."],
+  ["Мы … на такси́.","","е́дем","идём","е́дете","идёте","We're going by taxi.","نذهب بالتاكسي."],
+  ["Вы … на рабо́ту пешко́м?","","идёте","е́дете","идём","е́дем","Are you walking to work?","هل تمشين إلى العمل؟"],
+  ["Я … в Пари́ж.","","е́ду","иду́","е́дет","идёт","I'm going to Paris.","أذهب إلى باريس."]
  ]},
 
 {id:"v-prep", kind:"grammar", drill:"form",
@@ -533,6 +587,45 @@ principles: [
   ["Обе́д … .","","в час","в часу́","в ча́са","в ча́сом","Lunch is at one o'clock.","الغداء في الساعة الواحدة.","more"]
  ]},
 
+{id:"with", kind:"grammar", drill:"form",
+ en:"The with-form: с молоко́м, ка́ртой, врачо́м", ar:"صيغة «مع»: с молоко́м، ка́ртой، врачо́м",
+ can:{en:"Say who you're with, what with, and what someone works as", ar:"تقول⟦ين|⟧ مع من، وبماذا، وماذا يعمل شخص ما"},
+ body:{
+  en:`<p>You already know this form from chunks: {с молоко́м}, {ка́ртой}, {у́тром}, {зимо́й}, {Кем вы рабо́таете?} It's the “with” form: with whom, with what, by what.</p>
+<ul><li>He-words and it-words add {-ом}: {с бра́том}, {с молоко́м}. After a soft ending, {-ем}: {с учи́телем}.</li>
+<li>Words in {-а} take {-ой}: {с ма́мой}, {с сестро́й}, {ка́ртой}, and {с па́пой} too. After a soft ending, {-ей}: {с учи́тельницей}.</li>
+<li>Words in {-ь} take {-ью}: {с до́черью}, {но́чью}.</li></ul>
+<p>With me, with you: {со мной}, {с тобо́й}, {с ней}, {с ним}, {с на́ми}, {с ва́ми}. A Russian twist: {мы с ма́мой} means “Mum and I”.</p>`,
+  ar:`<p>أنت⟦ِ|⟧ تعرف⟦ين|⟧ هذه الصيغة من التعابير: {с молоко́м}، {ка́ртой}، {у́тром}، {зимо́й}، {Кем вы рабо́таете?} إنها صيغة «مع»: مع من، ومع ماذا، وبأيّ وسيلة.</p>
+<ul><li>الكلمات المذكّرة والمحايدة تأخذ {-ом}: {с бра́том}، {с молоко́м}. وبعد النهاية الليّنة {-ем}: {с учи́телем}.</li>
+<li>الكلمات المنتهية بـ{-а} تأخذ {-ой}: {с ма́мой}، {с сестро́й}، {ка́ртой}، و{с па́пой} أيضًا. وبعد النهاية الليّنة {-ей}: {с учи́тельницей}.</li>
+<li>الكلمات المنتهية بـ{-ь} تأخذ {-ью}: {с до́черью}، {но́чью}.</li></ul>
+<p>معي، معك: {со мной}، {с тобо́й}، {с ней}، {с ним}، {с на́ми}، {с ва́ми}. وطرفة روسية: {мы с ма́мой} تعني «أنا وأمي».</p>`},
+ parts:[
+  {id:"job", en:"Working as: рабо́таю врачо́м", ar:"العمل بصفة: рабо́таю врачо́м",
+   body:{en:`<p>What someone works as takes the same form: {Я рабо́таю врачо́м.} {Ма́ма рабо́тает учи́тельницей.} {Кем вы рабо́таете?} literally asks “as whom do you work?”</p>`,
+         ar:`<p>المهنة التي يعمل بها الشخص تأخذ الصيغة نفسها: {Я рабо́таю врачо́м.} أعمل طبيبةً. {Ма́ма рабо́тает учи́тельницей.} أمي تعمل معلّمةً. و{Кем вы рабо́таете?} تعني حرفيًا «بصفة مَن تعمل حضرتك؟»</p>`}}
+ ],
+ bridge:{
+  en:`{с} is both <ar>مع</ar> and <ar>بـ</ar>: {с ма́мой} is <ar>مع أمي</ar>, {ко́фе с молоко́м} is <ar>قهوة بالحليب</ar>. And the job form is <ar>أعمل طبيبةً</ar>: Arabic also gives the role an ending of its own.`,
+  ar:`{с} هي <ar>مع</ar> و<ar>بـ</ar> معًا: {с ма́мой} <ar>مع أمي</ar>، و{ко́фе с молоко́м} <ar>قهوة بالحليب</ar>. وصيغة المهنة مثل <ar>أعمل طبيبةً</ar>: العربية أيضًا تعطي الصفة نهاية خاصة بها.`},
+ ex:[["Я живу́ с ма́мой.","I live with my mum.","أسكن مع أمي."],["Ко́фе с молоко́м, пожа́луйста.","Coffee with milk, please.","قهوة بالحليب من فضلك."],["Мы с ма́мой до́ма.","Mum and I are at home.","أنا وأمي في البيت."]],
+ items:[
+  ["Чай с … , пожа́луйста.","молоко́","молоко́м","молоко́","молока́","молоке́","Tea with milk, please.","شاي بالحليب من فضلك."],
+  ["Я живу́ с … .","ма́ма","ма́мой","ма́му","ма́мы","ма́ме","I live with my mum.","أسكن مع أمي."],
+  ["Хлеб с … .","сыр","сы́ром","сыр","сы́ра","сы́ру","Bread with cheese.","خبز بالجبن."],
+  ["Мо́жно … ?","ка́рта","ка́ртой","ка́рта","ка́рту","ка́рте","Can I pay by card?","هل يمكن الدفع بالبطاقة؟"],
+  ["Мы с … до́ма.","ма́ма","ма́мой","ма́ма","ма́му","ма́ме","Mum and I are at home.","أنا وأمي في البيت."],
+  ["Я говорю́ с … .","па́па","па́пой","па́па","па́пу","па́пе","I'm talking to my dad.","أتكلّم مع أبي."],
+  ["Пи́цца с … .","мя́со","мя́сом","мя́со","мя́са","мя́су","Pizza with meat.","بيتزا باللحم."],
+  ["Ты живёшь с … ?","сестра́","сестро́й","сестру́","сестры́","сестре́","Do you live with your sister?","هل تسكنين مع أختك؟"],
+  ["Ма́ма рабо́тает … .","врач","врачо́м","врач","врача́","врачу́","Mum works as a doctor.","أمي تعمل طبيبةً.","job"],
+  ["Па́па рабо́тает … .","учи́тель","учи́телем","учи́тель","учи́теля","учи́телю","Dad works as a teacher.","أبي يعمل معلّمًا.","job"],
+  ["Сестра́ рабо́тает … .","журнали́стка","журнали́сткой","журнали́стка","журнали́стку","журнали́стки","My sister works as a journalist.","أختي تعمل صحفيةً.","job"],
+  ["Я хочу́ рабо́тать … .","учи́тельница","учи́тельницей","учи́тельница","учи́тельницу","учи́тельнице","I want to work as a teacher.","أريد أن أعمل معلّمةً.","job"],
+  ["… вы рабо́таете?","","Кем","Кто","Что","Где","What do you do? (as whom do you work)","ما عمل حضرتك؟","job"]
+ ]},
+
 {id:"tion", kind:"words", drill:"pattern",
  en:"English -tion = Russian -ция", ar:"‎-tion الإنجليزية = ‎-ция الروسية",
  can:{en:"Turn dozens of English -tion words into Russian", ar:"تحوّل⟦ين|⟧ عشرات الكلمات الإنجليزية المنتهية بـ ‎-tion إلى الروسية"},
@@ -719,6 +812,27 @@ principles: [
   ["ХЛЕБ","bread","خبز"],["СТОП","stop","قف"],["ВОКЗАЛ","railway station","محطة القطار"]
  ]}
 ],
+
+/* ============ with-forms: the noun after с, and the job form (рабо́таю врачо́м) ============
+   "nominative with-form" pairs, separated by · or a new line. A noun left out here simply gets no "with" sentences. */
+withForms:`ма́ма ма́мой · па́па па́пой · брат бра́том · сестра́ сестро́й · сын сы́ном · дочь до́черью · муж му́жем · жена́ жено́й · подру́га подру́гой · друг дру́гом
+ба́бушка ба́бушкой · де́душка де́душкой · сосе́дка сосе́дкой · сосе́д сосе́дом · кот кото́м · ко́шка ко́шкой · учи́тельница учи́тельницей · учи́тель учи́телем
+студе́нтка студе́нткой · студе́нт студе́нтом · врач врачо́м · води́тель води́телем · тури́стка тури́сткой · тури́ст тури́стом · журнали́стка журнали́сткой
+учени́к ученико́м · журнали́ст журнали́стом · де́ти детьми́ · лю́ди людьми́ · роди́тели роди́телями
+дом до́мом · кварти́ра кварти́рой · ко́мната ко́мнатой · ку́хня ку́хней · окно́ окно́м · дверь две́рью · стол столо́м · стул сту́лом · крова́ть крова́тью · дива́н дива́ном
+холоди́льник холоди́льником · телефо́н телефо́ном · компью́тер компью́тером · кни́га кни́гой · ключ ключо́м · су́мка су́мкой · письмо́ письмо́м · де́ньги деньга́ми
+презента́ция презента́цией · го́род го́родом · у́лица у́лицей · центр це́нтром · магази́н магази́ном · рестора́н рестора́ном · парк па́рком · банк ба́нком
+апте́ка апте́кой · больни́ца больни́цей · по́чта по́чтой · музе́й музе́ем · теа́тр теа́тром · мост мосто́м · ры́нок ры́нком · рабо́та рабо́той · о́фис о́фисом
+университе́т университе́том · шко́ла шко́лой · уро́к уро́ком · вопро́с вопро́сом · авто́бус авто́бусом · трамва́й трамва́ем · маши́на маши́ной · по́езд по́ездом
+самолёт самолётом · велосипе́д велосипе́дом · ста́нция ста́нцией · остано́вка остано́вкой · вокза́л вокза́лом · аэропо́рт аэропо́ртом · биле́т биле́том
+вода́ водо́й · чай ча́ем · молоко́ молоко́м · хлеб хле́бом · сыр сы́ром · мя́со мя́сом · ры́ба ры́бой · суп су́пом · сок со́ком · я́блоко я́блоком · яйцо́ яйцо́м · пи́цца пи́ццей
+час часо́м · мину́та мину́той · неде́ля неде́лей · день днём · ме́сяц ме́сяцем · год го́дом · вре́мя вре́менем · рубль рублём · до́ллар до́лларом · ка́рта ка́ртой
+му́зыка му́зыкой · поли́тика поли́тикой · эконо́мика эконо́микой · биоло́гия биоло́гией · психоло́гия психоло́гией · фотогра́фия фотогра́фией
+голова́ голово́й · рука́ руко́й · нога́ ного́й · спина́ спино́й · живо́т живото́м · зуб зу́бом · го́рло го́рлом · се́рдце се́рдцем · у́хо у́хом · нос но́сом · па́лец па́льцем · лицо́ лицо́м
+янва́рь январём · февра́ль февралём · март ма́ртом · апре́ль апре́лем · май ма́ем · ию́нь ию́нем · ию́ль ию́лем · а́вгуст а́вгустом · сентя́брь сентябрём · октя́брь октябрём · ноя́брь ноябрём · дека́брь декабрём
+понеде́льник понеде́льником · вто́рник вто́рником · среда́ средо́й · четве́рг четверго́м · пя́тница пя́тницей · суббо́та суббо́той · воскресе́нье воскресе́ньем
+Москва́ Москво́й · Бо́стон Бо́стоном · Эр-Рия́д Эр-Рия́дом · Росси́я Росси́ей · Пари́ж Пари́жем · Петербу́рг Петербу́ргом · Ки́ев Ки́евом
+не́бо не́бом · со́лнце со́лнцем · ла́мпа ла́мпой · ча́шка ча́шкой · ло́жка ло́жкой · вино́ вино́м · ку́бик ку́биком · фи́шка фи́шкой · оте́ль оте́лем · тюрьма́ тюрьмо́й · аре́нда аре́ндой · игра́ игро́й · океа́н океа́ном`,
 
 /* ============ combination tables: the app mixes these with the principles ============
    Noun:      [nominative, English, Arabic, gender m/f/n/pl, kind, where (with в/на, "" = none), object form, "of" form, "to whom" form, "of" plural after 5+, many (optional)]
@@ -1290,6 +1404,8 @@ words: [
 ["оте́ль","hotel","فندق","monopoly",""],
 
 /* songs: taught in the Songs tab, not on the path. Learned there, they count as known everywhere. */
+["мечта́","dream","حلم","songs",""],
+["душа́","soul","روح","songs",""],
 ["жить","to live","أن يعيش / يسكن","songs","","verbs"],
 ["люби́ть","to love","أن يحبّ","songs","","verbs"],
 ["уби́ть","to kill","أن يقتل","songs","","verbs"],
@@ -1545,7 +1661,9 @@ phrases: [
 ["Мне о́чень нра́вится э́та пе́сня.","I really like this song.","تعجبني هذه الأغنية كثيرًا.","songs","nravitsya moy-tvoy:this"],
 ["Со́лнце — э́то звезда́.","The sun is a star.","الشمس نجمة.","songs","no-is"],
 ["Кот по и́мени Ба́рсик.","A cat called Barsik.","قطّ اسمه بارسيك.","songs","chunks"],
-["Война́ — э́то пло́хо.","War is bad.","الحرب شيء سيّئ.","songs","no-is"]
+["Война́ — э́то пло́хо.","War is bad.","الحرب شيء سيّئ.","songs","no-is"],
+["Мо́жно на ты?","Can we say ты to each other?","هل يمكن أن نتخاطب بـ«ты»؟","songs","ty-vy"],
+["Как я тебя́ люблю́!","How I love you!","كم أحبّك!","songs","acc-masc:pron"]
 ],
 
 /* ============ easy readings ============ */
@@ -1790,6 +1908,147 @@ readings: [
    Shown now and then after a right answer, only when they fit what was just practised:
    p = principle ids, t = topic ids, w = Russian words (any form match counts). Any one match is enough. */
 facts: [
+ /* ---- people, home, city, numbers, describe (the topics that had none) ---- */
+ {p:"ty-vy", t:"people", w:"",
+  en:"Every Russian has a middle name made from the father's name: Ива́н's daughter is А́нна Ива́новна, his son is Пётр Ива́нович. It works like bint and ibn. A teacher or a doctor is called by first name and patronymic, with вы: А́нна Ива́новна, вы…",
+  ar:"لكل روسي اسم أوسط مأخوذ من اسم الأب: ابنة Ива́н هي А́нна Ива́новна، وابنه Пётр Ива́нович. إنه مثل «بنت» و«ابن». وتُنادى المعلّمة أو الطبيب بالاسم واسم الأب مع вы: А́нна Ива́новна, вы…"},
+ {p:"moy-tvoy", t:"people", w:"",
+  en:"Surnames change with gender too: Петро́в and Петро́ва, Толсто́й and Толста́я. The -а is the same she-ending as in ма́ма, like Arabic ة.",
+  ar:"الألقاب أيضًا تتغيّر مع الجنس: Петро́в وПетро́ва، Толсто́й وТолста́я. والـ -а هي نهاية المؤنث نفسها في ма́ма، مثل التاء المربوطة."},
+ {p:"", t:"people", w:"",
+  en:"Са́ша, Же́ня and Ва́ля can be a woman or a man: Алекса́ндра or Алекса́ндр, Евге́ния or Евге́ний, Валенти́на or Валенти́н. Like نور in Arabic.",
+  ar:"Са́ша وЖе́ня وВа́ля أسماء لامرأة أو لرجل: Алекса́ндра أو Алекса́ндр، Евге́ния أو Евге́ний، Валенти́на أو Валенти́н. مثل «نور» بالعربية."},
+ {p:"", t:"", w:"ма́ма па́па",
+  en:"Calling someone, Russians drop the final -а: Мам! Пап! Са́ш! It's like the Arabic ترخيم, shortening a name when you call it: يا فاطمَ for فاطمة.",
+  ar:"عند النداء يحذف الروس الـ -а الأخيرة: Мам! Пап! Са́ш! إنه مثل الترخيم في العربية: «يا فاطمَ» بدل «يا فاطمة»."},
+ {p:"", t:"", w:"дива́н",
+  en:"дива́н came from Persian divan, the same word as ديوان: first a council, then the long cushioned bench its members sat on.",
+  ar:"дива́н جاءت من الفارسية «ديوان»، الكلمة نفسها في العربية: كانت أولًا مجلسًا، ثم المقعد الطويل ذا الوسائد الذي يجلس عليه أعضاؤه."},
+ {p:"", t:"home", w:"",
+  en:"Russians take their shoes off at the door, and a guest is handed та́почки, slippers. And never shake hands across a threshold: it's said to bring a quarrel.",
+  ar:"يخلع الروس أحذيتهم عند الباب، ويُعطى الضيف та́почки، أي خفّين للبيت. ولا يتصافحون أبدًا عبر عتبة الباب: يقال إن ذلك يجلب الخصام."},
+ {p:"", t:"", w:"магази́н",
+  en:"магази́н is Arabic underneath: مخازن became Italian magazzino and French magasin, then Russian “shop”. English kept it as “magazine”, a storehouse of articles.",
+  ar:"магази́н عربية في أصلها: «مخازن» صارت magazzino بالإيطالية وmagasin بالفرنسية، ثم «متجر» بالروسية. واحتفظت بها الإنجليزية في magazine، مخزن المقالات."},
+ {p:"", t:"", w:"вокза́л",
+  en:"вокза́л, the railway station, is usually traced to Vauxhall, a London pleasure garden. In 1838 a station with a concert hall opened at Pavlovsk near Petersburg, and its name stuck to every station.",
+  ar:"вокза́л، أي محطة القطار، يُرجعونها عادةً إلى Vauxhall، حديقة للنزهة في لندن. ففي عام 1838 افتُتحت محطة فيها قاعة حفلات في بافلوفسك قرب بطرسبرغ، وبقي اسمها لكل محطة."},
+ {p:"numbers", t:"numbers", w:"",
+  en:"Flowers come in odd numbers: three, five, seven roses. Even numbers are for funerals, so a florist will quietly add or take one away.",
+  ar:"تُهدى الزهور بعدد فردي: ثلاث أو خمس أو سبع ورود. أما العدد الزوجي فللجنازات، لذلك يضيف بائع الزهور وردة أو ينقصها بهدوء."},
+ {p:"", t:"describe", w:"голубо́й си́ний",
+  en:"Russian has two basic blues: голубо́й, light blue, and си́ний, dark blue, as different as pink and red in English. In experiments, Russian speakers told the shades apart faster.",
+  ar:"في الروسية لونان أزرقان أساسيان: голубо́й الأزرق الفاتح، وси́ний الأزرق الداكن، والفرق بينهما كالفرق بين الوردي والأحمر. وفي التجارب ميّز الناطقون بالروسية بين الدرجتين أسرع."},
+ {p:"", t:"", w:"чай",
+  en:"чай and شاي are one word: both come from Mandarin chá, carried overland by caravans. English “tea” came by sea, from the southern Chinese tê.",
+  ar:"чай و«شاي» كلمة واحدة: كلتاهما من الصينية الشمالية chá، حملتها القوافل برًّا. أما tea الإنجليزية فجاءت بحرًا من لهجة جنوبية: tê."},
+ {p:"ya-form", t:"", w:"",
+  en:"Arabic puts the person at the front in the present (أكتب، تكتب) but at the end in the past (كتبتُ، كتبتِ، كتبنا). The Russian present works like the Arabic past: the ending tells you who.",
+  ar:"العربية تضع علامة الفاعل في أول المضارع (أكتب، تكتب) وفي آخر الماضي (كتبتُ، كتبتِ، كتبنا). والمضارع الروسي يعمل مثل الماضي العربي: النهاية تخبرك من الفاعل."},
+ {p:"acc-fem", t:"", w:"",
+  en:"Marshak's children's poem «Бага́ж» begins with a lady checking in her luggage: дива́н, чемода́н, саквоя́ж, карти́ну, корзи́ну, карто́нку и ма́ленькую соба́чонку. A whole list of -у objects that every Russian child knows by heart.",
+  ar:"قصيدة مارشاك للأطفال «Бага́ж» تبدأ بسيدة تشحن أمتعتها: дива́н، чемода́н، саквоя́ж، карти́ну، корзи́ну، карто́нку и ма́ленькую соба́чонку. قائمة كاملة من المفاعيل المنتهية بـ -у يحفظها كل طفل روسي."},
+ {p:"lookalike", t:"", w:"",
+  en:"Tatar, spoken by about five million people in Russia, was written in Arabic script for centuries. In 1927 it switched to Latin letters, and in 1939 to Cyrillic.",
+  ar:"التترية، التي يتكلّمها نحو خمسة ملايين شخص في روسيا، كُتبت بالحرف العربي قرونًا. وفي عام 1927 انتقلت إلى الحرف اللاتيني، ثم إلى الكيريلي عام 1939."},
+ {p:"", t:"months", w:"ию́нь",
+  en:"6 June, Pushkin's birthday, is Russian Language Day, in Russia and at the UN.",
+  ar:"السادس من يونيو، يوم ميلاد بوشكين، هو يوم اللغة الروسية، في روسيا وفي الأمم المتحدة."},
+ /* ---- the new cards ---- */
+ {p:"ty-vy", t:"", w:"",
+  en:"In 19th-century noble families, children said вы to their own parents. Today almost everyone says ты to family, and a prayer says ты even to God.",
+  ar:"في العائلات النبيلة في القرن التاسع عشر كان الأطفال يخاطبون آباءهم بـ вы. أما اليوم فيقول الجميع تقريبًا ты للعائلة، والصلاة تخاطب الله نفسه بـ ты."},
+ {p:"ty-vy", t:"", w:"",
+  en:"Pushkin wrote a whole poem about a slip from вы to ты, «Ты и вы» (1828): she says ты by accident, and he is lost. Read it in Culture.",
+  ar:"كتب بوشكين قصيدة كاملة عن زلّة لسان من вы إلى ты، «Ты и вы» (1828): قالت ты بالخطأ، فوقع في الحب. ⟦اقرئيها|اقرأها⟧ في قسم الثقافة."},
+ {p:"idu-edu", t:"", w:"",
+  en:"On 12 April 1961, as his rocket lifted off, Yuri Gagarin said «Пое́хали!», “Let's go!”, from е́хать: riding, of course. Russians still say it to start anything, from a road trip to a meeting.",
+  ar:"في 12 أبريل 1961، وصاروخه يرتفع، قال يوري غاغارين «Пое́хали!»، أي «هيا بنا!»، من е́хать: ذهابًا راكبًا طبعًا. وما زال الروس يقولونها لبدء أي شيء، من رحلة بالسيارة إلى اجتماع."},
+ {p:"idu-edu", t:"", w:"",
+  en:"Rain, snow, clocks and films all walk in Russian: Идёт дождь (it's raining), Часы́ иду́т, Фильм идёт. A bus can walk its route too: Авто́бус идёт в центр.",
+  ar:"المطر والثلج والساعات والأفلام كلها «تمشي» بالروسية: Идёт дождь (إنها تمطر)، Часы́ иду́т (الساعة تعمل)، Фильм идёт (الفيلم يُعرض). وحتى الحافلة «تمشي» في خطّها: Авто́бус идёт в центр."},
+ {p:"idu-edu", t:"transport", w:"",
+  en:"On the Moscow metro, a man's voice announces the stations when the train heads into the centre, and a woman's voice when it heads out. On the ring line, the voices tell you the direction too.",
+  ar:"في مترو موسكو يعلن صوت رجل المحطات حين يتّجه القطار نحو المركز، وصوت امرأة حين يبتعد عنه. وعلى الخط الدائري أيضًا يدلّك الصوت على الاتجاه."},
+ {p:"idu-edu", t:"", w:"",
+  en:"Before a trip, the whole family sits down in silence for a moment: «присе́сть на доро́жку», “sit down for the road”. Then someone stands up and says «Ну, пое́хали!»",
+  ar:"قبل السفر تجلس العائلة كلها لحظة في صمت: «присе́сть на доро́жку»، أي «الجلوس من أجل الطريق». ثم يقف أحدهم ويقول «Ну, пое́хали!»، هيا بنا!"},
+ {p:"with", t:"", w:"",
+  en:"Крокоди́л Ге́на, Cheburashka's best friend, works at the zoo as a crocodile: «рабо́тает в зоопа́рке крокоди́лом». In the evening he goes home. It's the job form, and a joke every Russian child gets.",
+  ar:"Крокоди́л Ге́на، صديق تشيبوراشكا المفضّل، يعمل في حديقة الحيوان بصفة تمساح: «рабо́тает в зоопа́рке крокоди́лом». وفي المساء يعود إلى بيته. إنها صيغة المهنة، ونكتة يفهمها كل طفل روسي."},
+ {p:"with", t:"food", w:"",
+  en:"In «Простоква́шино», the cat Матро́скин tells the boy he's eating his sandwich wrong: hold it «колбасо́й вниз», sausage side down, so the sausage lands right on your tongue. колбасо́й is the with-form: “by the sausage side”.",
+  ar:"في «Простоква́шино» يقول القط Матро́скин للصبي إنه يأكل شطيرته بطريقة خاطئة: أمسكها «колбасо́й вниз»، والنقانق إلى الأسفل، لتقع على لسانك مباشرة. колбасо́й هي صيغة «مع»: «من جهة النقانق»."},
+ /* ---- what a Russian millennial grew up with ---- */
+ {p:"nravitsya", t:"home", w:"кварти́ра",
+  en:"Nearly every New Year's Eve since 1976, TV shows «Иро́ния судьбы́». A Moscow doctor goes to the banya with friends, ends up on a plane to Leningrad by mistake, and finds the same street, the same building, the same flat number, and his key fits: Soviet blocks were all alike. Inside lives Nadya, a teacher. By morning they're in love, to the song «Мне нра́вится».",
+  ar:"منذ عام 1976 يعرض التلفزيون في ليلة رأس السنة كل عام تقريبًا فيلم «Иро́ния судьбы́». طبيب من موسكو يذهب إلى الحمّام الروسي مع أصدقائه، فيجد نفسه بالخطأ في طائرة إلى لينينغراد، ويصل إلى الشارع نفسه والمبنى نفسه ورقم الشقة نفسه، ومفتاحه يفتح الباب: كانت المباني السوفيتية كلها متشابهة. وفي الشقة تعيش ناديا، وهي معلّمة. وبحلول الصباح يقعان في الحب، على أنغام «Мне нра́вится»."},
+ {p:"", t:"months", w:"янва́рь дека́брь",
+  en:"The big family holiday is New Year, not Christmas: a ёлка (tree), mandarins, оливье́ salad, and presents from Дед Моро́з and his granddaughter Снегу́рочка. Orthodox Christmas comes after, on 7 January. The Christmas tree was banned in the late 1920s and came back in 1935 as a New Year tree.",
+  ar:"العيد العائلي الكبير هو رأس السنة لا الميلاد: ёлка (شجرة)، ويوسفي، وسلطة оливье́، وهدايا من Дед Моро́з وحفيدته Снегу́рочка. ويأتي عيد الميلاد الأرثوذكسي بعده في 7 يناير. مُنعت شجرة الميلاد في أواخر العشرينيات، ثم عادت عام 1935 شجرةً لرأس السنة."},
+ {p:"", t:"numbers", w:"",
+  en:"At midnight on 31 December the Kremlin clock strikes twelve. You write a wish on a scrap of paper, burn it, drop the ash into your glass and drink it before the last stroke.",
+  ar:"عند منتصف ليلة 31 ديسمبر تدقّ ساعة الكرملين اثنتي عشرة دقة. تكتب⟦ين|⟧ أمنية على ورقة صغيرة، وتحرق⟦ين|⟧ها، وتُسقط⟦ين|⟧ الرماد في كأسك وتشرب⟦ين|⟧ه قبل الدقة الأخيرة."},
+ {p:"ya-form", t:"", w:"",
+  en:"«Ну, погоди́!», “Just you wait!”, is the Soviet Tom and Jerry: since 1969 a Wolf chases a Hare and yells «Ну, за́яц, погоди́!» as every plan fails. погоди́ is the telling-a-friend form. Millennials also had it as a handheld game: the Wolf catching eggs in a basket.",
+  ar:"«Ну, погоди́!»، أي «انتظر فقط!»، هو «توم وجيري» السوفيتي: منذ 1969 يطارد ذئبٌ أرنبًا ويصرخ «Ну, за́яц, погоди́!» كلما فشلت خطّته. وпогоди́ صيغة الأمر للصديق. وكان لجيل الألفية أيضًا لعبة إلكترونية صغيرة منه: الذئب يلتقط البيض في سلّة."},
+ {p:"", t:"", w:"рожде́ния",
+  en:"The Russian birthday song comes from a cartoon: Crocodile Gena plays the accordion and sings «К сожале́нию, день рожде́ния то́лько раз в году́», “Sadly, a birthday comes only once a year”. Beside him is Чебура́шка, a furry creature unknown to science, found in a crate of oranges, and later loved in Japan too.",
+  ar:"أغنية عيد الميلاد الروسية جاءت من رسوم متحركة: التمساح غينا يعزف على الأكورديون ويغنّي «К сожале́нию, день рожде́ния то́лько раз в году́»، أي «للأسف، عيد الميلاد مرّة واحدة في السنة». وإلى جانبه Чебура́шка، كائن فروي لا يعرفه العلم، وُجد في صندوق برتقال، وأحبّه اليابانيون أيضًا."},
+ {p:"u-menya", t:"", w:"",
+  en:"In «Простоква́шино» (1978) a six-year-old boy called Дя́дя Фёдор moves to a village with a talking cat and dog. The postman Печкин refuses to hand over a parcel: «у вас докуме́нтов не́ту!», “you've got no papers!” (не́ту is a casual нет). Millennials still quote him at every bureaucrat.",
+  ar:"في «Простоква́шино» (1978) ينتقل صبي في السادسة اسمه Дя́дя Фёдор إلى قرية مع قط وكلب يتكلّمان. ويرفض ساعي البريد Печкин تسليم طرد: «у вас докуме́нтов не́ту!»، أي «ليست عندكم أوراق!» (не́ту هي нет العامية). وما زال جيل الألفية يقتبسه أمام كل موظف بيروقراطي."},
+ {p:"roots", t:"", w:"",
+  en:"Yuri Norstein's «Ёжик в тума́не» (1975), ten minutes of a little hedgehog lost in the fog, was voted the best animated film of all time by animators and critics in Tokyo in 2003. ёжик is ёж (hedgehog) + -ик, the same “little” as in ку́бик.",
+  ar:"فيلم يوري نورشتاين «Ёжик в тума́не» (1975)، عشر دقائق عن قنفذ صغير تائه في الضباب، اختاره رسّامو الرسوم المتحركة والنقّاد في طوكيو عام 2003 أفضل فيلم رسوم متحركة في التاريخ. ёжик هو ёж (قنفذ) + -ик، «الصغير» نفسه في ку́бик."},
+ {p:"", t:"days", w:"у́тром",
+  en:"The Winnie-the-Pooh Russians quote is the Soviet one (1969), voiced by Yevgeny Leonov, not Disney's: «Кто хо́дит в го́сти по утра́м, тот поступа́ет му́дро», “whoever goes visiting in the morning is wise”.",
+  ar:"ويني الدبدوب الذي يقتبسه الروس هو السوفيتي (1969) بصوت يفغيني ليونوف، لا ديزني: «Кто хо́дит в го́сти по утра́м, тот поступа́ет му́дро»، أي «من يزور الناس صباحًا فهو حكيم»."},
+ {p:"", t:"", w:"кот",
+  en:"Кот Леопо́льд, a gentle cat bullied by two mice, ends every episode with «Ребя́та, дава́йте жить дру́жно!», “Guys, let's live in peace!” Russians still say it to stop any quarrel.",
+  ar:"Кот Леопо́льд، قط لطيف يضايقه فأران، يختم كل حلقة بـ«Ребя́та, дава́йте жить дру́жно!»، أي «يا جماعة، لنعش بسلام!» وما زال الروس يقولونها لإنهاء أي خلاف."},
+ {p:"", t:"", w:"ко́шка",
+  en:"Almost every Russian has met a cat called Ба́рсик, Му́рка or Ва́ська. A favourite 1970s cartoon is «Котёнок по и́мени Гав», “A kitten named Woof”: по и́мени, as in Kino's «Звезда́ по и́мени Со́лнце».",
+  ar:"كل روسي تقريبًا التقى قطًّا اسمه Ба́рсик أو Му́рка أو Ва́ська. ومن رسوم السبعينيات المحبوبة «Котёнок по и́мени Гав»، أي «قطيط اسمه هاو»: по и́мени كما في أغنية فرقة كينو «Звезда́ по и́мени Со́лнце»."},
+ {p:"", t:"", w:"компью́тер",
+  en:"Tetris was written in 1984 by Alexey Pajitnov on a Soviet computer at the Academy of Sciences in Moscow. The rights belonged to the state, and he earned nothing from it until 1996. Its Game Boy tune is the Russian folk song «Коробе́йники».",
+  ar:"كتب أليكسي باجيتنوف لعبة «تتريس» عام 1984 على حاسوب سوفيتي في أكاديمية العلوم في موسكو. كانت الحقوق للدولة، فلم يكسب منها شيئًا حتى عام 1996. ولحنها على «غيم بوي» هو الأغنية الشعبية الروسية «Коробе́йники»."},
+ {p:"", t:"monopoly", w:"",
+  en:"In the 1990s every child wanted a Де́нди: a cheap copy of the Japanese Famicom, sold with a little elephant on the box. Mario and the tank game Battle City were the playground currency.",
+  ar:"في التسعينيات أراد كل طفل جهاز Де́нди: نسخة رخيصة من «فاميكوم» الياباني، على علبته فيل صغير. وكانت «ماريو» ولعبة الدبابات Battle City عملة الملعب."},
+ {p:"", t:"", w:"шко́ла сентя́брь",
+  en:"1 September is День зна́ний, Knowledge Day: children go to school in white shirts with huge bouquets, and a tall senior carries a first-grade girl on his shoulder while she rings the first bell of the year.",
+  ar:"الأول من سبتمبر هو День зна́ний، يوم المعرفة: يذهب الأطفال إلى المدرسة بقمصان بيضاء وباقات زهور ضخمة، ويحمل طالب طويل من الصف الأخير تلميذة صغيرة من الصف الأول على كتفه بينما تقرع الجرس الأول في السنة."},
+ {p:"", t:"", w:"ба́бушка",
+  en:"A millennial summer meant three months «у ба́бушки на да́че»: a wooden house, a vegetable patch, gooseberries, and a grandmother sure you'd lost weight. Millions of city families had a dacha plot.",
+  ar:"كان صيف جيل الألفية يعني ثلاثة أشهر «у ба́бушки на да́че»، عند الجدّة في البيت الريفي: بيت خشبي، وحديقة خضار، وعنب الثعلب، وجدّة متأكدة أنك نحفت. ملايين العائلات في المدن كانت لديها قطعة أرض ريفية."},
+ {p:"", t:"", w:"ма́ма",
+  en:"The first sentence in the Soviet reading primer was «Ма́ма мы́ла ра́му», “Mum was washing the window frame”. Generations learned to read with it. Today it's a joke about who does the housework, and parodies flip it: «Па́па мыл ра́му».",
+  ar:"أول جملة في كتاب القراءة السوفيتي كانت «Ма́ма мы́ла ра́му»، أي «كانت أمي تغسل إطار النافذة». تعلّمت أجيال القراءة بها. واليوم صارت نكتة عن مَن يقوم بأعمال البيت، والمحاكاة الساخرة تقلبها: «Па́па мыл ра́му»."},
+ {p:"", t:"", w:"по-ара́бски",
+  en:"Every Soviet child knew «Стари́к Хотта́быч» (1938): a Moscow boy fishes an old vessel out of the river and frees an Arab genie, Hassan Abdurrahman ibn Hottab, who grants wishes by tearing a hair from his beard and is baffled by trams and football.",
+  ar:"كل طفل سوفيتي عرف «Стари́к Хотта́быч» (1938): صبي من موسكو يُخرج من النهر إناءً قديمًا فيحرّر جنّيًا عربيًا اسمه حسن عبد الرحمن بن حطّاب، يحقّق الأمنيات بانتزاع شعرة من لحيته، ويحتار أمام الترام وكرة القدم."},
+ {p:"no-is", t:"", w:"",
+  en:"When the rock singer Viktor Tsoi died in 1990, fans wrote «Цой жив», “Tsoi is alive”, with no “is”, on a wall just off the Арба́т. They still keep the wall painted. Tsoi, whose father was Korean, wrote «Звезда́ по и́мени Со́лнце».",
+  ar:"حين توفّي مغنّي الروك فيكتور تسوي عام 1990، كتب معجبوه «Цой жив»، أي «تسوي حيّ»، بلا «يكون»، على جدار قرب Арба́т. وما زالوا يعتنون بالجدار حتى اليوم. وتسوي، وكان أبوه كوريًا، هو كاتب «Звезда́ по и́мени Со́лнце»."},
+ {p:"no-is", t:"", w:"",
+  en:"In 1963 Valentina Tereshkova, a textile worker and parachutist, became the first woman in space. Her call sign was «Я — Ча́йка», “I am Seagull”: a whole sentence with no verb. (Decades later, in 2020, she proposed the amendment that let Putin stay in power.)",
+  ar:"في عام 1963 أصبحت فالنتينا تيريشكوفا، عاملة النسيج والمظلّية، أول امرأة في الفضاء. كانت إشارتها اللاسلكية «Я — Ча́йка»، أي «أنا النورس»: جملة كاملة بلا فعل. (وبعد عقود، في 2020، اقترحت التعديل الذي سمح لبوتين بالبقاء في السلطة.)"},
+ {p:"", t:"", w:"март",
+  en:"8 March is a public holiday: women and girls get flowers at home, at school and at work. It began as a strike of women textile workers in Petrograd in 1917, the strike that started the February Revolution.",
+  ar:"الثامن من مارس عطلة رسمية: تتلقّى النساء والفتيات الزهور في البيت والمدرسة والعمل. بدأ بإضراب عاملات النسيج في بتروغراد عام 1917، الإضراب الذي أطلق ثورة فبراير."},
+ {p:"moy-tvoy", t:"", w:"",
+  en:"мой also means “wash!” (from мыть). Chukovsky's washbasin monster Мойдоды́р is “Wash-till-holes”, and every Soviet child heard: «На́до, на́до умыва́ться по утра́м и вечера́м!»",
+  ar:"мой تعني أيضًا «اغسل!» (من мыть). ووحش المغسلة عند تشوكوفسكي Мойдоды́р معناه «اغسل حتى الثقوب»، وكل طفل سوفيتي سمع: «На́до, на́до умыва́ться по утра́м и вечера́м!»، أي «يجب أن تغتسل صباحًا ومساءً!»"},
+ {p:"", t:"", w:"со́лнце",
+  en:"Before every launch, cosmonauts watch «Бе́лое со́лнце пусты́ни» (1970), a Soviet ‘Eastern’ set in the Central Asian desert. Its line «Восто́к — де́ло то́нкое», “the East is a delicate matter”, became a proverb.",
+  ar:"قبل كل إطلاق يشاهد روّاد الفضاء فيلم «Бе́лое со́лнце пусты́ни» (1970)، فيلم «شرقي» سوفيتي تدور أحداثه في صحراء آسيا الوسطى. وعبارته «Восто́к — де́ло то́нкое»، أي «الشرق أمر دقيق»، صارت مثلًا."},
+ {p:"", t:"", w:"шко́ла",
+  en:"In «Го́стья из бу́дущего» (1984) a schoolgirl from the year 2084, Али́са Селезнёва, lands in 1984 Moscow. She was the heroine of a generation of girls, and the film's song «Прекра́сное далёко» is still sung by school choirs.",
+  ar:"في «Го́стья из бу́дущего» (1984) تصل تلميذة من عام 2084، Али́са Селезнёва، إلى موسكو عام 1984. كانت بطلة جيل كامل من الفتيات، وما زالت جوقات المدارس تغنّي أغنية الفيلم «Прекра́сное далёко»."},
+ {p:"", t:"days", w:"спать",
+  en:"Since 1964, «Споко́йной но́чи, малыши́!» (Good night, little ones!) has aired every evening: the puppets Хрю́ша, a piglet, and Степа́шка, a bunny, chat with a host, there's one cartoon, and then it's time to sleep.",
+  ar:"منذ 1964 يُعرض كل مساء برنامج «Споко́йной но́чи, малыши́!» (تصبحون على خير يا صغار): الدميتان Хрю́ша الخنزير الصغير وСтепа́шка الأرنب تتحدّثان مع المقدّم، ثم رسوم متحركة واحدة، ثم حان وقت النوم."},
  {p:"", t:"days", w:"понеде́льник вто́рник среда́ четве́рг пя́тница",
   en:"Russian counts the weekdays from Monday: вто́рник comes from “second”, четве́рг from “fourth”, пя́тница from “fifth”. Arabic counts from Sunday the same way: الاثنين is “the second”, الخميس “the fifth”.",
   ar:"الروسية تعدّ أيام الأسبوع من الاثنين: вто́рник من «الثاني»، четве́рг من «الرابع»، пя́тница من «الخامس». والعربية تعدّ بالطريقة نفسها من الأحد: «الاثنين» هو الثاني، و«الخميس» هو الخامس."},
@@ -2007,7 +2266,7 @@ songs: [
  ]},
 {id:"pyat-minut", ru:"Пять мину́т", by:"Людми́ла Гу́рченко", en:"Five minutes", ar:"خمس دقائق", year:1956,
  video:"jH8HCdDcRjI",
- ps:["numbers","chunks"],
+ ps:["numbers","chunks","with"],
  notes:[
   {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
    body:{en:`<p>From the New Year comedy «Карнава́льная ночь» (1956). Five minutes before midnight, the heroine sings that a lot can happen in five minutes. Russians still play it every 31 December.</p>
@@ -2033,7 +2292,7 @@ songs: [
  ]},
 {id:"vagon", ru:"Голубо́й ваго́н", by:"Влади́мир Шаи́нский", en:"The light-blue carriage", ar:"العربة الزرقاء", year:1974,
  video:"gCTFXHJ0ro8",
- ps:["ya-form","no-is"],
+ ps:["ya-form","no-is","idu-edu"],
  notes:[
   {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
    body:{en:`<p>Crocodile Gena sings this at the end of the cartoon «Шапокля́к» (1974), riding a train with his friends. A light-blue carriage rolls on, and the days roll away behind it. Russians sing it at goodbyes and graduations.</p>
@@ -2217,7 +2476,7 @@ songs: [
  ]},
 {id:"mne-nravitsya", ru:"Мне нра́вится", by:"А́лла Пугачёва", en:"I like it", ar:"يعجبني", year:1975,
  video:"NHhFjFkJeYE",
- ps:["nravitsya","nravitsya:state"],
+ ps:["nravitsya","nravitsya:state","ty-vy","with"],
  pd:"Tsvetaeva died in 1941; written in 1915. The film sings most of the poem",
  text:`Мне нра́вится, что вы больны́ не мной,
 Мне нра́вится, что я больна́ не ва́ми,
@@ -2268,9 +2527,45 @@ songs: [
    words:["нра́вится","вы","что","пе́сня","о́чень"],
    phrases:["Мне нра́вится, что вы здесь.","Вам нра́вится чай?","Мне о́чень нра́вится э́та пе́сня."]}
  ]},
+{id:"ty-i-vy", kind:"poem", ru:"Ты и вы", by:"Алекса́ндр Пу́шкин", en:"Thou and you", ar:"«ты» و«вы»", year:1828,
+ ps:["ty-vy","with"],
+ pd:"Pushkin died in 1837; written in 1828",
+ text:`Пусто́е вы серде́чным ты
+Она́, обмо́лвясь, замени́ла,
+И все счастли́вые мечты́
+В душе́ влюблённой возбуди́ла.
+Пред ней заду́мчиво стою́,
+Свести́ оче́й с неё нет си́лы;
+И говорю́ ей: как вы ми́лы!
+И мы́слю: как тебя́ люблю́!`,
+ notes:[
+  {id:"before", en:"Before you read", ar:"قبل أن تقرأ",
+   body:{en:`<p>Eight lines about a slip of the tongue. The woman he loves says {ты} to Pushkin instead of {вы}, by accident, and that one word sets him dreaming. Out loud he still answers politely, with {вы}. Inside, he says {ты}.</p>
+<p>Catch the last two lines: {как вы ми́лы!}, how sweet you are (polite), and {как тебя́ люблю́!}, how I love you (close).</p>`,
+         ar:`<p>ثمانية أسطر عن زلّة لسان. المرأة التي يحبّها تقول لبوشكين {ты} بدل {вы}، بالخطأ، وهذه الكلمة الواحدة تطلق أحلامه. بصوت عالٍ ما زال يجيبها بأدب، بـ{вы}. وفي داخله يقول {ты}.</p>
+<p>انتبه⟦ي|⟧ إلى السطرين الأخيرين: {как вы ми́лы!}، ما ألطف حضرتك (باحترام)، و{как тебя́ люблю́!}، كم أحبّك (بقرب).</p>`}},
+  {id:"who", en:"Who is Pushkin", ar:"من هو بوشكين",
+   body:{en:`<p>Alexander Pushkin (1799–1837) is to Russian what Shakespeare is to English, or al-Mutanabbi to Arabic: everyone quotes him, often without knowing it. His great-grandfather, Abram Gannibal, was born in Africa, taken as a boy to Istanbul and then to the court of Peter the Great. In 1824 Pushkin wrote «Подража́ния Кора́ну», nine poems after verses of the Quran. His birthday, 6 June, is Russian Language Day.</p>`,
+         ar:`<p>ألكسندر بوشكين (1799–1837) هو للروسية ما شكسبير للإنجليزية، أو المتنبي للعربية: الجميع يقتبسونه، وكثيرًا دون أن يعرفوا. وُلد جدّ أمّه، أبرام غانيبال، في أفريقيا، وأُخذ صبيًّا إلى إسطنبول ثم إلى بلاط بطرس الأكبر. وفي عام 1824 كتب بوشكين «Подража́ния Кора́ну»، تسع قصائد مستوحاة من آيات القرآن. ويوم ميلاده، 6 يونيو، هو يوم اللغة الروسية.</p>`}}
+ ],
+ lessons:[
+  {en:"ты inside, вы outside", ar:"ты في الداخل، вы في الخارج",
+   body:{en:`<ul><li>She switched from {вы} to {ты}; out loud, he didn't.</li>
+<li>{как вы ми́лы!} how sweet you are · {как тебя́ люблю́!} how I love you</li>
+<li>{серде́чным ты}: “with a heartfelt ты”, the with-form. She replaced вы with ты.</li>
+<li>{мечта́} dream · {душа́} soul, and {в душе́} in the soul, the where-form.</li></ul>`,
+         ar:`<ul><li>انتقلت هي من {вы} إلى {ты}؛ أما هو فلم ينتقل بصوت عالٍ.</li>
+<li>{как вы ми́лы!} ما ألطف حضرتك · {как тебя́ люблю́!} كم أحبّك</li>
+<li>{серде́чным ты}: «بـ ты قلبية»، صيغة «مع». استبدلت ты بـ вы.</li>
+<li>{мечта́} حلم · {душа́} روح، و{в душе́} في الروح، صيغة المكان.</li></ul>`},
+   bridge:{en:`Arabic love poetry slides between <ar>أنتِ</ar> and the distant third person (<ar>هي</ar>, <ar>ليلى</ar>) the same way: how you address someone is how close you dare to be.`,
+           ar:`الغزل العربي يتنقّل بالطريقة نفسها بين <ar>أنتِ</ar> وضمير الغائب البعيد (<ar>هي</ar>، <ar>ليلى</ar>): طريقة المخاطبة تقول كم تجرؤ على الاقتراب.`},
+   words:["ты","вы","мечта́","душа́"],
+   phrases:["Мо́жно на ты?","Как я тебя́ люблю́!"]}
+ ]},
 {id:"mukha", kind:"poem", ru:"Му́ха", by:"О́сип Мандельшта́м", en:"The fly", ar:"الذبابة",
  lyrics:"https://www.culture.ru/poems/41716/mukha",
- ps:["nravitsya:state","v-prep:to","ya-form","acc-masc:pron"],
+ ps:["nravitsya:state","v-prep:to","ya-form","acc-masc:pron","idu-edu"],
  notes:[
   {id:"before", en:"Before you read", ar:"قبل أن تقرأ",
    body:{en:`<p>A tiny poem for children by one of the greatest Russian poets. Twelve short lines: someone asks a fly that has fallen into the milk how it's doing, and the fly answers and asks for help.</p>
@@ -2345,7 +2640,7 @@ songs: [
 {id:"golova", ru:"Жить в твое́й голове́", by:"Земфи́ра", en:"To live in your head", ar:"أن أعيش في رأسك", year:2013,
  video:"lfLBb-Q4hlc",
  lyrics:"https://lyricstranslate.com/en/zhit-v-tvoey-golove-%D0%B6%D0%B8%D1%82%D1%8C-%D0%B2-%D1%82%D0%B2%D0%BE%D0%B5%D0%B9-%D0%B3%D0%BE%D0%BB%D0%BE%D0%B2%D0%B5-live-your-head.html",
- ps:["no-is","v-prep","moy-tvoy","acc-masc:pron","ya-form","ya-form:inf","chunks"],
+ ps:["no-is","v-prep","moy-tvoy","acc-masc:pron","ya-form","ya-form:inf","chunks","with"],
  notes:[
   {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
    body:{en:`<p>This is the title song of Zemfira's sixth album, released in February 2013, and the first song on it. The black-and-white video was directed by her long-time collaborator, the film-maker Renata Litvinova.</p>
@@ -2455,7 +2750,7 @@ songs: [
  video:"FypH_UrpMSU",
  lyrics:"https://lyricstranslate.com/en/monetochka-vyshe-krysh-lyrics",
  translation:"https://lyricstranslate.com/en/monetochka-vyshe-krysh-english",
- ps:["no-is","v-prep","v-prep:to","u-menya:net","moy-tvoy:adj","ya-form"],
+ ps:["no-is","v-prep","v-prep:to","u-menya:net","moy-tvoy:adj","ya-form","idu-edu"],
  notes:[
   {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
    body:{en:`<p>The last song on Monetochka's 2024 album «Моли́твы. Анекдо́ты. То́сты.» Somewhere above the roofs, a full plane flies between four cities. Reviewers heard it as a hopeful picture of a time when people travel freely again.</p>

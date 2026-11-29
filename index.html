@@ -288,11 +288,11 @@ const wkey=ru=>"W:"+plain(ru).toLowerCase();
 const pkey=ru=>"P:"+plain(ru);
 function build(){
   ALTS=new Map();const BASE=GX(window.COURSE||{topics:[],principles:[],words:[],phrases:[],readings:[],facts:[]}),PACKS=GX(PACKSRAW());
-  const c={topics:[...BASE.topics],principles:[...BASE.principles],words:[...BASE.words],phrases:[...BASE.phrases],readings:[...(BASE.readings||[])],facts:[...(BASE.facts||[])],songs:[...(BASE.songs||[])],nouns:[...(BASE.nouns||[])],adjs:[...(BASE.adjs||[])],verbs:[...(BASE.verbs||[])]};
+  const c={topics:[...BASE.topics],principles:[...BASE.principles],words:[...BASE.words],phrases:[...BASE.phrases],readings:[...(BASE.readings||[])],facts:[...(BASE.facts||[])],songs:[...(BASE.songs||[])],nouns:[...(BASE.nouns||[])],adjs:[...(BASE.adjs||[])],verbs:[...(BASE.verbs||[])],withForms:[BASE.withForms||""]};
   PACKS.forEach(p=>{
     (p.topics||[]).forEach(t=>{const i=c.topics.findIndex(x=>x.id===t.id);if(i<0)c.topics.push(t);else c.topics[i]=Object.assign({},c.topics[i],t)});
     (p.principles||[]).forEach(t=>{const i=c.principles.findIndex(x=>x.id===t.id);if(i<0)c.principles.push(t);else c.principles[i]=Object.assign({},c.principles[i],t)});
-    ["words","phrases","readings","facts","nouns","adjs","verbs"].forEach(k=>{(p[k]||[]).forEach(x=>c[k].push(x))});
+    ["words","phrases","readings","facts","nouns","adjs","verbs"].forEach(k=>{(p[k]||[]).forEach(x=>c[k].push(x))});if(p.withForms)c.withForms.push(p.withForms);
     (p.songs||[]).forEach(x=>{const i=c.songs.findIndex(y=>y.id===x.id);if(i<0)c.songs.push(x);else c.songs[i]=x});
   });
   TOP=c.topics;PR=c.principles;READS=c.readings;FACTS=c.facts;TOPm={};PRm={};ITEMS={};PITEMS={};
@@ -359,8 +359,8 @@ function buildNeeds(){
   const one=(f,ks)=>{if(f&&!/\s/.test(plain(f).trim()))ks.forEach(k=>put(FWT,f,k))};
   N.forEach(n=>{
     const k=lemma(n.nom),wn=n.where?nounOf(n.where):"",fem=n.g==="f"||(n.g==="m"&&/[ая]$/.test(plain(n.nom)));
-    if(/^[А-ЯЁ]/.test(n.nom))[n.nom,wn,n.acc,n.gen,n.dat,n.gpl].forEach(f=>{if(f)FREE.add(tn(plain(f)))}); /* names: no need to learn them */
-    [n.nom,wn,n.acc,n.gen,n.dat,n.gpl,n.pl].forEach(f=>one(f,k));
+    if(/^[А-ЯЁ]/.test(n.nom))[n.nom,wn,n.acc,n.gen,n.dat,n.gpl,n.ins].forEach(f=>{if(f)FREE.add(tn(plain(f)))}); /* names: no need to learn them */
+    [n.nom,wn,n.acc,n.gen,n.dat,n.gpl,n.pl,n.ins].forEach(f=>one(f,k));
     const nom=tn(plain(n.nom)),diff=f=>f&&tn(plain(f))!==nom;
     if(diff(wn))req(wn,[n.cat==="D"?"acc-fem:days":"v-prep"]);
     if(diff(n.acc))req(n.acc,[fem?"acc-fem":"acc-masc"]);
@@ -368,6 +368,7 @@ function buildNeeds(){
     if(diff(n.dat))req(n.dat,["nravitsya"]);
     if(diff(n.gpl))req(n.gpl,["numbers"]);
     if(diff(n.pl))req(n.pl,["moy-tvoy:pl"]);
+    if(diff(n.ins))req(n.ins,["with"]);
   });
   ADJ.forEach(a=>{const k=lemma(a.f.m);Object.values(a.f).forEach(f=>one(f,k));["f","n","pl"].forEach(g=>{if(tn(plain(a.f[g]))!==tn(plain(a.f.m)))req(a.f[g],["moy-tvoy:adj"])})});
   VERBS.forEach(v=>{const k=lemma(v.inf,v.forms[0]);[v.inf,...v.forms].forEach(f=>one(f,k));v.forms.forEach(f=>req(f,["ya-form"]))});
@@ -401,7 +402,8 @@ const itemFits=(x,K)=>fits(itemText(x),K);
    so each card gets many sentences built from the learner's own topics. Wrong options are
    always the same word in other forms. */
 function generate(c){
-  N=(c.nouns||[]).map(a=>({nom:a[0],en:a[1],ar:a[2],g:a[3],cat:a[4],where:a[5]||"",acc:a[6]||"",gen:a[7]||"",dat:a[8]||"",gpl:a[9]||"",pl:a[10]||"",song:isSongWord(ITEMS[wkey(a[0])])}));
+  const INS=new Map();(c.withForms||[]).join("\n").split(/\s*[·\n]\s*/).forEach(x=>{const [a,b]=x.trim().split(/\s+/);if(a&&b)INS.set(a,b)});
+  N=(c.nouns||[]).map(a=>({nom:a[0],en:a[1],ar:a[2],g:a[3],cat:a[4],where:a[5]||"",acc:a[6]||"",gen:a[7]||"",dat:a[8]||"",gpl:a[9]||"",pl:a[10]||"",ins:INS.get(a[0])||"",song:isSongWord(ITEMS[wkey(a[0])])}));
   ADJ=(c.adjs||[]).map(a=>({f:{m:a[0],f:a[1],n:a[2],pl:a[3]},en:a[4],ar:a[5],cats:a[6]||""}));
   VERBS=(c.verbs||[]).map(a=>({inf:a[0],en:a[1],ar:a[2],forms:a.slice(3,9),compl:String(a[9]||"").split("|").filter(Boolean)}));
   FORMIDX=new Map();BASEIDX={};
@@ -547,13 +549,39 @@ function generate(c){
       gi("ya-form",`${pn} ${neg?"не ":""}…${c?" "+c:""}${k===1?"?":"."}`,v.inf,v.forms[k],cands,null,{en:v.inf+" — "+v.en,ar:v.inf+" — "+v.ar},inf?"inf":iFam?"i":"",verbE(v.inf,pn,neg,c,k===1));
     }));
   }));
+  /* ты or вы: the greeting (or who is asked) decides; every verb with every ending sentence it has */
+  const lc=x=>x.charAt(0).toLowerCase()+x.slice(1);
+  VERBS.forEach(v=>{if(!v.forms[1]||!v.forms[4])return;const ty="ты "+v.forms[1],vy="вы "+v.forms[4],ty5="ты "+v.forms[4],vy2="вы "+v.forms[1];
+    (v.compl.length?v.compl:[""]).forEach(c=>{const t=c?" "+c:"",eT=verbE(v.inf,"Ты",false,c,true),eV=verbE(v.inf,"Вы",false,c,true);if(!eT)return;
+      gi("ty-vy",`Приве́т! …${t}?`,v.inf,cap(ty),[vy,ty5,vy2].map(cap),null,{en:v.inf+" — "+v.en,ar:v.inf+" — "+v.ar},"","Hi! "+eT+" (to a friend)");
+      gi("ty-vy",`Здра́вствуйте! …${t}?`,v.inf,cap(vy),[ty,vy2,ty5].map(cap),null,{en:v.inf+" — "+v.en,ar:v.inf+" — "+v.ar},"","Hello! "+eV+" (polite)");
+      gi("ty-vy",`Ма́ма, па́па, …${t}?`,v.inf,vy,[ty,vy2,ty5],null,{en:v.inf+" — "+v.en,ar:v.inf+" — "+v.ar},"","Mum, Dad, "+lc(eV))})});
+  /* on foot or riding: vehicles and other cities mean е́хать; пешко́м means идти́ */
+  const GO=VERBS.find(v=>v.inf==="идти́"),RIDE=VERBS.find(v=>v.inf==="е́хать");
+  if(GO&&RIDE){const WHO=[["Я",0,"I'm"],["Мы",3,"We're"],["Ма́ма",2,"Mum is"],["Сестра́",2,"My sister is"]];
+    const go=(frame,k,foot,en)=>{const A=foot?GO:RIDE,B=foot?RIDE:GO,o=k===0?2:0;gi("idu-edu",frame,A.inf,A.forms[k],[B.forms[k],A.forms[o],B.forms[o]],null,{en:A.inf+" — "+A.en,ar:A.inf+" — "+A.ar},"",en)};
+    N.forEach(n=>{if(n.g==="pl"||n.song||!n.where)return;const pr=prepOf(n.where);
+      if(n.cat==="V"&&n.nom!=="самолёт")WHO.slice(0,3).forEach(([pn,k,s])=>go(`${pn} … на ${nounOf(n.where)}.`,k,false,`${s} going by ${nb(n)==="bicycle"?"bike":nb(n)}.`));
+      if(n.cat==="C"&&n.acc)[WHO[0],WHO[1],WHO[3]].forEach(([pn,k,s])=>go(`${pn} … ${pr} ${n.acc}.`,k,false,`${s} going to ${nb(n)}.`));
+      if(n.cat==="L"&&n.acc&&!["дом","го́род","кварти́ра","ко́мната","ку́хня","у́лица","не́бо","океа́н","оте́ль","аэропо́рт"].includes(n.nom))WHO.slice(0,3).forEach(([pn,k,s])=>go(`${pn} … ${pr} ${n.acc} пешко́м.`,k,true,`${s} walking ${toE(n)}.`))})}
+  /* with: who you live with or talk to, food with food, what someone works as */
+  const FAMN=new Set(["ма́ма","па́па","брат","сестра́","сын","дочь","муж","жена́","подру́га","друг","ба́бушка","де́душка","сосе́дка","сосе́д","кот","ко́шка"]);
+  const insC=n=>[n.nom,n.acc,n.gen,n.dat].filter(f=>f&&plain(f)!==plain(n.ins));
+  N.forEach(n=>{if(!n.ins||n.g==="pl"||n.song||n.cat!=="P")return;
+    if(FAMN.has(n.nom))gi("with","Я живу́ с … .",n.nom,n.ins,insC(n),n,null,"","I live with "+who(n)+".");
+    gi("with","Я говорю́ с … .",n.nom,n.ins,insC(n),n,null,"","I'm talking to "+who(n)+".")});
+  [["Чай","молоко́"],["Ко́фе","молоко́"],["Хлеб","сыр"],["Пи́цца","сыр"],["Пи́цца","мя́со"],["Суп","мя́со"],["Суп","ры́ба"]].forEach(([a,b])=>{
+    const n=N.find(x=>x.nom===b),m=N.find(x=>plain(x.nom)===plain(a).toLowerCase())||{en:a==="Ко́фе"?"coffee":""};if(!n||!n.ins)return;
+    gi("with",a+" с … .",n.nom,n.ins,insC(n),n,null,"",capE(nb(m)||"coffee")+" with "+nb(n)+".")});
+  [["Ма́ма","Mum",["учи́тельница","журнали́стка","врач"]],["Па́па","Dad",["учи́тель","води́тель","журнали́ст","врач"]],["Сестра́","My sister",["журнали́стка","учи́тельница","врач"]],["Брат","My brother",["води́тель","учи́тель","журнали́ст"]]].forEach(([who2,we,jobs])=>
+    jobs.forEach(j=>{const n=N.find(x=>x.nom===j);if(n&&n.ins)gi("with",who2+" рабо́тает … .",n.nom,n.ins,insC(n),n,null,"job",we+" works as "+aan(nb(n))+".")}));
   /* stress: every word you have */
   if(PRm.stress){const have=new Set(PRm.stress.list.map(x=>plain(x.ru)));
     WORDS.forEach(w=>{const pw=plain(w.ru);if(have.has(pw)||/\s|ё/i.test(w.ru)||(pw.match(/[аеиоуыэюя]/gi)||[]).length<2)return;have.add(pw);
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.13";
+const APP_VERSION="1.14";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -872,6 +900,7 @@ function vWord(key){
     if(!same(n.acc))rows.push([T("object","مفعول به"),n.acc,fem?"acc-fem":"acc-masc"]);
     if(!same(n.gen))rows.push([T("of, none","من، لا يوجد"),n.gen,"u-menya"]);
     if(!same(n.dat))rows.push([T("to whom","لِمَن"),n.dat,"nravitsya"]);
+    if(!same(n.ins))rows.push([T("with","مع"),n.ins,"with"]);
     if(n.gpl)rows.push([T("after 5","بعد 5"),n.gpl,"numbers"])}
   else if(a)[["m",T("he","مذكر")],["f",T("she","مؤنث")],["n",T("it","محايد")],["pl",T("many","جمع")]].forEach(([g,l])=>rows.push([l,a.f[g],g==="m"?"":"moy-tvoy:adj"]));
   else if(v){rows.push([T("to …","المصدر"),v.inf,""]);["я","ты","она́ / он","мы","вы","они́"].forEach((pn,i)=>rows.push([pn,v.forms[i],"ya-form"]))}
