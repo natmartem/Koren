@@ -43,9 +43,9 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  const fresh = req.mode === "navigate" || /\/(course\.js|lyrics\.js|record\.html|koren-audio(-\d)?\.json|koren-dict\.json)$/.test(url.pathname);
+  const fresh = req.mode === "navigate" || /\/(course\.js|lyrics\.js|record\.html|koren-audio(-\d)?\.json|koren-dict\.json|audio\/en\/index\.json)$/.test(url.pathname);
   if (fresh) {
-    const keyName = url.pathname.split("/").pop() || "index.html";
+    const keyName = url.pathname.endsWith("audio/en/index.json") ? "audio/en/index.json" : (url.pathname.split("/").pop() || "index.html");
     const network = fetch(req, { cache: "no-cache" }).then(res => {
       if (!res.ok) throw new Error("bad status");
       const copy = res.clone();

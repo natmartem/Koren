@@ -685,7 +685,7 @@ async function loadAudio(){
     try{const ln=await idbGet("lines"+sp);if(ln)addClips(ln,"lines",sp)}catch(e){} /* song lines: on this phone only */
   }
   if(!Q)render();
-  loadSongFiles();
+  loadSongFiles();loadEnAudio();
 }
 
 /* ================= progress ================= */
@@ -1301,7 +1301,10 @@ function vMore(){
    - Readings and dialogues: the whole text → line by line with pauses → the whole text again.
    - Songs and poems: the song (the learner's own audio file, or the video) → line by line with pauses → the song again.
      Song lines are recorded line by line on the recorder page and come in the speaker's recordings file, imported on the phone (lyrics are copyrighted, so never on GitHub). */
-const AU_DEF={pause:"m",reps:2,song:1};
+const AU_DEF={pause:"m",reps:2,song:1,style:"repeat"};
+/* "easy" style: hands-free with English. Known items: Russian → a moment to recall → English → Russian again.
+   New items: English → Russian → Russian. Texts: line by line Russian → English → Russian, then whole. No pauses to speak. */
+const EASY=()=>AU().style==="easy";
 const AU=()=>Object.assign({},AU_DEF,S.au||{});
 const PMULT={s:.75,m:1,l:1.45};
 const SR=22050;
@@ -1339,8 +1342,16 @@ function tidy(x){ /* cut the silence before and after the voice, even out the vo
   const f=Math.min(Math.round(SR*.01),y.length>>1);for(let i=0;i<f;i++){y[i]*=i/f;y[y.length-1-i]*=i/f}
   return y;
 }
+/* English translations: one mp3 per text in audio/en/, named by a hash of the text (tools/make-en-audio.py makes them) */
+const enNorm=t=>String(t||"").replace(/\s+/g," ").trim();
+function enHash(t){t=enNorm(t);let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return ("0000000"+h.toString(16)).slice(-8)}
+let ENA=new Set();
+function loadEnAudio(){return fetch("audio/en/index.json").then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a))ENA=new Set(a)}).catch(()=>{})}
+const ENC={};
+const enClips=t=>{const h=enHash(t);if(!ENA.has(h))return null;return ENC[h]||(ENC[h]=[{m:"audio/mpeg",href:"audio/en/"+h+".mp3",sp:1}])};
+const clipsOf=st=>st.tr?enClips(st.text):audOf(st.k);
 function clipBytes(c){const bin=atob(c.d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
-function clipURL(c){if(!c.url)c.url=URL.createObjectURL(new Blob([clipBytes(c)],{type:c.m}));return c.url}
+function clipURL(c){if(c.href)return c.href;if(!c.url)c.url=URL.createObjectURL(new Blob([clipBytes(c)],{type:c.m}));return c.url}
 function decodeClip(c){
   if(c.pcm)return Promise.resolve(c.pcm);if(c.bad)return Promise.resolve(null);
   return new Promise(res=>{
@@ -1349,7 +1360,8 @@ function decodeClip(c){
     const ok=b=>{try{let x=b.getChannelData(0);
       if(b.numberOfChannels>1){const y=b.getChannelData(1),m=new Float32Array(x.length);for(let i=0;i<x.length;i++)m[i]=(x[i]+y[i])/2;x=m}
       const t=tidy(resample(x,b.sampleRate));if(!t)return fail();c.pcm=t;res(t)}catch(e){fail()}};
-    try{const p=ctx.decodeAudioData(clipBytes(c).buffer,ok,fail);if(p&&p.catch)p.catch(()=>{})}catch(e){fail()}
+    const go=buf=>{try{const p=ctx.decodeAudioData(buf,ok,fail);if(p&&p.catch)p.catch(()=>{})}catch(e){fail()}};
+    if(c.href)fetch(c.href).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(go,fail);else go(clipBytes(c).buffer);
   });
 }
 /* voice 1 for the first hearing, voice 2 for the second when there is one */
@@ -1360,7 +1372,7 @@ function gapAfter(st,dur){
   if(!st.rep)return 450;
   return Math.round(Math.min(9000,Math.max(1600,dur*1400+800))*(PMULT[AU().pause]||1));
 }
-const playable=st=>st.t==="say"&&(audOf(st.k)||ttsOK());
+const playable=st=>st.t==="say"&&(clipsOf(st)||ttsOK());
 
 /* --- sessions: a title and parts; each step is a chime, a "say" or a song --- */
 function Sess(title,sub){
@@ -1371,16 +1383,33 @@ function Sess(title,sub){
     reps(it,n){const id=++item;for(let r=0;r<n;r++)steps.push({t:"say",k:it.akey||it.key,text:it.ru,mean:it,rep:1,v:r,part,item:id})},
     whole(lines,gap){lines.forEach(l=>steps.push({t:"say",k:l.k,text:l.ru,mean:l,gap:gap==null?500:gap,part,item:++item}))},
     lines(lines,n){lines.forEach(l=>{const id=++item;for(let r=0;r<n;r++)steps.push({t:"say",k:l.k,text:l.ru,mean:l,rep:1,v:r,part,item:id})})},
-    song(id){steps.push({t:"song",id,part,item:++item})}};
+    song(id){steps.push({t:"song",id,part,item:++item})},
+    /* easy style: ru = the Russian, en = its English, known = recall first */
+    easy(it,known,reps,think){const id=++item,k=it.akey||it.k||it.key,en=it.tr!=null?it.tr:it.en,R=(v,gap)=>({t:"say",k,text:it.ru,mean:it,v,gap,part,item:id}),
+      E=gap=>({t:"say",tr:1,k:"E:"+enHash(en),text:en,ru:it.ru,mean:it,gap,part,item:id});
+      if(!en){for(let r=0;r<Math.max(1,reps);r++)steps.push(R(r,1100));return}
+      if(known)steps.push(R(0,think||1800),E(600),R(1,1300));else steps.push(E(500),R(0,900),R(1,1300));
+      for(let r=2;r<reps;r++)steps.push(R(r,1300))}};
   return S1;
 }
 const readLines=r=>(r.lines||[]).map(l=>({k:"S:"+plain(l[0]),ru:l[0],en:l[1],ar:l[2]}));
 const isDialog=r=>(r.lines||[]).filter(l=>/^\s*[—–-]/.test(l[0])).length>=2;
 const songLines=s=>lyrParse(lyrOf(s.id)).filter(x=>x.ru).map(x=>({k:"S:"+plain(x.ru),ru:x.ru,tr:x.tr||""}));
+const PT={
+  lines:()=>EASY()?T("Line by line: Russian, English, Russian. Speak along if you like","سطرًا سطرًا: بالروسية، ثم بالإنجليزية، ثم بالروسية. ⟦ردّدي|ردّد⟧ معه إن ⟦شئتِ|شئت⟧"):T("Your turn: line by line. Say each line in the pause","دور⟦كِ|ك⟧: سطرًا سطرًا. ⟦قولي|قل⟧ كل سطر في الوقفة"),
+  known:()=>EASY()?T("Words you know. Try to recall the meaning before the English","كلمات تعرف⟦ين|⟧ها. ⟦تذكّري|تذكّر⟧ المعنى قبل الإنجليزية"):T("Words you know. Say each one after the voice","كلمات تعرف⟦ين|⟧ها. ⟦ردّديها|ردّدها⟧ بعد الصوت"),
+  next:()=>EASY()?T("Coming up next on your path: English first, then Russian","التالي في مسارك: الإنجليزية أولًا ثم الروسية"):T("Coming up next on your path: first listen","التالي في مسارك: استماع أول"),
+  sent:()=>EASY()?T("Sentences, with their English","جمل مع معناها بالإنجليزية"):T("Sentences. Say each one after the voice","جمل. ⟦ردّديها|ردّدها⟧ بعد الصوت"),
+  words:()=>EASY()?T("Words, with their English","كلمات مع معناها بالإنجليزية"):T("Words. Say each one after the voice","كلمات. ⟦ردّديها|ردّدها⟧ بعد الصوت")};
 function addReading(z,r,reps){
   const L=readLines(r),d=isDialog(r),nm=L0(r);
+  if(EASY()){
+    z.part(d?T(`Dialogue: ${nm}. Line by line, with English`,`حوار: ${nm}. سطرًا سطرًا مع الإنجليزية`):T(`Text: ${nm}. Line by line, with English`,`نص: ${nm}. سطرًا سطرًا مع الإنجليزية`));
+    L.forEach(l=>z.easy(l,true,2,900));
+    z.part(T("Now the whole text in Russian. Follow the meaning","والآن النص كاملًا بالروسية. ⟦تابعي|تابع⟧ المعنى"));z.whole(L);
+    z.part(T("Once more, whole","مرة أخرى، كاملًا"));z.whole(L);return}
   z.part(d?T(`Dialogue: ${nm}. Just listen`,`حوار: ${nm}. استمع⟦ي|⟧ فقط`):T(`Text: ${nm}. Just listen`,`نص: ${nm}. استمع⟦ي|⟧ فقط`));z.whole(L);
-  z.part(T("Your turn: line by line. Say each line in the pause","دور⟦كِ|ك⟧: سطرًا سطرًا. ⟦قولي|قل⟧ كل سطر في الوقفة"));z.lines(L,reps);
+  z.part(PT.lines());z.lines(L,reps);
   z.part(T("The whole text again","النص كاملًا مرة أخرى"));z.whole(L);
 }
 function addSong(z,s,reps,short){
@@ -1388,7 +1417,7 @@ function addSong(z,s,reps,short){
   z.part(poem?T(`Poem: ${plain(s.ru)}. Just listen`,`قصيدة: ${plain(s.ru)}. استمع⟦ي|⟧ فقط`):T(`Song: ${plain(s.ru)}. Just listen`,`أغنية: ${plain(s.ru)}. استمع⟦ي|⟧ فقط`));
   if(poem)z.whole(L,700);else z.song(s.id);
   if(!L.length)return;
-  z.part(T("Your turn: line by line. Say each line in the pause","دور⟦كِ|ك⟧: سطرًا سطرًا. ⟦قولي|قل⟧ كل سطر في الوقفة"));z.lines(L,short?1:reps);
+  z.part(PT.lines());if(EASY())L.forEach(l=>z.easy(l,true,2,900));else z.lines(L,short?1:reps);
   if(short)return;
   z.part(poem?T("The whole poem again","القصيدة كاملة مرة أخرى"):T("The song again","الأغنية مرة أخرى"));
   if(poem)z.whole(L,700);else z.song(s.id);
@@ -1416,13 +1445,14 @@ function sessMix(){
   const newP=cur?cur.phrases.filter(p=>!seenOrDrilled(p)):[];
   const pex=cur&&cur.k==="p"?(PRm[cur.pid].ex||[]).map(x=>({key:"S:"+plain(x[0]),akey:"S:"+plain(x[0]),ru:x[0],en:x[1],ar:x[2]})):[];
   const z=Sess(T("Today's listening","استماع اليوم"),T("Words, sentences and a text from your path","كلمات وجمل ونص من مسارك"));
-  if(oldW.length){z.part(T("Words you know. Say each one after the voice","كلمات تعرف⟦ين|⟧ها. ⟦ردّديها|ردّدها⟧ بعد الصوت"));oldW.forEach(w=>z.reps(w,A.reps))}
-  if(newW.length){z.part(T("Coming up next on your path: first listen","التالي في مسارك: استماع أول"));newW.forEach(w=>z.reps(w,A.reps))}
+  const E=EASY(),put=(x,known)=>E?z.easy(x,known,A.reps):z.reps(x,A.reps);
+  if(oldW.length){z.part(PT.known());oldW.forEach(w=>put(w,true))}
+  if(newW.length){z.part(PT.next());newW.forEach(w=>put(w,false))}
   const ph=[...oldP,...newP,...pex];
-  if(ph.length){z.part(T("Sentences. Say each one after the voice","جمل. ⟦ردّديها|ردّدها⟧ بعد الصوت"));ph.forEach(p=>z.reps(p,A.reps))}
+  if(ph.length){z.part(PT.sent());oldP.forEach(p=>put(p,true));[...newP,...pex].forEach(p=>put(p,false))}
   const r=mixReading();if(r)addReading(z,r,A.reps);
   const echo=[...oldW,...newW];
-  if(echo.length>3){z.part(T("Once more, from the start","مرة أخرى، من البداية"));shuffle(echo).forEach(w=>z.reps(w,1))}
+  if(echo.length>3){z.part(E?T("Once more: recall the meaning before the English","مرة أخرى: ⟦تذكّري|تذكّر⟧ المعنى قبل الإنجليزية"):T("Once more, from the start","مرة أخرى، من البداية"));shuffle(echo).forEach(w=>E?z.easy(w,true,2):z.reps(w,1))}
   const s=A.song?mixSong():null;if(s)addSong(z,s,A.reps,true);
   return z;
 }
@@ -1431,14 +1461,15 @@ function sessSong(id){const s=SONGm[id];if(!s)return null;const z=Sess(plain(s.r
 function sessTopic(id){
   const t=TOPm[id];if(!t)return null;const A=AU(),z=Sess(L0(t),T("Words and sentences","كلمات وجمل"));
   const ws=wordsOf(id),ps=phrasesOf(id);
-  if(ws.length){z.part(T("Words. Say each one after the voice","كلمات. ⟦ردّديها|ردّدها⟧ بعد الصوت"));ws.forEach(w=>z.reps(w,A.reps))}
-  if(ps.length){z.part(T("Sentences. Say each one after the voice","جمل. ⟦ردّديها|ردّدها⟧ بعد الصوت"));ps.forEach(p=>z.reps(p,A.reps))}
+  const put=x=>EASY()?z.easy(x,seenOrDrilled(x),A.reps):z.reps(x,A.reps);
+  if(ws.length){z.part(PT.words());ws.forEach(put)}
+  if(ps.length){z.part(PT.sent());ps.forEach(put)}
   return z;
 }
 function sessInfo(z){
   if(!z)return {min:0,rec:0,n:0};let sec=0,rec=0,n=0;const seen=new Set();
   z.steps.forEach(st=>{if(st.t==="chime")sec+=.8;else if(st.t==="song")sec+=210;
-    else{const d=estDur(st.text);sec+=d+gapAfter(st,d)/1000;if(!seen.has(st.k)){seen.add(st.k);n++;if(audOf(st.k))rec++}}});
+    else{const d=estDur(st.text);sec+=d+gapAfter(st,d)/1000;if(!seen.has(st.k)){seen.add(st.k);n++;if(clipsOf(st))rec++}}});
   return {min:Math.max(1,Math.round(sec/60)),rec,n};
 }
 
@@ -1449,7 +1480,7 @@ async function bakeFrom(i,tok){ /* clips, pauses and chimes from step i on, as o
     const st=AP.steps[j];
     if(st.t==="chime"){const c=chime(),g=new Float32Array(Math.round(SR*.4));offs.push({j,t0:n/SR,t1:(n+c.length)/SR});parts.push(c,g);n+=c.length+g.length;j++;continue}
     if(st.t!=="say"||st.live)break;
-    const arr=audOf(st.k);if(!arr)break;
+    const arr=clipsOf(st);if(!arr)break;
     const pcm=await decodeClip(pickClip(arr,st.v||0));if(tok!==AP.tok)return null;
     if(!pcm){st.live=1;break}
     const g=new Float32Array(Math.round(SR*gapAfter(st,pcm.length/SR)/1000));
@@ -1458,7 +1489,7 @@ async function bakeFrom(i,tok){ /* clips, pauses and chimes from step i on, as o
   if(j===i)return null;
   return {start:i,end:j,offs,url:URL.createObjectURL(wavBlob(parts,n))};
 }
-const bakeable=st=>st&&(st.t==="chime"||(st.t==="say"&&!st.live&&!!audOf(st.k)));
+const bakeable=st=>st&&(st.t==="chime"||(st.t==="say"&&!st.live&&!!clipsOf(st)));
 function apClear(keep){
   clearTimeout(AP.timer);AP.onEnd=null;AP.say=false;AP.blocked=false;
   try{speechSynthesis.cancel()}catch(e){}
@@ -1489,10 +1520,10 @@ function apLive(st,tok){
   AP.mode="live";
   const fin=dur=>{if(tok!==AP.tok)return;AP.say=!!st.rep;apUI();AP.timer=setTimeout(()=>{if(tok===AP.tok)apGo(AP.i+1,true)},gapAfter(st,dur))};
   if(st.t!=="say")return apGo(AP.i+1,true);
-  const arr=audOf(st.k);
+  const arr=clipsOf(st);
   if(arr){AP.mode="file";aplayer.src=clipURL(pickClip(arr,st.v||0));AP.onEnd=()=>fin(aplayer.duration||estDur(st.text));apPlay();return}
   if(ttsOK()){const t0=Date.now();let ended=false;const end=d=>{if(ended)return;ended=true;clearTimeout(AP.timer);fin(d)};
-    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain(st.text));u.lang="ru-RU";u.rate=.85;if(ruVoice)u.voice=ruVoice;
+    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain(st.text));if(st.tr){u.lang="en-US";u.rate=.95}else{u.lang="ru-RU";u.rate=.85;if(ruVoice)u.voice=ruVoice}
       u.onend=()=>end((Date.now()-t0)/1000);u.onerror=()=>end(estDur(st.text));speechSynthesis.speak(u);
       AP.timer=setTimeout(()=>{if(tok===AP.tok)end(estDur(st.text))},estDur(st.text)*2500+3000)}catch(e){end(estDur(st.text))} /* some phones never say "ended" */
     return}
@@ -1595,7 +1626,10 @@ function vListen(){
   const nA=Object.keys(AUD).length;
   return `<div class="seg" style="margin-bottom:12px"><button type="button" data-go="#practice" aria-pressed="false">${T("Drills","التمارين")}</button><button type="button" aria-pressed="true">${T("Listen","الاستماع")}</button></div>
   <h1>${T("Listen and repeat","استمع⟦ي|⟧ وردّد⟦ي|⟧")}</h1>
-  <p class="lead">${T("Hands-free, for the street or the bus. The app plays native voices and leaves a pause after each one: say it aloud in the pause. Nothing is checked or scored, and it doesn't change your progress.","بلا يدين، للشارع أو الحافلة. يشغّل التطبيق أصواتًا روسية ويترك وقفة بعد كل واحد: ⟦قوليه|قله⟧ بصوت عالٍ في الوقفة. لا شيء يُصحَّح أو يُحسب، ولا يغيّر تقدمك.")}</p>
+  <p class="lead">${A.style==="easy"?T("Hands-free, for the street or the bus: Russian with its English, no need to speak. Nothing is checked or scored, and it doesn't change your progress.","بلا يدين، للشارع أو الحافلة: الروسية مع معناها بالإنجليزية، بلا حاجة إلى الكلام. لا شيء يُصحَّح أو يُحسب، ولا يغيّر تقدمك."):T("Hands-free, for the street or the bus. The app plays native voices and leaves a pause after each one: say it aloud in the pause. Nothing is checked or scored, and it doesn't change your progress.","بلا يدين، للشارع أو الحافلة. يشغّل التطبيق أصواتًا روسية ويترك وقفة بعد كل واحد: ⟦قوليه|قله⟧ بصوت عالٍ في الوقفة. لا شيء يُصحَّح أو يُحسب، ولا يغيّر تقدمك.")}</p>
+  <div class="card"><span class="label">${T("How to listen","طريقة الاستماع")}</span>
+   ${seg("austyle",A.style,[["repeat",T("Repeat aloud","ردّد⟦ي|⟧ بصوت عالٍ")],["easy",T("Easy, with English","بسهولة، مع الإنجليزية")]])}
+   <p class="count">${A.style==="easy"?T("Just listen, even half-attending: each Russian item with its English. For words you know, the Russian comes first and the English a moment later, so you can try to recall it. Speak along whenever you like.","استمع⟦ي|⟧ فقط، ولو بنصف انتباه: كل عنصر روسي مع معناه بالإنجليزية. للكلمات التي تعرف⟦ين|⟧ها تأتي الروسية أولًا ثم الإنجليزية بعد لحظة، لتحاول⟦ي|⟧ التذكّر. ⟦ردّدي|ردّد⟧ معه متى ⟦شئتِ|شئت⟧."):T("A pause after each item to say it aloud. Best when you can speak: a walk, the kitchen.","وقفة بعد كل عنصر ⟦لتقوليه|لتقوله⟧ بصوت عالٍ. الأفضل حين يمكنك الكلام: نزهة، المطبخ.")}</p></div>
   <div class="card"><span class="label">${T("Today's mix","مزيج اليوم")}</span>
    <p class="lead">${T(`Words you know, what's next on your path, sentences, a text line by line${A.song&&mixSong()?", and a few lines of a song":""}. About ${mi.min} min.`,`كلمات تعرف⟦ين|⟧ها، والتالي في مسارك، وجمل، ونص سطرًا سطرًا${A.song&&mixSong()?"، وبضعة أسطر من أغنية":""}. حوالي ${mi.min} دقيقة.`)}</p>
    ${listenBtn("mix","",T("Start listening","⟦ابدئي|ابدأ⟧ الاستماع"),true)}
@@ -1667,13 +1701,14 @@ function apUI(){
   part.textContent=st.part||"";
   note.hidden=!(AP.blocked||AP.mode==="skip");
   note.textContent=AP.blocked?T("Tap play to start the sound.","⟦اضغطي|اضغط⟧ تشغيل لبدء الصوت."):AP.mode==="skip"?T("The song needs the internet or your own audio file, so it's skipped this time.","الأغنية تحتاج إلى الإنترنت أو ملفك الصوتي، لذلك تُتخطّى هذه المرة."):"";
-  cue.textContent=st.t==="chime"?"":st.t==="song"?"♪":AP.say?T("Your turn: say it","دور⟦كِ|ك⟧: ⟦قوليها|قلها⟧"):st.rep?T("Listen","استمع⟦ي|⟧"):"";
+  cue.textContent=st.t==="chime"?"":st.t==="song"?"♪":AP.say?T("Your turn: say it","دور⟦كِ|ك⟧: ⟦قوليها|قلها⟧"):st.tr?T("In English","بالإنجليزية"):st.rep?T("Listen","استمع⟦ي|⟧"):"";
   cue.classList.toggle("say",!!AP.say);
   if(apShown!==st.item||ru.dataset.i!==String(AP.i)){
     const m=st.mean,mt=m?(m.tr!=null?m.tr:L0(m)):"";
     ru.dataset.i=String(AP.i);
-    ru.textContent=st.t==="say"?st.text:st.t==="song"?(SONGm[st.id]?plain(SONGm[st.id].ru):""):"";
+    ru.textContent=st.t==="say"?(st.tr?st.ru:st.text):st.t==="song"?(SONGm[st.id]?plain(SONGm[st.id].ru):""):"";
     if(apShown!==st.item){mean.hidden=true;mean.textContent=mt;apShown=st.item}else mean.textContent=mt;
+    if(st.tr&&mt)mean.hidden=false; /* the English is spoken now: show the meaning too */
     ru.disabled=!mt;
   }
   const items=new Set(AP.steps.filter(x=>x.t!=="chime").map(x=>x.item)).size,done=new Set(AP.steps.slice(0,AP.i).filter(x=>x.t!=="chime").map(x=>x.item)).size;
@@ -2167,7 +2202,7 @@ document.addEventListener("click",e=>{
   if(a==="apskip"){apSkip(+t.dataset.v);return}
   if(a==="apstop"){apStop();if((location.hash||"").startsWith("#listen/play"))location.hash="#listen";return}
   if(a==="apmean"){const m=$("#ap-mean");if(m&&m.textContent)m.hidden=!m.hidden;return}
-  if(a==="aupause"||a==="aureps"||a==="ausong"){const k={aupause:"pause",aureps:"reps",ausong:"song"}[a],v=t.dataset.v;S.au=Object.assign({},S.au||{},{[k]:k==="pause"?v:+v});save();render();return}
+  if(a==="aupause"||a==="aureps"||a==="ausong"||a==="austyle"){const k={aupause:"pause",aureps:"reps",ausong:"song",austyle:"style"}[a],v=t.dataset.v;S.au=Object.assign({},S.au||{},{[k]:k==="pause"||k==="style"?v:+v});save();render();return}
   if(a==="songfilerm"){const id=t.dataset.id;if(t.dataset.sure){idbOp("readwrite",st=>st.delete("songfile:"+id)).catch(()=>{});delete SONGF[id];render()}else{t.dataset.sure="1";t.textContent=T("Tap again to remove","اضغط⟦ي|⟧ مرة أخرى للإزالة")}return}
   if(a==="step"){startStep(t.dataset.id);return}
   if(a==="song"){startSong(t.dataset.id,+t.dataset.li);return}

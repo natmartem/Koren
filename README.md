@@ -60,6 +60,10 @@ The file is **not uploaded to GitHub**, because it contains song lyrics, which a
 
 Either edit `course.js` (the format is described at the top of the file) and run `node tools/check.mjs`, or ask Claude for a **lesson pack** (JSON with `id`, `title` and any of `topics`, `principles`, `words`, `phrases`, `readings`, `songs`) and paste it in More → Add a lesson pack. Progress is never touched by either route. Do not change the Russian of an item that already has a recording: that is its audio key.
 
+**Two listening styles.** *Repeat aloud* leaves a pause after each item to say it. *Easy, with English* is for half-attending: known words and sentences go Russian → a moment to recall → English → Russian again; new ones go English → Russian → Russian; texts go line by line (Russian → English → Russian) and then whole, twice, in Russian only. Why: see the project doc "Passive listening and shadowing — evidence and advice".
+
+**English voice.** The English meanings are pre-made mp3s in `audio/en/` (voice: Kokoro-82M, Apache-2.0), named by a hash of the text, with `audio/en/index.json` listing them, so they play with the screen locked like the recordings. After adding or changing lessons, run `python3 tools/make-en-audio.py <model> <voices>` (setup steps are at the top of the script); it only makes the new ones. A meaning without a clip uses the phone's English voice. Song translations are never pre-made (lyrics stay private).
+
 ## How Listen plays sound
 
 Recorded items are put together on the phone into one audio track per block of up to four minutes (recording, pause, recording, pause, with a soft two-note chime between parts), trimmed of silence and evened out in volume. Because it is one ordinary audio track, it keeps playing with the screen locked, and the lock screen and headphone buttons can pause and skip. Items without a recording use the phone's Russian voice, which needs the screen on. A song plays from the learner's own audio file if she adds one on the Listen page (it stays on the phone and also plays with the screen locked), otherwise from the video, which needs the screen on and the internet (tap it if it doesn't start by itself).
