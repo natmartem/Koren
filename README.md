@@ -64,6 +64,13 @@ Either edit `course.js` (the format is described at the top of the file) and run
 
 **English voice.** The English meanings are pre-made mp3s in `audio/en/` (voice: Kokoro-82M, Apache-2.0), named by a hash of the text, with `audio/en/index.json` listing them, so they play with the screen locked like the recordings. After adding or changing lessons, run `python3 tools/make-en-audio.py <model> <voices>` (setup steps are at the top of the script); it only makes the new ones. A meaning without a clip uses the phone's English voice. Song translations are never pre-made (lyrics stay private).
 
+## Voices
+
+- **Personal recordings first.** Voice 1 and voice 2 come from the recorder page and always win wherever they exist; nothing about autoplay changed.
+- **Shtooka where there is no personal recording.** The Shtooka Project's free native recordings of Russian words (shtooka.net, CC BY) are served by Wikimedia Commons as `Ru-<word>.ogg`. When the app is opened online, it looks up each course word once, saves the mp3 it finds on the phone (IndexedDB, key `sht`), and then it works offline. Words with no recording are asked again after a month; More → "Look for more words" checks now. Commons may also hold a few recordings by other contributors under the same naming; the app keeps the credit for each one.
+- **Choosing a voice.** Where a word has two or more recordings, small buttons under the speaker play a specific one: 1 and 2 are personal voices, Ш is Shtooka. The speaker itself plays as before.
+- **English.** Once a meaning is revealed, an EN button reads it aloud (the pre-made clips in `audio/en/`, or the phone's English voice).
+
 ## How Listen plays sound
 
 Recorded items are put together on the phone into one audio track per block of up to four minutes (recording, pause, recording, pause, with a soft two-note chime between parts), trimmed of silence and evened out in volume. Because it is one ordinary audio track, it keeps playing with the screen locked, and the lock screen and headphone buttons can pause and skip. Items without a recording use the phone's Russian voice, which needs the screen on. A song plays from the learner's own audio file if she adds one on the Listen page (it stays on the phone and also plays with the screen locked), otherwise from the video, which needs the screen on and the internet (tap it if it doesn't start by itself).
