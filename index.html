@@ -588,7 +588,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.14";
+const APP_VERSION="1.15";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -650,6 +650,9 @@ const voicesOf=k=>{const o=ownOf(k)||[],sh=SHT[shtName(k)];return [...[...o].sor
 const voiceName=c=>c.sh?"Shtooka":T(`Voice ${c.sp===2?2:1}`,`الصوت ${c.sp===2?2:1}`);
 const hasA=k=>!!audOf(k);
 const canPlay=k=>hasA(k)||ttsOK();
+/* a listening drill needs a sound she will really hear: a recording, or a Russian voice that exists on this phone.
+   (The "phone voice" switch alone isn't enough: without a Russian voice the phone stays silent.) */
+const canHear=k=>hasA(k)||(ttsOK()&&!!ruVoice);
 const hearBtn=(k,text)=>canPlay(k)?`<button type="button" class="hear" data-play="${esc(k)}" data-text="${esc(plain(text))}">${SPK}${T("Hear it","استمع⟦ي|⟧")}</button>`:"";
 const spk1=(k,text,big)=>canPlay(k)?`<button type="button" class="spk${big?" big":""}" data-play="${esc(k)}" data-text="${esc(plain(text))}" aria-label="${T("Play","تشغيل")}">${SPK}</button>`:"";
 /* two or more recordings: the speaker plays as before, and small numbered buttons pick a voice */
@@ -658,27 +661,41 @@ const spk=(k,text,big)=>{const b=spk1(k,text,big),v=voicesOf(k);if(v.length<2)re
 /* English meaning, spoken: shown once the meaning is revealed */
 const enSp=en=>en?`<button type="button" class="ensp" data-en="${esc(en)}" hidden aria-label="${T("Hear the English","استمع⟦ي|⟧ إلى الإنجليزية")}">${SPK}<span>EN</span></button>`:"";
 function playEn(text,btn){
-  stopSeq();try{speechSynthesis.cancel()}catch(e){}
+  stopSeq();PLAYING=null;try{speechSynthesis.cancel()}catch(e){}
   const a=enClips(text);
   if(a){if(playingBtn)playingBtn.classList.remove("playing");playingBtn=btn||null;if(btn)btn.classList.add("playing");player.src=a[0].href;const p=player.play();if(p&&p.catch)p.catch(()=>{});return}
   if("speechSynthesis" in window){try{const u=new SpeechSynthesisUtterance(text);u.lang="en-US";speechSynthesis.speak(u)}catch(e){}}
 }
-function speak(text){
-  if(!ttsOK())return;
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain(text));u.lang="ru-RU";u.rate=.85;if(ruVoice)u.voice=ruVoice;speechSynthesis.speak(u)}catch(e){}
+/* phone voice. Speaking straight after cancel() is sometimes dropped, so wait a moment when something was still speaking;
+   keep a reference to the utterance, since some browsers drop one that nothing holds */
+let UTT=null;
+function speak(text,k){
+  if(!ttsOK()){silent(k);return}
+  try{const busy=speechSynthesis.speaking||speechSynthesis.pending;speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(plain(text));u.lang="ru-RU";u.rate=.85;if(ruVoice)u.voice=ruVoice;
+    let started=false;u.onstart=()=>{started=true};u.onerror=e=>{if(!started&&!/interrupted|canceled/.test(e&&e.error||""))silent(k)};
+    UTT=u;const go=()=>{try{speechSynthesis.speak(u)}catch(e){silent(k)}};
+    if(busy)setTimeout(go,80);else go()}catch(e){silent(k)}
 }
+/* recordings: a random voice first (the ear learns the sound, not one person); if a clip won't play on this phone,
+   the next voice, then the phone voice. Nothing fails silently on a listening drill. */
+let PLAYING=null;
 function play(k,text,btn,vi){
   const arr=vi!=null?[voicesOf(k)[vi]].filter(Boolean):audOf(k);
-  if(arr&&arr.length){
-    const a=arr[Math.floor(Math.random()*arr.length)]; /* several voices: the ear learns the sound, not one person */
-    try{clipURL(a);
-      if(playingBtn)playingBtn.classList.remove("playing");playingBtn=btn||null;if(btn)btn.classList.add("playing");
-      player.src=a.url||a.href;const p=player.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
-    return;
-  }
-  speak(text);
+  if(playingBtn)playingBtn.classList.remove("playing");playingBtn=btn||null;
+  if(arr&&arr.length){PLAYING={k,text,order:shuffle(arr),i:0};if(btn)btn.classList.add("playing");tryClip();return}
+  PLAYING=null;playingBtn=null;speak(text,k);
 }
-player.addEventListener("ended",()=>{if(playingBtn)playingBtn.classList.remove("playing");playingBtn=null;if(SEQ)SEQ.next()});
+function tryClip(){
+  const P=PLAYING;if(!P)return;
+  if(P.i>=P.order.length){PLAYING=null;if(playingBtn){playingBtn.classList.remove("playing");playingBtn=null}speak(P.text,P.k);return}
+  const a=P.order[P.i];
+  try{player.src=clipURL(a);const p=player.play();
+    if(p&&p.catch)p.catch(e=>{if(PLAYING===P&&e&&e.name==="NotSupportedError"){P.i++;tryClip()}})} /* NotAllowed (autoplay blocked): the speaker button is there to tap */
+  catch(e){P.i++;tryClip()}
+}
+player.addEventListener("error",()=>{if(PLAYING&&player.getAttribute("src")){PLAYING.i++;tryClip()}});
+player.addEventListener("ended",()=>{PLAYING=null;if(playingBtn)playingBtn.classList.remove("playing");playingBtn=null;if(SEQ)SEQ.next()});
 /* play several items one after another (a whole reading); recordings first, phone voice otherwise */
 let SEQ=null;
 function stopSeq(){if(SEQ){const b=SEQ.btn;SEQ=null;if(b)b.textContent=b.dataset.label}}
@@ -841,7 +858,7 @@ function lessonQs0(x){
     const set=x.words;set.filter(w=>!seenOrDrilled(w)).forEach(w=>q.push({t:"intro",it:w})); /* already learned (in a song, say): no new-word card, just practice */
     shuffle(set).forEach(w=>q.push(wordQ(w,"pm")));
     q.push(matchQ(set,poolFor(set[0]||{}).filter(w=>w.kind==="w")));
-    shuffle(set).slice(0,4).forEach(w=>q.push(wordQ(w,canPlay(w.key)&&Math.random()<.5?"lp":"pr")));
+    shuffle(set).slice(0,4).forEach(w=>q.push(wordQ(w,canHear(w.akey||w.key)&&Math.random()<.5?"lp":"pr")));
     shuffle(set).slice(0,2).forEach(w=>q.push(wordQ(w,"ty")));
     shuffle(set.flatMap(w=>BASEIDX[w.key]||[]).filter(y=>unlocked(y.tag)&&itemFits(y,QK))).slice(0,3).forEach(y=>{const z=principleQ(y,null);if(z)q.push(z)});
   }
@@ -1323,7 +1340,7 @@ function songQs0(s,li,l,ws,ph){
   const q=[{t:"snote",sid:s.id,li}];
   ws.filter(w=>!seenOrDrilled(w)).forEach(w=>q.push({t:"intro",it:w}));
   shuffle(ws).forEach(w=>q.push(wordQ(w,"pm")));
-  shuffle(ws).slice(0,4).forEach(w=>q.push(wordQ(w,canPlay(w.key)&&Math.random()<.5?"lp":"pr")));
+  shuffle(ws).slice(0,4).forEach(w=>q.push(wordQ(w,canHear(w.akey||w.key)&&Math.random()<.5?"lp":"pr")));
   shuffle(ws.filter(w=>plain(w.ru).length<=7)).slice(0,2).forEach(w=>q.push(wordQ(w,"ty")));
   /* sentences only once their grammar cards are done on the path */
   const ok=ph.filter(ready);
@@ -1824,7 +1841,7 @@ function wordQ(it,type){
   return {t:type,it};
 }
 function reviewTypeFor(it){
-  const b=(S.srs[it.key]||{}).b||0,listen=canPlay(it.key);
+  const b=(S.srs[it.key]||{}).b||0,listen=canHear(it.akey||it.key);
   if(it.kind==="p")return b<2?"pm":(listen&&Math.random()<.5?"lp":"pr");
   if(b<=1)return "pm";if(b===2)return listen&&Math.random()<.5?"lp":"pr";
   return listen&&Math.random()<.4?"lt":"ty";
@@ -1860,20 +1877,20 @@ function principleQ(x,mode){
     /* the same sentence, five ways: pick the form, hear it and pick, build it from tiles, type the form, write it from dictation */
     const sent={key:x.key,akey:x.akey,ru:x.full,en:x.en,ar:x.ar,gl:x.gl,sen:x.sen,kind:"s",ps:[x.tag]};
     if(mode==="type")return {t:"fty",x};
-    if(mode==="dict"&&canPlay(x.akey)&&tk(x.full).length<=6)return {t:"lt",it:sent,x};
+    if(mode==="dict"&&canHear(x.akey)&&tk(x.full).length<=6)return {t:"lt",it:sent,x};
     if(mode==="build"){const b=buildQ(sent);if(b&&b.tiles.length>b.target.length){b.x=x;return b}}
     const ok=shuffle(x.cands||x.wrong).filter(o=>fits(x.frame.replace("…",o),QK)).slice(0,3);
     if(!ok.length)return {t:"fty",x};
-    return {t:mode==="listen"&&canPlay(x.akey)?"lform":"form",x,opts:shuffle([x.ans,...ok])}}
+    return {t:mode==="listen"&&canHear(x.akey)?"lform":"form",x,opts:shuffle([x.ans,...ok])}}
   if(p.drill==="stress"){
     if(mode==="pos"){const q=stressPosQ(x);if(q)return q}
-    const v=stressVariants(x.ru);return v?{t:"stress",x,opts:v,mem:mode==="mem"}:null}
+    const v=stressVariants(x.ru);return v?{t:"stress",x,opts:v,mem:mode==="mem"||!hasA(x.akey)}:null}
   const same=y=>x.root&&y.root===x.root?0:1;
   const others=shuffle(p.list.filter(y=>y!==x&&plain(y.ru)!==plain(x.ru)&&itemFits(y,QK))).sort((a,b)=>same(a)-same(b)||lenScore(a.ru,x.ru)-lenScore(b.ru,x.ru)).slice(0,5);
   const d=x.root?others.slice(0,3):shuffle(others).slice(0,3);
   if(p.drill==="read"){
     if(mode==="rev")return {t:"rsign",x,opts:shuffle([x,...d])};
-    if(mode==="listen"&&canPlay(x.akey))return {t:"lsign",x,opts:shuffle([x,...d])};
+    if(mode==="listen"&&canHear(x.akey))return {t:"lsign",x,opts:shuffle([x,...d])};
     return {t:"read",x,opts:shuffle([x,...d])}}
   if(mode==="type")return {t:"pty",x};
   if(mode==="mean")return {t:"pmean",x,opts:shuffle([x,...d])};
@@ -1915,7 +1932,7 @@ function topicQs0(id,learnNew){
     if(set.length<4){const add=ws.filter(w=>!set.includes(w)).slice(0,4-set.length);add.forEach(w=>q.push({t:"intro",it:w}));set=set.concat(add)}
   }
   shuffle(set).forEach(w=>q.push(wordQ(w,"pm")));
-  shuffle(set).slice(0,4).forEach(w=>q.push(wordQ(w,canPlay(w.key)&&Math.random()<.5?"lp":"pr")));
+  shuffle(set).slice(0,4).forEach(w=>q.push(wordQ(w,canHear(w.akey||w.key)&&Math.random()<.5?"lp":"pr")));
   shuffle(set).slice(0,2).forEach(w=>q.push(wordQ(w,"ty")));
   const phr=shuffle(ph.filter(ready)).slice(0,1);phr.forEach(x=>q.push(wordQ(x,"pm")));
   shuffle(ph.filter(ready)).slice(0,3).forEach((x,j)=>{const y=j%2?buildQ(x)||gapQ(x):gapQ(x)||buildQ(x);if(y)q.push(y)});
@@ -1976,7 +1993,7 @@ function readingQs(id){
     if(k===0)x=lineMeanQ(it,its);
     else if(k===1)x=gapQ(it);
     else if(k===2)x=buildQ(it);
-    else x=plain(it.ru).split(/\s+/).length<=4&&canPlay(it.akey)?{t:"lt",it}:gapQ(it);
+    else x=plain(it.ru).split(/\s+/).length<=4&&canHear(it.akey)?{t:"lt",it}:gapQ(it);
     x=x||gapQ(it)||buildQ(it)||lineMeanQ(it,its);if(x)q.push(x)});
   shuffle(its).slice(0,2).forEach(it=>{const x=buildQ(it)||gapQ(it);if(x)q.push(x)});
   return q;
@@ -2088,10 +2105,24 @@ const EARWHY={yo:["Stressed ё sounds like о.","حرف ё المنبور يُن
   typo:["Looks like a slipped key.","يبدو أنه خطأ في الكتابة."]};
 const ansOf=q=>q.t==="form"||q.t==="fty"||q.t==="lform"?q.x.ans:q.t==="stress"?q.x.ru:q.t==="gap"?q.ans:q.t==="build"?q.target.join(" "):q.t==="lt"?q.it.ru:(q.x||q.it).ru;
 const TYPED=["ty","lt","pty","fty","build"];
+/* listening drills: the key of the sound she should hear */
+const lkey=q=>q.t==="lp"||q.t==="lt"?(q.it.akey||q.it.key):q.t==="lform"||q.t==="lsign"||(q.t==="stress"&&!q.mem)?q.x.akey:null;
+/* no sound for this item on this phone: the same item, read instead of heard, graded the same way */
+function deafen(q,force){
+  const k=lkey(q);if(k==null||Q.answered)return false;
+  if(!force&&(q.t==="stress"?hasA(k):canHear(k)))return false;
+  if(q.t==="stress")q.mem=true;else q.t=q.t==="lt"?(q.x?"fty":"ty"):{lp:"pr",lform:"form",lsign:"read"}[q.t];
+  q.deaf=1;return true;
+}
+function silent(k){
+  if(!Q||Q.finished||Q.answered||k==null)return;const q=Q.list[Q.i];
+  if(q&&lkey(q)===k&&deafen(q,true))renderQ();
+}
 function renderQ(){
   const view=$("#view");
   if(Q.finished)return view.innerHTML=renderEnd();
   const q=Q.list[Q.i],pct=Math.round(Q.i/Q.list.length*100);
+  deafen(q);
   let body="";
   const meaningOf=M;
   if(q.t==="text"){const r=READS.find(x=>x.id===q.rid);
@@ -2155,6 +2186,8 @@ function renderQ(){
     else if(q.t==="rsign"){head=`<p class="prompt">${T("Which sign says this?","أيّ لافتة تقول هذا؟")}</p><div class="big">${meaningOf(q.x)}</div>`;opts=q.opts.map(o=>optBtn(o.ru,`<span class="ru">${esc(o.ru)}</span>`)).join("")}
     else if(q.t==="lsign"){head=`<p class="prompt">${T("Listen: which sign is it?","استمع⟦ي|⟧: أيّ لافتة هي؟")}</p><div class="center">${spk(q.x.akey,q.x.ru,true)}</div>`;opts=q.opts.map(o=>optBtn(o.ru,`<span class="ru">${esc(o.ru)}</span>`)).join("")}
     else if(q.t==="read"){head=`<p class="prompt">${T("You see this sign. What is it?","تر⟦ين|ى⟧ هذه اللافتة. ما هي؟")}</p><div class="sign">${esc(q.x.ru)}</div>`;opts=q.opts.map(o=>optBtn(o.ru,meaningOf(o))).join("")}
+    if(lkey(q)!=null)head+=`<p class="center"><button type="button" class="btn small" data-act="deaf">${T("No sound? Read it instead","لا صوت؟ ⟦اقرئي|اقرأ⟧ها بدلًا من ذلك")}</button></p>`;
+    else if(q.deaf)head+=`<p class="lead center">${T("No sound for this one on this phone, so here it is to read.","لا صوت لهذه على هذا الهاتف، فإليك⟦ِ|⟧ها للقراءة.")}</p>`;
     const typing=q.t==="ty"||q.t==="lt"||q.t==="pty"||q.t==="fty";
     body=head+(q.t==="build"||q.t==="match"?`<div id="fb"></div>`:typing?`<input class="typein ru" id="typein" lang="ru" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${T("Russian keyboard","لوحة المفاتيح الروسية")}"><button type="button" class="btn primary wide" data-act="check">${T("Check","تحقّق")}</button><div id="fb"></div>`:`<div class="opts">${opts}</div><div id="fb"></div>`);
   }
@@ -2226,7 +2259,7 @@ function matchEnd(q){
    ${q.miss.size?`<p class="lead">${T("These took a second try:","هذه احتاجت محاولة ثانية:")}</p>${q.items.filter(it=>q.miss.has(it.key)).map(row).join("")}`:""}</div>
    <button type="button" class="btn primary wide" data-act="next">${Q.i+1<Q.list.length?T("Next","التالي"):T("Finish","إنهاء")}</button>`;
 }
-function stopAudio(){try{player.pause();player.removeAttribute("src")}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(playingBtn){playingBtn.classList.remove("playing");playingBtn=null}}
+function stopAudio(){PLAYING=null;try{player.pause();player.removeAttribute("src")}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(playingBtn){playingBtn.classList.remove("playing");playingBtn=null}}
 function nextQ(){
   stopAudio();
   if(Q.i+1>=Q.list.length){Q.finished=true;renderQ();return}
@@ -2307,6 +2340,7 @@ document.addEventListener("click",e=>{
   if(a==="rpractice"){const r=READS.find(x=>x.id===t.dataset.id);return startQ(readingQs(t.dataset.id),"reading",`Reading practice “${r?r.en:""}” (id ${t.dataset.id})`)}
   if(a==="check"){const v=($("#typein")||{}).value||"";if(!v.trim())return;answer(v);return}
   if(a==="next"){nextQ();return}
+  if(a==="deaf"){if(Q&&!Q.answered){stopAudio();const q=Q.list[Q.i];if(deafen(q,true))renderQ()}return}
   if(a==="quit"){stopAudio();const back=Q&&Q.song?"#song/"+Q.song.id:Q&&Q.filter&&Q.filter.song?"#song/"+Q.filter.song:Q&&Q.title==="practice"?"#practice":Q&&Q.title==="step"?"#path":null;Q=null;location.hash=back||"#path";return}
   if(a==="again"){const f=Q&&Q.filter;const l=practiceQs(f,15);if(l.length){startQ(l,"practice",Q.src);Q.filter=f}return}
   if(a==="markread"){S.read[t.dataset.id]=S.read[t.dataset.id]?0:1;save();render();return}
