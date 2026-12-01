@@ -150,6 +150,16 @@ html[dir=rtl] .chev{transform:scaleX(-1)}
 .fb{border-radius:14px;padding:12px 14px;background:var(--soft);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .fb .yes{color:var(--accent);font-weight:600}
 .fact{font-size:14px;color:var(--mute);border-top:1px dashed var(--line);padding-top:8px}
+.dg{font-size:14px;margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--soft);color:var(--ink)}
+.bm{position:relative;height:6px;border-radius:4px;background:var(--tint);margin-top:8px}
+.bm i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.bm b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-inline-start:-1px;background:var(--ink);opacity:.5;border-radius:1px}
+.strip{display:flex;flex-wrap:wrap;gap:3px}
+.strip i{width:12px;height:12px;border-radius:3px;background:var(--good)}
+.strip i.n{background:var(--root)}
+.skd>summary{cursor:pointer;padding:12px 0 4px;border-top:1px solid var(--line);font-weight:600}
+.mx{border-top:1px solid var(--line);padding-top:8px}
+.mx p{margin:4px 0 0;font-size:14px}
 .reading .line{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
 .reading .line:first-child{border-top:0}
 .reading .line .reveal{flex:1;text-align:start;background:none;border:0;padding:0;display:flex;flex-direction:column;gap:4px}
@@ -256,7 +266,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 
 /* ================= state ================= */
-let S={v:1,lang:"en",gender:"f",srs:{},seen:{},ps:{},done:{},stressAll:false,tts:true,auto:true,read:{}};
+let S={v:1,lang:"en",gender:"f",srs:{},seen:{},ps:{},done:{},stressAll:false,tts:true,auto:true,read:{},rows:{},mx:[]};
 let storageOK=true;
 try{const raw=localStorage.getItem("koren-state");if(raw){const o=JSON.parse(raw);if(o&&typeof o==="object")S=Object.assign(S,o)}}catch(e){}
 try{localStorage.setItem("koren-probe","1");localStorage.removeItem("koren-probe")}catch(e){storageOK=false}
@@ -588,7 +598,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.15";
+const APP_VERSION="1.16";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -1064,7 +1074,7 @@ function render(){
   if(v==="drill"&&Q){
     if(Q.answered&&!Q.finished){Q.answered=false;Q.i++;if(Q.i>=Q.list.length)Q.finished=true} /* back from a card: carry on with the next one */
     apUI();return renderQ()}
-  const tab={w:"topics",topic:"topics",p:"principles",r:"topics",read:"topics",today:"path",song:"songs",listen:"practice"}[v]||v;renderTabs(tab);
+  const tab={w:"topics",topic:"topics",p:"principles",r:"topics",read:"topics",today:"path",song:"songs",listen:"practice",sk:"practice"}[v]||v;renderTabs(tab);
   const view=$("#view");
   const back=Q&&!Q.finished?`<button type="button" class="back" data-go="#drill">← ${T("Back to practice","العودة إلى التدريب")}</button>`:"";
   let html="";
@@ -1075,6 +1085,7 @@ function render(){
   else if(v==="p"&&PRm[arg])html=vPrinciple(arg);
   else if(v==="read")html=vTopics();
   else if(v==="practice")html=vPractice();
+  else if(v==="sk"&&arg)html=vSkill(decodeURIComponent(arg));
   else if(v==="r")html=vReading(arg);
   else if(v==="more")html=vMore();
   else if(v==="songs")html=vSongs();
@@ -1113,6 +1124,7 @@ function vPractice(){
   <p class="lead">${T("Review only: everything here comes from steps you've done on the path. Nothing new.","مراجعة فقط: كل ما هنا من خطوات أنجزتها في المسار. لا شيء جديد.")}</p>
   <div class="card">${P.size?`<p class="count">${T(`${P.size} things to practise`,`${P.size} عنصرًا للتدريب`)}</p><button type="button" class="btn primary wide" data-act="practice">${T("Start practice","⟦ابدئي|ابدأ⟧ التدريب")}</button>`
    :`<p class="lead">${T("This fills up as you go along the path.","يمتلئ هذا كلما تقدّمت في المسار.")}</p><button type="button" class="btn primary wide" data-go="#path">${T("Go to the path","إلى المسار")}</button>`}</div>
+  ${vSkillsCard()}
   ${pr.length?`<div class="card"><span class="label">${T("By principle","حسب المبدأ")}</span><div class="list">${pr.map(x=>`<button type="button" class="li" data-act="practice" data-pid="${esc(x.id)}"><div class="grow"><div class="t">${esc(L(x))}</div><div class="s">${esc(L(x.can))}</div></div>${levelPill(x.id)}${CHEV}</button>`).join("")}</div></div>`:""}
   ${tops.length?`<div class="card"><span class="label">${T("By topic","حسب الموضوع")}</span><div class="list">${tops.map(x=>`<button type="button" class="li" data-act="practice" data-topic="${esc(x.t.id)}"><div class="grow"><div class="t">${esc(L(x.t))}</div><div class="s">${T(`You recognise ${recognised(wordsOf(x.t.id))} of ${wordsOf(x.t.id).length} words`,`تعرف⟦ين|⟧ ${recognised(wordsOf(x.t.id))} من ${wordsOf(x.t.id).length} كلمة`)}</div></div>${CHEV}</button>`).join("")}</div></div>`:""}`;
 }
@@ -2105,6 +2117,302 @@ const EARWHY={yo:["Stressed ё sounds like о.","حرف ё المنبور يُن
   typo:["Looks like a slipped key.","يبدو أنه خطأ في الكتابة."]};
 const ansOf=q=>q.t==="form"||q.t==="fty"||q.t==="lform"?q.x.ans:q.t==="stress"?q.x.ru:q.t==="gap"?q.ans:q.t==="build"?q.target.join(" "):q.t==="lt"?q.it.ru:(q.x||q.it).ru;
 const TYPED=["ty","lt","pty","fty","build"];
+/* ================= skills, and reading the mistake =================
+   Every answer goes into three kinds of rows, each keeping its last 40 answers: skills (what she can do),
+   principles (one per card) and topics. Rows steer practice and each opens a page; they are never a score.
+   A wrong option differs from the answer in one thing, so the option she picked says which thing slipped:
+   another case, another person, another gender, the other motion verb, the stress, one letter. */
+const ROWMAX=40;
+const CASEP=new Set(["v-prep","acc-masc","acc-fem","u-menya","nravitsya","numbers","with"]),VERBP=new Set(["ya-form","ty-vy","idu-edu"]);
+/* id, name, line, what it is, one tip */
+const SK=[
+ ["words",["Word meaning","معاني الكلمات"],.85,
+  ["Knowing what a word means when you see or hear it, and finding the Russian for a meaning: pick, match, read a sign.","معرفة معنى الكلمة حين ⟦ترينها|تراها⟧ أو ⟦تسمعينها|تسمعها⟧، وإيجاد الكلمة الروسية لمعنى ما: الاختيار، والمطابقة، وقراءة اللافتات."],
+  ["When a word won't stick, open its page: its root family and the sentences you can already read give it hooks.","إذا لم تثبت كلمة، ⟦افتحي|افتح⟧ صفحتها: عائلة جذرها والجمل التي ⟦تستطيعين|تستطيع⟧ قراءتها تعطيها ما تتعلّق به."]],
+ ["endings",["Noun endings","نهايات الأسماء"],.85,
+  ["Picking the ending for the job a noun does: where (в па́рке), what you see or love (ма́му), none or of (нет вре́мени), to whom (мне), with (с молоко́м), and after numbers.","اختيار النهاية حسب وظيفة الاسم: المكان (в па́рке)، وما ⟦ترينه|تراه⟧ أو ⟦تحبينه|تحبه⟧ (ма́му)، والنفي والإضافة (нет вре́мени)، ولِمَن (мне)، و«مع» (с молоко́м)، وبعد الأعداد."],
+  ["Ask the job first (where? what? of what? to whom? with what?), then pick the ending. It works like the Standard Arabic -u / -a / -i, with a few more jobs.","⟦اسألي|اسأل⟧ عن الوظيفة أولًا (أين؟ ماذا؟ من ماذا؟ لِمَن؟ مع ماذا؟) ثم ⟦اختاري|اختر⟧ النهاية. الأمر يشبه الإعراب في الفصحى (‎-ُ ‎-َ ‎-ِ)، مع وظائف أكثر قليلًا."]],
+ ["verbs",["Verb endings","نهايات الأفعال"],.85,
+  ["Fitting the verb to who does it (я живу́, ты живёшь, мы живём), choosing ты or вы, and иду́ or е́ду.","مطابقة الفعل لمن يقوم به (я живу́، ты живёшь، мы живём)، واختيار ты أو вы، وиду́ أو е́ду."],
+  ["In Russian the ending says who, the way the first letter does in Arabic (أكتب، تكتب، نكتب). Listen for it at the end of the verb.","في الروسية تقول النهاية مَن الفاعل، كما يقوله الحرف الأول في العربية (أكتب، تكتب، نكتب). ⟦استمعي|استمع⟧ إليها في آخر الفعل."]],
+ ["agree",["Agreement","المطابقة"],.85,
+  ["Making мой, твой, э́тот and describing words match the noun: моя́ ма́ма, мой брат, моё окно́.","جعل мой وтвой وэ́тот والصفات تطابق الاسم: моя́ ма́ма، мой брат، моё окно́."],
+  ["Look at the noun's ending first: -а or -я usually means моя́, a consonant мой, -о or -е моё. It's the idea of the Arabic ة.","⟦انظري|انظر⟧ إلى نهاية الاسم أولًا: ‎-а أو ‎-я تعني غالبًا моя́، والحرف الساكن мой، و‎-о أو ‎-е моё. إنها فكرة التاء المربوطة."]],
+ ["stress",["Stress","النبر"],.9,
+  ["Hearing and placing the one loud syllable in a word. It can move between forms (рука́, ру́ки), and it decides how the vowels sound.","سماع المقطع المنبور الوحيد في الكلمة وتحديد مكانه. قد ينتقل بين الصيغ (рука́، ру́ки)، وهو يحدّد كيف تُنطق الحروف المتحركة."],
+  ["Say the word aloud and tap out the loud syllable. Unstressed о sounds like а: молоко́ sounds like «малако́».","⟦قولي|قل⟧ الكلمة بصوت عالٍ ⟦وانقري|وانقر⟧ مع المقطع المنبور. حرف о غير المنبور يُنطق مثل а: молоко́ تُنطق «малако́»."]],
+ ["listening",["Listening","الاستماع"],.85,
+  ["Understanding Russian by ear: listen and pick, listen and type, hear a whole sentence.","فهم الروسية بالسمع: الاستماع ثم الاختيار، والاستماع ثم الكتابة، وسماع جملة كاملة."],
+  ["Do a few drills, then play the same words in Listen on the way out: the two together work better than either alone.","⟦أنجزي|أنجز⟧ بعض التمارين، ثم ⟦شغّلي|شغّل⟧ الكلمات نفسها في قسم الاستماع في الطريق: الاثنان معًا أفضل من كل واحد وحده."]],
+ ["typing",["Typing","الكتابة"],.8,
+  ["Writing Russian on the keyboard, from a meaning or from dictation. Spellings that are right by ear still count.","كتابة الروسية على لوحة المفاتيح، من المعنى أو من الإملاء. الكتابة الصحيحة بالسمع تُحتسب صحيحة."],
+  ["Type what you hear, then check the spelling shown: о for а and е for и are the usual swaps, because unstressed vowels sound alike.","⟦اكتبي|اكتب⟧ ما ⟦تسمعينه|تسمعه⟧، ثم ⟦راجعي|راجع⟧ الإملاء المعروض: о مكان а وе مكان и هي الأخطاء المعتادة، لأن الحروف المتحركة غير المنبورة تتشابه في النطق."]],
+ ["sentences",["Phrases and sentences","العبارات والجمل"],.85,
+  ["Whole phrases and sentences: fill the gap, build from tiles, reading lines.","عبارات وجمل كاملة: ملء الفراغ، والبناء من البطاقات، وأسطر القراءة."],
+  ["Read the whole line aloud before you answer: the right form usually sounds right in the whole sentence.","⟦اقرئي|اقرأ⟧ السطر كله بصوت عالٍ قبل الإجابة: الصيغة الصحيحة تبدو صحيحة عادةً في الجملة كاملة."]]
+];
+const SKm={};SK.forEach(s=>SKm[s[0]]=s);
+const LINEWHY={.85:["The line sits at 85%: about where people learn fastest. Far above it, the drills are too easy to teach much; far below it, they're too hard.","الخط عند 85٪: قرابة النقطة التي يتعلّم فيها الناس أسرع. فوقه بكثير تكون التمارين أسهل من أن تعلّم شيئًا، وتحته بكثير تكون أصعب من اللازم."],
+  .9:["The line sits higher, at 90%: here one slip changes the word (за́мок is a castle, замо́к a lock).","الخط أعلى هنا، عند 90٪: خطأ واحد يغيّر الكلمة (за́мок قلعة، وзамо́к قفل)."],
+  .8:["The line sits lower, at 80%: typing is checked letter by letter, so some slips are normal.","الخط أدنى هنا، عند 80٪: الكتابة تُراجع حرفًا حرفًا، لذا فبعض الأخطاء أمر طبيعي."]};
+
+/* which skills, principles and topic a question tests */
+function skillsOf(q){
+  const t=q.t,s=new Set();if(!t||t==="intro"||t==="card"||t==="text")return [];
+  if(["lp","lt","lform","lsign"].includes(t)||(t==="stress"&&!q.mem))s.add("listening");
+  if(["ty","lt","pty","fty"].includes(t))s.add("typing");
+  if(t==="stress"||t==="spos")s.add("stress");
+  if(t==="gap"||t==="build")s.add("sentences");
+  const pid=q.x&&q.x.pid,p=pid&&PRm[pid];
+  if(p&&p.drill==="form")s.add(CASEP.has(pid)?"endings":VERBP.has(pid)?"verbs":pid==="moy-tvoy"?"agree":"sentences");
+  else if(p&&(p.drill==="pattern"||p.drill==="read"))s.add("words");
+  else if(!p){
+    if(t==="match")s.add("words");
+    else if(q.it&&["pm","pr","lp","ty","lt"].includes(t))s.add(q.it.kind==="w"?"words":"sentences");
+    if(t==="gap"&&q.ans){const g=ftagOf(q.ans)[0];if(g)s.add(g.kind==="v"?"verbs":g.kind==="a"?"agree":"endings")}
+  }
+  return [...s];
+}
+function principlesOf(q){
+  if(!q.t||q.t==="match"||q.t==="intro"||q.t==="card"||q.t==="text")return [];
+  const ps=q.x?[q.x.pid]:((q.it&&q.it.ps)||[]).map(p=>p.split(":")[0]);
+  return [...new Set(ps)].filter(p=>PRm[p]);
+}
+const topicOfItem=x=>!x?"":x.topic||(x.base&&(ITEMS[wkey(x.base)]||{}).topic)||(x.akey&&ITEMS[x.akey]&&ITEMS[x.akey].topic)||"";
+function rowPush(id,key,ok){
+  if(!S.rows||typeof S.rows!=="object")S.rows={};
+  const r=S.rows[id]||(S.rows[id]={r:[],k:[]});r.r.push(ok?1:0);r.k.push(key||"");
+  if(r.r.length>ROWMAX){r.r.splice(0,r.r.length-ROWMAX);r.k.splice(0,r.k.length-ROWMAX)}
+}
+function recordRows(q,ok,key){
+  skillsOf(q).forEach(s=>rowPush("s:"+s,key,ok));
+  principlesOf(q).forEach(p=>rowPush("p:"+p,key,ok));
+  const tp=topicOfItem(q.x||q.it);if(tp&&TOPm[tp])rowPush("t:"+tp,key,ok);
+}
+
+/* every table form → what it is: which word, noun case, verb person, or gender */
+let FTAG=null,FTAGN=null;
+function ftag(){
+  if(FTAG&&FTAGN===N)return FTAG;FTAG=new Map();FTAGN=N;
+  const add=(f,lem,kind,c,g)=>{if(!f)return;const k=tn(plain(f)).trim();if(!k||/\s/.test(k))return;let a=FTAG.get(k);if(!a)FTAG.set(k,a=[]);const fa=tn(String(f)).trim();if(!a.some(x=>x.lem===lem&&x.c===c&&x.f===fa))a.push({lem,kind,c,g,f:fa})};
+  N.forEach(n=>{const L=tn(plain(n.nom));[["nom",n.nom],["prep",n.where&&nounOf(n.where)],["acc",n.acc],["gen",n.gen],["dat",n.dat],["gpl",n.gpl],["pl",n.pl],["ins",n.ins]].forEach(([c,f])=>add(f,L,"n",c,n.g))});
+  PRON.forEach(([b,acc,dat])=>{const L=tn(plain(b));add(b,L,"n","nom");add(acc,L,"n","acc");add(acc,L,"n","gen");add(dat,L,"n","dat")});
+  VERBS.forEach(v=>{const L=tn(plain(v.inf));add(v.inf,L,"v","inf");v.forms.forEach((f,i)=>add(f,L,"v","p"+i))});
+  const gset=(P,L)=>Object.entries(P).forEach(([g,f])=>add(f,L,"a",g));
+  gset(POSS,"мой");gset(TPOSS,"твой");gset(DEM,"этот");ADJ.forEach(a=>gset(a.f,tn(plain(a.f.m))));
+  gset({m:"оди́н",f:"одна́",n:"одно́"},"один");gset({m:"два",f:"две"},"два");
+  return FTAG;
+}
+const ftagOf=f=>ftag().get(tn(plain(String(f||""))).replace(/[.,!?«»"“”:;…]/g,"").trim())||[];
+const PREPS=new Set(["в","во","на","с","со","у","к","о","об","по","без","до","для","из","от","за"]);
+const CN={nom:["the dictionary form","صيغة القاموس"],prep:["the where-form","صيغة «أين»"],acc:["the object form","صيغة المفعول به"],gen:["the of-form","صيغة الإضافة"],
+  gpl:["the of-form plural","صيغة الإضافة في الجمع"],dat:["the to-whom form","صيغة «لِمَن»"],ins:["the with-form","صيغة «مع»"],pl:["the plural","صيغة الجمع"],to:["the where-to form","صيغة «إلى أين»"]};
+const GN={m:["a he-word","كلمة مذكّرة"],f:["a she-word","كلمة مؤنثة"],n:["an it-word","كلمة محايدة"],pl:["many","الجمع"]};
+const PERSN=["я","ты","он / она́","мы","вы","они́"];
+/* the card each needed form is taught on */
+function caseCard(c,g,lem,pid){
+  if(pid&&CASEP.has(pid))return pid;
+  if(c==="prep")return "v-prep";if(c==="gen")return "u-menya";if(c==="gpl")return "numbers";if(c==="dat")return "nravitsya";if(c==="ins")return "with";if(c==="pl")return "moy-tvoy";
+  if(c==="acc"){const fem=g==="f"||(g==="m"&&/[ая]$/.test(lem||""));return fem?"acc-fem":"acc-masc"}
+  return null;
+}
+const WANT={"v-prep":["prep","acc"],"acc-masc":["acc"],"acc-fem":["acc"],"u-menya":["gen","nom"],"nravitsya":["dat","nom"],"numbers":["gpl","gen","nom"],"with":["ins"],"moy-tvoy":["pl","nom"]};
+function caseHint(c,pid,g,lem,part){
+  if(c==="acc"&&part==="days")return ["On a day: в + the object form, в сре́ду, в четве́рг.","في يوم ما: в + صيغة المفعول به، в сре́ду، в четве́рг."];
+  if(c==="acc"&&pid==="v-prep")return ["Going somewhere: в / на + the object form, в парк, на рабо́ту.","للذهاب إلى مكان: в / на + صيغة المفعول به، в парк، на рабо́ту."];
+  if(c==="prep")return ["After в / на for where, the noun mostly takes -е: в па́рке, на рабо́те.","بعد в / на للمكان، يأخذ الاسم غالبًا ‎-е: в па́рке، на рабо́те."];
+  if(c==="acc")return caseCard("acc",g,lem)==="acc-fem"?["An object: -а becomes -у, -я becomes -ю.","المفعول به: ‎-а تصبح ‎-у، و‎-я تصبح ‎-ю."]:["A masculine object: people and animals take -а (ви́жу бра́та), things stay as they are.","المفعول به المذكّر: الناس والحيوانات تأخذ ‎-а (ви́жу бра́та)، والأشياء تبقى كما هي."];
+  if(c==="gen")return pid==="numbers"?["After 2, 3 and 4, the noun takes the of-form: два бра́та.","بعد 2 و3 و4 يأخذ الاسم صيغة الإضافة: два бра́та."]:["After нет and у, the noun takes the of-form, like the second word of an idafa.","بعد нет وу يأخذ الاسم صيغة الإضافة، كالكلمة الثانية في الإضافة العربية."];
+  if(c==="gpl")return ["After 5 and up, the noun takes the of-form plural.","بعد 5 فما فوق يأخذ الاسم صيغة الإضافة في الجمع."];
+  if(c==="dat")return ["The one who likes, or feels cold, is ‘to whom’: мне, ма́ме, as in يعجبني.","مَن يُعجبه الشيء أو يشعر بالبرد يأتي بصيغة «لِمَن»: мне، ма́ме، كما في «يعجبني»."];
+  if(c==="ins")return ["After с ‘with’, and for a job (рабо́тает врачо́м), the with-form.","بعد с «مع»، وللمهنة (рабо́тает врачо́м)، صيغة «مع»."];
+  if(c==="pl")return ["More than one: the plural.","أكثر من واحد: الجمع."];
+  if(pid==="numbers")return ["After 1 (and 21), the noun stays in the dictionary form.","بعد 1 (و21) يبقى الاسم بصيغة القاموس."];
+  if(pid==="nravitsya")return ["The thing you like is the subject, so it stays in the dictionary form: мне нра́вится суп.","الشيء الذي يُعجبك هو الفاعل، فيبقى بصيغة القاموس: мне нра́вится суп."];
+  return ["Here the noun is the subject, so it stays in the dictionary form.","هنا الاسم هو الفاعل، فيبقى بصيغة القاموس."];
+}
+/* two forms of one word: what differs */
+function formDiag(R,P,q){
+  /* the stress tells apart forms spelled alike (аэропо́рту, to the airport; аэропорту́, at the airport) */
+  const exact=(tags,F)=>{const e=tags.filter(x=>x.f===tn(F));return e.length?e:tags};
+  const pid=q.x&&q.x.pid,part=q.x&&q.x.part,rt=exact(ftagOf(R),R),pt=exact(ftagOf(P),P);if(!rt.length||!pt.length)return null;
+  const lems=new Set(rt.map(x=>x.lem)),same=pt.filter(x=>lems.has(x.lem));
+  const motion=t=>t.kind==="v"&&(t.lem==="идти"||t.lem==="ехать");
+  /* иду́ / е́ду: the other motion verb */
+  if(!same.length){const a=rt.find(motion),b=pt.find(motion);
+    if(a&&b&&a.lem!==b.lem){const foot=a.lem==="идти"?R:P,ride=a.lem==="идти"?P:R;
+      return {sk:"verbs",g:["idu-edu"],n:[`${foot} is on foot; ${ride} is riding: a bus, a car, another city.`,`${foot} مشيًا، و${ride} ركوبًا: حافلة أو سيارة أو مدينة أخرى.`]}}
+    return null}
+  const r0=rt.find(x=>lems.has(x.lem)&&same.some(y=>y.lem===x.lem)),kind=r0.kind;
+  const rTags=rt.filter(x=>x.lem===r0.lem).map(x=>x.c),pTags=same.filter(x=>x.lem===r0.lem).map(x=>x.c);
+  if(kind==="n"){
+    const want=(WANT[pid]||[]).find(c=>rTags.includes(c))||rTags[0],got=pTags.find(c=>!rTags.includes(c));if(!got)return null;
+    const rc=want==="acc"&&pid==="v-prep"?"to":want,card=caseCard(want,r0.g,r0.lem,pid),h=caseHint(want,pid,r0.g,r0.lem,part);
+    return {sk:"endings",g:card?[card]:[],n:[`That's ${CN[got][0]}; here it needs ${CN[rc][0]}. ${h[0]}`,`هذه ${CN[got][1]}، وهنا نحتاج ${CN[rc][1]}. ${h[1]}`]}}
+  if(kind==="v"){
+    const rc=rTags[0],pc=pTags.find(c=>!rTags.includes(c));if(!pc)return null;
+    if(pc==="inf"){const i=+rc.slice(1);return {sk:"verbs",g:["ya-form"],n:[`That's the dictionary form; after ${PERSN[i]} the verb takes its ending: ${R}.`,`هذه صيغة القاموس؛ بعد ${PERSN[i]} يأخذ الفعل نهايته: ${R}.`]}}
+    if(rc==="inf")return {sk:"verbs",g:["ya-form"],n:[`After хочу́ or люблю́, the second verb stays in the dictionary form: ${R}.`,`بعد хочу́ أو люблю́ يبقى الفعل الثاني بصيغة القاموس: ${R}.`]};
+    const i=+rc.slice(1),j=+pc.slice(1);
+    return {sk:"verbs",g:["ya-form"],n:[`That one goes with ${PERSN[j]}; here it's ${PERSN[i]}, so ${R}.`,`هذه تأتي مع ${PERSN[j]}، وهنا ${PERSN[i]}، لذا ${R}.`]}}
+  if(kind==="a"){
+    const rg=rTags[0],pg=pTags.find(c=>!rTags.includes(c));if(!pg)return null;
+    const noun=rg!=="pl"&&q.x&&q.x.base?plain(q.x.base):"";
+    return {sk:"agree",g:["moy-tvoy"],n:[`${R} goes with ${GN[rg][0]}${noun?`, like ${noun}`:""}; ${P} goes with ${GN[pg][0]}.`,`${R} تأتي مع ${GN[rg][1]}${noun?` مثل ${noun}`:""}، و${P} مع ${GN[pg][1]}.`]}}
+  return null;
+}
+/* one letter apart: a sound pair, a look-alike, a soft sign */
+const SOUNDP=[["п","б",["п and б: Arabic has only ب, so listen for the puff of air in п, as in English p.","п وб: في العربية ب وحدها، ⟦فاستمعي|فاستمع⟧ إلى نفخة الهواء في п، كما في p الإنجليزية."]],
+  ["в","ф",["в and ф: в is the English v, ф is f.","в وф: в مثل v الإنجليزية، وф مثل ف."]],
+  ["ш","щ",["ш and щ: щ is softer and longer, like ш said with a smile.","ш وщ: щ ألين وأطول، كأنها ш تُقال مع ابتسامة."]],
+  ["и","ы",["и and ы: ы is an Arabic ‘i’ said with the tongue pulled back, as after an emphatic letter.","и وы: ы مثل الكسرة مع سحب اللسان إلى الخلف، كما بعد الحروف المفخّمة."]],
+  ["о","а",["о and а sound alike when unstressed: the stress and the spelling tell them apart.","о وа تتشابهان في النطق دون نبر: النبر والإملاء يميّزانهما."]],
+  ["е","и",["е and и sound alike when unstressed: the stress and the spelling tell them apart.","е وи تتشابهان في النطق دون نبر: النبر والإملاء يميّزانهما."]],
+  ["я","и",["я and и sound alike when unstressed: the stress and the spelling tell them apart.","я وи تتشابهان في النطق دون نبر: النبر والإملاء يميّزانهما."]]];
+const LOOKP=["ий","шщ","щц","шц","ьъ","ьы","ьб","ъы","еэ","нп","ни","пи","гт","гп","тп","юы"];
+function letterDiag(R,P,listen){
+  const a=tn(plain(R)).replace(/[^а-яе\s-]/g,""),b=tn(plain(P)).replace(/[^а-яе\s-]/g,"");if(a===b||!a||!b)return null;
+  const sk=listen?"listening":"";
+  const soft=(x,y)=>x.length===y.length+1&&[...x].some((c,i)=>c==="ь"&&x.slice(0,i)+x.slice(i+1)===y);
+  if(soft(a,b)||soft(b,a))return {sk,g:[],n:["One has a soft sign: soft and hard consonants make different words (брат, брать).","في إحداهما علامة التليين ь: الحروف اللينة والصلبة تصنع كلمات مختلفة (брат، брать)."]};
+  if(a.length!==b.length)return null;
+  const d=[...a].map((c,i)=>[c,b[i]]).filter(([x,y])=>x!==y);if(d.length!==1)return null;
+  const [x,y]=d[0],sp=SOUNDP.find(p=>(p[0]===x&&p[1]===y)||(p[0]===y&&p[1]===x));
+  if(sp&&(listen||/[оаеия]/.test(x+y)))return {sk,g:[],n:sp[2]};
+  if(!listen&&LOOKP.some(p=>p.includes(x)&&p.includes(y)))return {sk:"",g:[],n:[`${x} and ${y} look alike: look again at the letter.`,`${x} و${y} متشابهتان في الشكل: ⟦انظري|انظر⟧ إلى الحرف مرة أخرى.`]};
+  if(sp)return {sk,g:[],n:sp[2]};
+  return null;
+}
+/* ты зна́ешь / вы зна́ете: the pronoun or the ending */
+function tyvyDiag(rw,pw){
+  if(rw.length!==2||pw.length!==2)return null;const pr=w=>tn(plain(w));
+  if(!/^(ты|вы)$/.test(pr(rw[0]))||!/^(ты|вы)$/.test(pr(pw[0])))return null;
+  const vt=w=>(ftagOf(w).find(x=>x.kind==="v")||{}).c,pv=vt(pw[1]),rv=vt(rw[1]);if(!pv||!rv)return null;
+  const fits=(p,c)=>(p==="ты"&&c==="p1")||(p==="вы"&&c==="p4");
+  const v=ftagOf(rw[1]).find(x=>x.kind==="v"),V=VERBS.find(y=>tn(plain(y.inf))===v.lem);if(!V)return null;
+  if(pr(rw[0])!==pr(pw[0])&&fits(pr(pw[0]),pv))return {sk:"verbs",g:["ty-vy"],n:["The greeting decides: with Приве́т it's ты, with Здра́вствуйте it's вы, and Mum and Dad together are вы.","التحية تحدّد: مع Приве́т نقول ты، ومع Здра́вствуйте نقول вы، وللأم والأب معًا вы."]};
+  return {sk:"verbs",g:["ya-form"],n:[`The ending has to match the pronoun: ты ${V.forms[1]}, вы ${V.forms[4]}.`,`يجب أن تطابق النهاية الضمير: ты ${V.forms[1]}، вы ${V.forms[4]}.`]};
+}
+const words2=s=>String(s).replace(/[.,!?¿¡—–«»"“”:;…()]/g," ").split(/\s+/).filter(Boolean);
+/* q: the question; got: the option picked, or what she typed or built */
+function diagnose(q,got){
+  if(got==null||got===""||["match","stress","spos","intro","card","text"].includes(q.t))return null;
+  const R=String(ansOf(q)),P=String(got),listen=["lp","lt","lform","lsign"].includes(q.t);
+  if(norm(R)===norm(P)){if(plain(R)!==R||plain(P)!==P)return {sk:"stress",g:["stress"],n:[`Same letters, the stress falls elsewhere: ${R}.`,`الحروف نفسها، لكن النبر في مكان آخر: ${R}.`]};return null}
+  /* the same root, another ending (pattern cards) */
+  const po=(q.opts||[]).find(o=>o&&typeof o==="object"&&o.ru===P),ro=q.x||q.it;
+  if(po&&ro&&ro.root&&po.root===ro.root)return {sk:"words",g:PRm.roots?["roots"]:[],n:[`Same root, ${ro.root}-, another ending: the ending changes what kind of word it is.`,`الجذر نفسه ${ro.root}-، بنهاية أخرى: النهاية تغيّر نوع الكلمة.`]};
+  const rw=words2(R),pw=words2(P);
+  /* твой / ваш, ты / вы: a friend, or polite */
+  const TYS=/^(ты|твой|твоя|твое|твои|тебя|тебе)$/,VYS=/^(вы|ваш|ваша|ваше|ваши|вас|вам)$/,one=a=>a.length===1?tn(plain(a[0])):"";
+  if((TYS.test(one(rw))&&VYS.test(one(pw)))||(VYS.test(one(rw))&&TYS.test(one(pw))))return {sk:"",g:["ty-vy"],a:R,b:P,n:["A friend gets ты and твой; a stranger, or Mum and Dad together, get вы and ваш.","للصديق ты وтвой؛ وللغريب، أو للأم والأب معًا، вы وваш."]};
+  const tv=tyvyDiag(rw,pw);if(tv)return Object.assign(tv,{a:R,b:P});
+  let d=null;
+  if(rw.length===pw.length){
+    const diff=rw.map((w,i)=>[w,pw[i]]).filter(([x,y])=>norm(x)!==norm(y));
+    if(diff.length===1){const [x,y]=diff[0];d=formDiag(x,y,q)||(rw.length>1&&PREPS.has(tn(plain(x)))&&PREPS.has(tn(plain(y)))?
+      {sk:"endings",g:["v-prep"],n:["Same ending, another little word: в or на comes with each place (в па́рке, на рабо́те).","النهاية نفسها، بكلمة صغيرة أخرى: в أو на تأتي مع كل مكان (в па́рке، на рабо́те)."]}:null)||letterDiag(x,y,listen)}
+    else if(diff.length===2&&rw.length>=2){const nd=diff.find(([x])=>!PREPS.has(tn(plain(x))));if(nd)d=formDiag(nd[0],nd[1],q)}
+  }
+  if(!d)return null;
+  return Object.assign({g:[]},d,{a:R,b:P});
+}
+function recordDiag(q,d,key){
+  const have=new Set(skillsOf(q));if(d.sk&&!have.has(d.sk))rowPush("s:"+d.sk,key,false);
+  const hp=new Set(principlesOf(q));(d.g||[]).forEach(p=>{if(PRm[p]&&!hp.has(p))rowPush("p:"+p,key,false)});
+  if(!Array.isArray(S.mx))S.mx=[];
+  S.mx.push({a:d.a,b:d.b,k:d.sk||"",g:d.g||[],n:d.n,d:today()});
+  if(S.mx.length>60)S.mx=S.mx.slice(-60);
+}
+/* Russian inside a note gets the Russian font; notes are plain text, escaped here */
+const ruWrap=s=>esc(s).replace(/([А-Яа-яЁё́]+(?:[ \-][А-Яа-яЁё́]+)*)/g,'<span class="ru">$1</span>');
+const diagHtml=(d,how)=>d&&d.n?`<p class="dg">🔎 ${how==="typed"?T("You wrote","كتبت"):how==="mean"?T("That meaning belongs to","هذا المعنى لـ"):T("You chose","اخترت")} <span class="ru">${esc(d.b)}</span>. ${ruWrap(T(d.n[0],d.n[1]))}</p>`:"";
+
+/* ---- rows: what each line says ---- */
+function rowInfo(id){
+  const [kind,...rest]=id.split(":"),v=rest.join(":"),r=(S.rows||{})[id]||{r:[],k:[]};
+  let name="",line=.85,what=null,tip=null,link="";
+  if(kind==="s"){const s=SKm[v];if(!s)return null;name=T(s[1][0],s[1][1]);line=s[2];what=s[3];tip=s[4]}
+  else if(kind==="p"){const p=PRm[v];if(!p)return null;name=L(p);line=v==="stress"?.9:.85;what=p.can?[p.can.en,p.can.ar]:null;
+    tip=["The card has the rule in a few lines, with examples you can tap and hear.","في البطاقة القاعدة في بضعة أسطر، مع أمثلة ⟦تستطيعين|تستطيع⟧ الضغط عليها وسماعها."];link=`#p/${v}`}
+  else if(kind==="t"){if(!TOPm[v])return null;name=tname(v);what=["The words and sentences of this topic.","كلمات هذا الموضوع وجمله."];
+    tip=["A few short rounds beat one long one: spacing helps words stick.","بضع جولات قصيرة أفضل من جولة طويلة: التباعد يساعد الكلمات على الثبات."];link=`#topic/${v}`}
+  else return null;
+  let n=r.r.length,acc=n?r.r.reduce((a,b)=>a+b,0)/n:null,early=n<5;
+  /* until there are five answers: what is already known about its words */
+  if(early){let a=0,t=0;
+    if(kind==="p"&&S.ps[v]&&S.ps[v].r){a=S.ps[v].r.reduce((x,y)=>x+y,0);t=S.ps[v].r.length}
+    else if(kind==="t")wordsOf(v).forEach(w=>{const s=S.srs[w.key];if(s&&s.n){t+=s.n;a+=Math.max(0,s.n-(s.w||0))}});
+    if(t+n>=5){acc=(a+r.r.reduce((x,y)=>x+y,0))/(t+n);early=false}}
+  return {id,kind,v,name,line,r,n,acc,early,what,tip,link};
+}
+function rowStatus(o){
+  if(o.acc==null)return T("Not met yet","لم يظهر بعد");
+  if(o.early)return T("A few more answers and this fills in","بضع إجابات أخرى ويكتمل هذا");
+  const d=o.acc-o.line;
+  return d>=.08?T("Solid: ready for new things","متين: ⟦جاهزة|جاهز⟧ لأشياء جديدة"):d>=-.08?T("In the learning zone: the most useful place to practise","في منطقة التعلّم: أنفع مكان للتدريب"):o.kind==="p"?T("Worth a look: read the card, then drill","يستحق نظرة: ⟦اقرئي|اقرأ⟧ البطاقة ثم ⟦تدرّبي|تدرّب⟧"):T("Worth a look: a short drill helps","يستحق نظرة: تمرين قصير يساعد");
+}
+const bench=o=>`<div class="bm" role="img" aria-label="${o.acc==null?"":Math.round(o.acc*100)+"%"}"><i style="width:${o.acc==null?0:Math.round(o.acc*100)}%"></i><b style="inset-inline-start:${Math.round(o.line*100)}%"></b></div>`;
+const rowLi=o=>`<a class="li" href="#sk/${encodeURIComponent(o.id)}"><div class="grow"><div class="t">${esc(o.name)}</div><div class="s">${esc(rowStatus(o))}</div>${bench(o)}</div>${CHEV}</a>`;
+function vSkillsCard(){
+  const has=S.rows&&Object.keys(S.rows).length;if(!has)return "";
+  const sk=SK.map(s=>rowInfo("s:"+s[0])).filter(Boolean);
+  const pr=PR.map(p=>rowInfo("p:"+p.id)).filter(o=>o&&o.acc!=null);
+  const tp=TOP.map(t=>rowInfo("t:"+t.id)).filter(o=>o&&o.acc!=null);
+  return `<div class="card"><span class="label">${T("What you can do","ما ⟦تستطيعين|تستطيع⟧ فعله")}</span>
+   <span class="tap-hint">${T("Each line is your last answers against the line where learning is fastest. Tap one to see why, your mix-ups, and to drill just that.","كل سطر يُظهر إجاباتك الأخيرة مقارنةً بالخط الذي يكون التعلّم عنده أسرع. ⟦اضغطي|اضغط⟧ على أحدها لترى السبب وما ⟦تخلطين|تخلط⟧ بينه، ⟦ولتتدرّبي|ولتتدرّب⟧ عليه وحده.")}</span>
+   <div class="list">${sk.map(rowLi).join("")}</div>
+   ${pr.length?`<details class="skd"><summary>${T("By principle","حسب المبدأ")} (${pr.length})</summary><div class="list">${pr.map(rowLi).join("")}</div></details>`:""}
+   ${tp.length?`<details class="skd"><summary>${T("By topic","حسب الموضوع")} (${tp.length})</summary><div class="list">${tp.map(rowLi).join("")}</div></details>`:""}</div>`;
+}
+/* the weakest items of a row: most misses here first, then the lowest review box */
+function rowWeak(o,max){
+  const miss={},seen=[];o.r.k.forEach((k,i)=>{if(!k||!(ITEMS[k]||PITEMS[k]))return;if(!seen.includes(k))seen.push(k);if(!o.r.r[i])miss[k]=(miss[k]||0)+1});
+  return seen.sort((a,b)=>(miss[b]||0)-(miss[a]||0)||((S.srs[a]||{}).b||0)-((S.srs[b]||{}).b||0)).map(k=>({k,miss:miss[k]||0})).slice(0,max);
+}
+function vSkill(id){
+  const o=rowInfo(id);if(!o)return vPractice();
+  const right=o.r.r.reduce((a,b)=>a+b,0),pct=o.acc==null?null:Math.round(o.acc*100);
+  const weak=rowWeak(o,6).filter(x=>x.miss);
+  const mx=(Array.isArray(S.mx)?S.mx:[]).slice().reverse().filter(m=>o.kind==="s"?m.k===o.v:o.kind==="p"?(m.g||[]).includes(o.v):false)
+    .filter((m,i,a)=>a.findIndex(y=>y.a===m.a&&y.b===m.b)===i).slice(0,6);
+  const itemRow=x=>{const it=ITEMS[x.k]||PITEMS[x.k];if(!it)return "";if(ITEMS[x.k])return wordRow(it);const ru=itemText(it);
+    return `<div class="word">${spk(it.akey,ru)}<button type="button" class="reveal" data-reveal><span class="w ru">${esc(ru)}</span><span class="m" hidden>${esc(L(it)||"")}</span></button></div>`};
+  return `<a class="back" href="#practice">← ${T("Practice","التدريب")}</a><h1>${esc(o.name)}</h1>
+  <div class="card">${bench(o)}
+   <p class="lead" style="margin:0">${pct==null?T("No answers here yet.","لا إجابات هنا بعد."):o.n?T(`${pct}% right in your last ${o.n} answers. The mark is the line at ${Math.round(o.line*100)}%.`,`${pct}٪ صحيحة في آخر ${o.n} إجابة. العلامة هي الخط عند ${Math.round(o.line*100)}٪.`):T(`${pct}% right so far on its words.`,`${pct}٪ صحيحة حتى الآن في كلماته.`)} ${esc(rowStatus(o))}.</p>
+   ${o.n?`<div class="strip" role="img" aria-label="${esc(T(`Last answers: ${right} right, ${o.n-right} to look at again`,`آخر الإجابات: ${right} صحيحة، و${o.n-right} تستحق نظرة أخرى`))}">${o.r.r.map(x=>`<i class="${x?"y":"n"}"></i>`).join("")}</div>`:""}
+   <button type="button" class="btn primary wide" data-act="skdrill" data-id="${esc(id)}">${T("Drill this","⟦تدرّبي|تدرّب⟧ على هذا")}</button>
+   ${o.link?`<a class="btn wide" href="${esc(o.link)}">${o.kind==="p"?T("Open the card","⟦افتحي|افتح⟧ البطاقة"):T("Open the topic","⟦افتحي|افتح⟧ الموضوع")}</a>`:""}</div>
+  ${o.what?`<div class="card"><span class="label">${T("What it is","ما هو")}</span><p style="margin:0">${ruWrap(T(o.what[0],o.what[1]))}</p>
+   <span class="label">${T("Why the line is there","لماذا الخط هنا")}</span><p style="margin:0">${ruWrap(T(LINEWHY[o.line][0],LINEWHY[o.line][1]))}</p>
+   <span class="label">${T("One tip","نصيحة")}</span><p style="margin:0">${ruWrap(T(o.tip[0],o.tip[1]))}</p></div>`:""}
+  ${o.kind!=="t"?`<div class="card"><span class="label">${T("Your mix-ups","ما ⟦تخلطين|تخلط⟧ بينه")}</span>${mx.length?mx.map(m=>`<div class="mx"><div><span class="ru">${esc(m.a)}</span> <span class="lead">· ${T("you chose","اخترت")}</span> <span class="ru">${esc(m.b)}</span></div><p class="lead">${ruWrap(T(m.n[0],m.n[1]))}</p></div>`).join("")
+     :`<p class="lead" style="margin:0">${T("Nothing logged yet. When a wrong pick says something (another case, another person, the stress), it shows up here.","لا شيء مسجّل بعد. حين يكشف اختيار خاطئ شيئًا (حالة أخرى، أو شخصًا آخر، أو النبر)، يظهر هنا.")}</p>`}</div>`:""}
+  <div class="card"><span class="label">${T("Worth another look","يستحق نظرة أخرى")}</span>${weak.length?`<span class="tap-hint">${T("Tap one to hear it and see its meaning.","⟦اضغطي|اضغط⟧ على أحدها لتسمع⟦ي|⟧ه وتر⟦ي|ى⟧ معناه.")}</span><div>${weak.map(itemRow).join("")}</div>`
+   :`<p class="lead" style="margin:0">${T("Nothing stands out: your recent answers here came out right.","لا شيء لافت: إجاباتك الأخيرة هنا جاءت صحيحة.")}</p>`}</div>
+  <p class="tap-hint">${T("Reading this page never changes progress: only drills do.","قراءة هذه الصفحة لا تغيّر التقدّم: التمارين وحدها تفعل ذلك.")}</p>`;
+}
+/* "Drill this": the row's weakest items in the row's own kind of question, filled up from what she has learned */
+function qForRow(o,x){
+  const it=ITEMS[x.key]?x:null,v=o.v;
+  if(o.kind!=="s")return x.pid?principleQ(x,modeFor(x))||principleQ(x,null):itemQ(x);
+  if(v==="listening"){if(x.pid)return PRm[x.pid].drill==="form"&&canHear(x.akey)?principleQ(x,"listen"):principleQ(x,null);return canHear(x.akey||x.key)&&it.kind!=="l"?wordQ(x,it.kind==="w"&&(S.srs[x.key]||{}).b>=3?"lt":"lp"):itemQ(x)}
+  if(v==="typing"){if(x.pid)return PRm[x.pid].drill==="form"?principleQ(x,"type"):principleQ(x,"type");return it.kind==="l"?itemQ(x):wordQ(x,"ty")}
+  if(v==="stress"){if(x.pid==="stress")return principleQ(x,Math.random()<.5?"mem":"pos")||principleQ(x,null);const s=PITEMS["I:stress:"+plain(x.ru)+"||"];return s?principleQ(s,"mem"):x.pid?principleQ(x,null):itemQ(x)}
+  if(x.pid)return principleQ(x,"pick")||principleQ(x,null);
+  if(v==="words")return it.kind==="w"?wordQ(x,Math.random()<.5?"pm":"pr"):itemQ(x);
+  return gapQ(x)||itemQ(x);
+}
+function skDrill(id){
+  const o=rowInfo(id);if(!o)return [];
+  const keys=rowWeak(o,6).map(x=>x.k),q=[];
+  keys.forEach(k=>{const z=qForRow(o,ITEMS[k]||PITEMS[k]);if(z)q.push(z)});
+  const pad=o.kind==="p"?practiceQs({pid:o.v},12):o.kind==="t"?practiceQs({topic:o.v},12):practiceQs(null,40).filter(z=>skillsOf(z).includes(o.v));
+  for(const z of pad){if(q.length>=8)break;const k=(z.x||z.it||{}).key;if(k&&keys.includes(k))continue;if(z.t==="match"&&q.some(y=>y.t==="match"))continue;q.push(z)}
+  return shuffle(q).slice(0,8);
+}
+
 /* listening drills: the key of the sound she should hear */
 const lkey=q=>q.t==="lp"||q.t==="lt"?(q.it.akey||q.it.key):q.t==="lform"||q.t==="lsign"||(q.t==="stress"&&!q.mem)?q.x.akey:null;
 /* no sound for this item on this phone: the same item, read instead of heard, graded the same way */
@@ -2213,14 +2521,15 @@ function answer(given){
   /* right by ear: counts as right, with the spelling shown */
   const close=!ok&&["ty","lt","pty","fty"].includes(q.t)?closeMatch(given,right):null;if(close)ok=true;
   const item=q.it||q.x,key=item.key;
-  grade(key,ok);if(q.x){pstat(q.x.pid,ok);if(q.x.part)pstat(q.x.pid+":"+q.x.part,ok)}if(ok)Q.right++;Q.touched.add(key);Q.res[Q.i]=ok;save();fbRefresh("q:"+Q.qid+":"+Q.i);
+  grade(key,ok);if(q.x){pstat(q.x.pid,ok);if(q.x.part)pstat(q.x.pid+":"+q.x.part,ok)}recordRows(q,ok,key);
+  const dg=!ok?diagnose(q,given):null;if(dg)recordDiag(q,dg,key);if(ok)Q.right++;Q.touched.add(key);Q.res[Q.i]=ok;save();fbRefresh("q:"+Q.qid+":"+Q.i);
   document.querySelectorAll("[data-ans]").forEach(b=>{b.disabled=true;if(b.dataset.ans===right)b.classList.add("ok");else if(b.dataset.ans===given)b.classList.add("dim")});
   const ti=$("#typein");if(ti)ti.disabled=true;
   document.querySelectorAll("[data-tile],[data-unbuild],[data-act=bcheck]").forEach(b=>b.disabled=true);
   const fullText=q.t==="form"||q.t==="fty"||q.t==="lform"?q.x.full:(q.t==="gap"||q.t==="build")?q.it.ru:right;
   const audioKey=q.x?(q.x.akey):(item.akey||item.key),audioText=fullText;
   const meaning=M(item);
-  const links=q.x?[q.x.pid]:item.ps;
+  const links=[...new Set([...(q.x?[q.x.pid]:item.ps),...(dg?dg.g:[]).filter(p=>PRm[p])])];
   let html="";
   if(ok){
     html=`<div class="fb"><div class="row"><span class="yes">✓ ${["form","fty","gap","build","lform"].includes(q.t)?`<span class="ru">${esc(fullText)}</span>`:T("Yes","نعم")}</span>${spk(audioKey,audioText)}</div>`;
@@ -2231,7 +2540,7 @@ function answer(given){
     html+=`</div>`;
   }else{
     html=`<div class="fb"><div class="row" style="justify-content:space-between"><div><div class="label">${T("The answer","الإجابة")}</div><div style="font-size:22px" class="ru">${esc(fullText)}</div>${q.t==="fty"||q.t==="build"?`<div class="lead">${T("You wrote","كتبت")}: <span class="ru">${esc(given)}</span></div>`:""}<div class="lead">${meaning}</div></div>${spk(audioKey,audioText)}</div>
-     ${links.length||item.kind==="w"?`<div class="chips">${links.map(p=>`<a class="pill root" href="#p/${esc(p)}">${T("Open the card:","افتح⟦ي|⟧ البطاقة:")} ${esc(pname(p))}</a>`).join("")}${item.kind==="w"?`<a class="pill" href="#w/${encodeURIComponent(item.key)}">${T("The word's page","صفحة الكلمة")}</a>`:""}</div>`:""}</div>`;
+     ${diagHtml(dg,TYPED.includes(q.t)?"typed":q.t==="pm"||q.t==="pmean"?"mean":"")}${links.length||item.kind==="w"?`<div class="chips">${links.map(p=>`<a class="pill root" href="#p/${esc(p)}">${T("Open the card:","افتح⟦ي|⟧ البطاقة:")} ${esc(pname(p))}</a>`).join("")}${item.kind==="w"?`<a class="pill" href="#w/${encodeURIComponent(item.key)}">${T("The word's page","صفحة الكلمة")}</a>`:""}</div>`:""}</div>`;
   }
   if(autoOn()||!ok)play(audioKey,audioText); /* hear the right answer, whole sentence where there is one */
   html+=`<button type="button" class="btn primary wide" data-act="next">${Q.i+1<Q.list.length?T("Next","التالي"):T("Finish","إنهاء")}</button>`;
@@ -2252,7 +2561,7 @@ function matchPick(side,i){
 }
 function matchEnd(q){
   Q.answered=true;const ok=!q.miss.size;
-  q.items.forEach(it=>{grade(it.key,!q.miss.has(it.key));Q.touched.add(it.key)});
+  q.items.forEach(it=>{const o=!q.miss.has(it.key);grade(it.key,o);Q.touched.add(it.key);rowPush("s:words",it.key,o);const tp=topicOfItem(it);if(tp&&TOPm[tp])rowPush("t:"+tp,it.key,o)});
   if(ok)Q.right++;Q.res[Q.i]=ok;save();fbRefresh("q:"+Q.qid+":"+Q.i);
   const row=it=>`<div class="word">${spk(it.akey||it.key,it.ru)}<span class="w ru" style="flex:1">${esc(it.ru)}</span><span class="m">${M(it)}</span></div>`;
   $("#fb").innerHTML=`<div class="fb"><div class="row"><span class="yes">✓ ${ok?T("All pairs","كل الأزواج"):T("Done","تمّ")}</span></div>
@@ -2284,8 +2593,9 @@ function renderEnd(){
    ${sg&&snx>=0?`<div class="card"><span class="label">${T(`Next: lesson ${snx+1} of ${sg.lessons.length}`,`التالي: الدرس ${snx+1} من ${sg.lessons.length}`)}</span><h2>${esc(L(sg.lessons[snx]))}</h2>
      <button type="button" class="btn primary wide" data-act="song" data-id="${esc(sg.id)}" data-li="${snx}">${T("Next","التالي")}</button></div>`:""}
    ${sg&&snx<0?`<div class="card"><h2>${TK(sg,T("You've learned the song's words","تعلّمت كلمات الأغنية"),T("You've learned the poem's words","تعلّمت كلمات القصيدة"))}</h2><p class="lead">${TK(sg,T("Play the song again: you'll recognise much more now.","شغّل⟦ي|⟧ الأغنية مرة أخرى: ستعرف⟦ين|⟧ أكثر بكثير الآن."),T("Read the poem again: you'll recognise much more now.","⟦اقرئي|اقرأ⟧ القصيدة مرة أخرى: ستعرف⟦ين|⟧ أكثر بكثير الآن."))}</p></div>`:""}
+   ${Q.skid?`<button type="button" class="btn primary wide" data-act="skdrill" data-id="${esc(Q.skid)}">${T("Another round","جولة أخرى")}</button>`:""}
    ${Q.title==="practice"?`<button type="button" class="btn primary wide" data-act="again">${T("Another round","جولة أخرى")}</button>`:""}
-   <button type="button" class="btn wide" data-act="quit">${fromPath?T("Back to the path","العودة إلى المسار"):sg?TK(sg,T("Back to the song","العودة إلى الأغنية"),T("Back to the poem","العودة إلى القصيدة")):Q.title==="practice"?T("Back to Practice","العودة إلى التدريب"):T("Back","رجوع")}</button>
+   <button type="button" class="btn wide" data-act="quit">${Q.back?T("Back to the page","العودة إلى الصفحة"):fromPath?T("Back to the path","العودة إلى المسار"):sg?TK(sg,T("Back to the song","العودة إلى الأغنية"),T("Back to the poem","العودة إلى القصيدة")):Q.title==="practice"?T("Back to Practice","العودة إلى التدريب"):T("Back","رجوع")}</button>
    ${fbBox("d:"+Q.qid,()=>{const qs=Q.list.filter(q=>q.t!=="intro"&&q.t!=="card"&&q.t!=="text"),wr=Q.list.map((q,i)=>Q.res[i]===false?(q.t==="match"?q.items.filter(it=>q.miss.has(it.key)).map(it=>it.ru).join(", "):q.t==="form"||q.t==="fty"||q.t==="lform"?q.x.full:(q.x||q.it).ru):null).filter(Boolean);return {kind:"drill",src:Q.src,score:`${Q.right}/${qs.length} right`,wrong:wr.join(", ")}})}</div>`;
 }
 
@@ -2340,8 +2650,10 @@ document.addEventListener("click",e=>{
   if(a==="rpractice"){const r=READS.find(x=>x.id===t.dataset.id);return startQ(readingQs(t.dataset.id),"reading",`Reading practice “${r?r.en:""}” (id ${t.dataset.id})`)}
   if(a==="check"){const v=($("#typein")||{}).value||"";if(!v.trim())return;answer(v);return}
   if(a==="next"){nextQ();return}
+  if(a==="skdrill"){const id=t.dataset.id,o=rowInfo(id),l=skDrill(id);if(!l.length){t.textContent=T("Nothing to drill here yet: it fills up as you go along the path.","لا شيء للتدريب هنا بعد: يمتلئ كلما ⟦تقدّمتِ|تقدّمت⟧ في المسار.");t.disabled=true;return}
+    startQ(l,"skill",`Drill this: ${o?o.name:id} (${id})`);if(Q){Q.back="#sk/"+encodeURIComponent(id);Q.skid=id}return}
   if(a==="deaf"){if(Q&&!Q.answered){stopAudio();const q=Q.list[Q.i];if(deafen(q,true))renderQ()}return}
-  if(a==="quit"){stopAudio();const back=Q&&Q.song?"#song/"+Q.song.id:Q&&Q.filter&&Q.filter.song?"#song/"+Q.filter.song:Q&&Q.title==="practice"?"#practice":Q&&Q.title==="step"?"#path":null;Q=null;location.hash=back||"#path";return}
+  if(a==="quit"){stopAudio();const back=Q&&Q.back?Q.back:Q&&Q.song?"#song/"+Q.song.id:Q&&Q.filter&&Q.filter.song?"#song/"+Q.filter.song:Q&&Q.title==="practice"?"#practice":Q&&Q.title==="step"?"#path":null;Q=null;location.hash=back||"#path";return}
   if(a==="again"){const f=Q&&Q.filter;const l=practiceQs(f,15);if(l.length){startQ(l,"practice",Q.src);Q.filter=f}return}
   if(a==="markread"){S.read[t.dataset.id]=S.read[t.dataset.id]?0:1;save();render();return}
   if(a==="stress"){S.stressAll=t.dataset.v==="1";save();render();return}
