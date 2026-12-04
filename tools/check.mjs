@@ -192,6 +192,15 @@ for (const f of ["index.html", "record.html"]) {
 if (!errors.length) { try { const { loadApp, walkPath } = await import("./order.mjs");
   for (const g of ["f", "m"]) { const R = walkPath(loadApp(g)); R.errors.forEach(e => err("order" + (g === "m" ? " (masculine)" : ""), e)); if (g === "f" && process.argv.includes("--warnings")) R.warnings.forEach(w => console.log("warning · " + w)); }
 } catch (e) { err("order", "could not walk the path: " + e.message); } }
+// Arabic mode shows Arabic only: every generated sentence needs an Arabic sentence (arNouns, arAdjs, arVerbs), and no meaning shown in Arabic may be English
+if (!errors.length) { try { const { loadApp } = await import("./order.mjs");
+  const bad = JSON.parse(loadApp("f")(`(()=>{const lat=s=>/[A-Za-z]{2,}/.test(String(s||"").replace(/<[^>]*>/g,""));const b=[];
+    Object.values(PITEMS).forEach(x=>{if(x.noar)b.push("no Arabic sentence for “"+(x.full||x.ru)+"” ("+x.en+"): add the noun to arNouns, the verb to arVerbs, or the frame to WFA / AFA / CA in index.html");else if(lat(x.ar))b.push("English in the Arabic of “"+(x.full||x.ru)+"”: "+x.ar)});
+    Object.values(ITEMS).forEach(x=>{if(lat(x.ar))b.push("English in the Arabic of “"+x.ru+"”: "+x.ar)});
+    READS.forEach(r=>(r.lines||[]).forEach(l=>{if(!l[2]||lat(l[2]))b.push("reading “"+r.en+"”: the line “"+l[0]+"” needs Arabic")}));
+    return JSON.stringify(b.slice(0,40))})()`));
+  bad.forEach(e => err("arabic", e));
+} catch (e) { err("arabic", "could not build the drills: " + e.message); } }
 if (errors.length) { console.error(errors.join("\n")); console.error(`\n${errors.length} problem(s).`); process.exit(1); }
 const C = RAW;
 console.log(`OK · ${C.topics.length} topics · ${C.principles.length} principles · ${C.words.length} words · ${C.phrases.length} phrases · ${C.readings.length} readings · ${(C.songs || []).length} songs`);
