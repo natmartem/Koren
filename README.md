@@ -1,4 +1,4 @@
-# Koren · Корень
+# Корень · Koren
 
 A small installable web app for learning Russian, made for people who speak Arabic and English. It is the Russian twin of [Jidr](https://github.com/natmartem/jidr): it teaches how the language is built and leans on what the learner already knows. It runs fully offline once opened, and progress stays on the device.
 
@@ -32,9 +32,30 @@ The order of the path is `path` in `course.js`.
 
 **Word pages: a wiki to wander in.** Every word has a page (› next to it in a topic, or “Word page” after tapping it anywhere). It opens with the songs and poems the word is in, in any of its forms, with the line it appears in (from the text the learner pasted, otherwise from the song's lessons), then fun facts about it, the word it is a form of (хо́чешь → хочу́), its forms (an ending card is linked once where it is first needed, not on every row), its root family, and sentences, phrases and readings that use it. Every Russian word on these pages, in songs, sentences, facts and card examples, can be tapped for its meaning and its own page, so one word leads to the next. A principle card also lists the songs and poems that show it off (from `ps` on each song), its facts and the cards before and after it on the path; a song page lists more by the same artist. Back returns along the trail. Reading the wiki never counts as progress. Song words also appear under their real topic (кры́ша in the house), from an optional 6th field in `words`. A topic can also list words from other topics that it reuses (`also` in `topics`: Playing Monopoly shows у́лица, дом, банк, де́ньги and рубль), and its Practice includes them.
 
+**More in the wiki (1.18, borrowed from Jidr).**
+- **Tap words in the answer.** Once a drill question is answered, every Russian word in the answer card can be tapped for its meaning and its page.
+- **The tapped form.** A word page opened from a form (сестру́ in a sentence) says “You tapped сестру́: its object form”, links the card for that ending and highlights its row in Its forms. In every forms table the ending is coloured.
+- **Search** on the Topics and Principles tabs: Russian with or without stress marks (ё or е), English or Arabic, across words, little words, phrases, principles, topics, roots, songs and readings.
+- **Root pages** (`#root/ход`): every real word a root makes, with the prefix, root and ending in three colours, grouped by prefix, with an Arabic parallel. Words not met yet are grey. Wiki only: nothing on them is drilled. They are `roots` in `course.js`, and the Principles tab, word pages and word-building cards link to them.
+- **Close in meaning** (`syn` in `course.js`): хорошо́ / хоро́ший, и / а, иду́ / е́ду… on both word pages, with one line on what tells them apart. Separately, a word whose meaning overlaps another's in the language shown (“good / fine” and “good”) is never offered as its wrong option, in picks or in matching.
+- **For a woman / for a man:** word pages link студе́нтка ↔ студе́нт (found from the meanings “(woman)” / “(man)”).
+- **Your mix-ups** on principle and topic pages: the right one first, then what was picked instead.
+- **Grey for not yet met** in topic word lists, root pages and close-meaning lists. Everything still opens.
+- **No word is a dead end.** Little words met only inside phrases, readings and card examples (в, на, мой, зову́т…) have a page too (`#f/на`): meaning (`gloss` in `course.js`), the cards that explain it, and the phrases, readings, songs and poems it is in.
+
+**Which drill comes next.** For every word, phrase and sentence the app notes the kinds of practice already answered right: recognising (meaning, matching), hearing, spelling (typing) and building (gaps, tiles, choosing the form). Review and practice ask a missing kind first, and spelling weighs most. This only chooses drills: it is never shown, and there is no score.
+
 **Every principle has several kinds of drill, easy to hard.** Grammar sentences: pick the form → hear the sentence and pick the form → build it from tiles → type the form → write the whole sentence from dictation. Stress: hear it and pick → from memory, then hear → “which one is stressed on the first / last syllable?”. Signs: read the sign → hear it and pick the sign → which sign says this. Word-building rules: English → Russian, meaning, type it. Inside a lesson the drills go from recognising to producing; in Practice each item gets the kind that fits how well it's known. Objects are also drilled with other people doing things (Ты ви́дишь бра́та? Мы ждём авто́бус.), once the verb endings are learned.
 
 **Women by default.** The Arabic speaks to the learner in the feminine, and the Russian she says about herself is feminine (Я студе́нтка). More → Settings → “Speak to me as” switches both to the masculine. In `course.js` this is written ⟦feminine|masculine⟧; `tools/check.mjs` checks both versions and flags Arabic commands written only in the masculine. Pairs like тури́стка / тури́ст and учи́тельница / учи́тель are listed feminine first, and the readings share jobs and chores between women and men.
+
+## Rules for changes
+
+- **Keys never change.** A word's or phrase's Russian is its audio and progress key; a page's address (`#w/…`, `#p/…`, `#root/…`) stays the same. If a page type is retired, its old address must open its new home.
+- **State changes are migrated once**, behind a flag in the saved state, so no progress is lost.
+- **Each link appears once per page.** An ending card is linked where it is first needed, not on every row.
+- **Reading never counts as progress**, and nothing is locked: what isn't learned yet is grey.
+- **Every push is checked twice:** `tools/check.mjs` (content, path order, Arabic, the wiki) and `tools/ui-check.mjs` (every screen at phone width; locally `npm i --no-save puppeteer-core` first, then `CHROME=/path/to/chrome node tools/ui-check.mjs`, or `--quick`).
 
 ## Files
 
@@ -43,6 +64,7 @@ The order of the path is `path` in `course.js`.
 - `record.html` — a page for a native speaker to record pronunciations (`record.html?speaker=2` for a second voice)
 - `sw.js`, `manifest.webmanifest`, `icons/` — offline support and install on the home screen
 - `fonts/` — self-hosted fonts
+- `tools/ui-check.mjs` — opens every screen in Chrome at 360 and 390 px, in English and Arabic (feminine and masculine), for a new learner and one 40 steps in, and fails on covered or cut-off buttons, squeezed labels, sideways scrolling, “undefined” or a ⟦…⟧ mark on screen, and script errors
 - `tools/check.mjs` — checks the lessons (stress marks on every word and form, valid topics and principles, table shapes, drill answers that differ, and the path order via `tools/order.mjs`); runs on GitHub after every push. `node tools/order.mjs --all` shows every step: how many of its drills use only known words and endings, and how much of each reading is known
 
 ## Putting it online (GitHub Pages)

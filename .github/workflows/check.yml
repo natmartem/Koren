@@ -8,3 +8,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node tools/check.mjs
+  interface:
+    # every tab, path step, drill and wiki page in a real Chrome at phone width, in English and Arabic (feminine and masculine):
+    # covered buttons, cut-off buttons, squeezed labels, sideways scrolling, "undefined" or ⟦…⟧ on screen, script errors (tools/ui-check.mjs)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save --no-package-lock puppeteer-core@23
+      - run: node tools/ui-check.mjs
+        env: { CHROME: /usr/bin/google-chrome }

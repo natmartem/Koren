@@ -1,6 +1,6 @@
 {
-  "name": "Koren Russian",
-  "short_name": "Koren",
+  "name": "Корень · Russian",
+  "short_name": "Корень",
   "description": "Russian for Arabic and English speakers, built on topics and principles. Works offline.",
   "start_url": "./",
   "scope": "./",

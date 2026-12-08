@@ -1,0 +1,232 @@
+// Корень · interface scan in a real browser, at phone width. Run: node tools/ui-check.mjs   (also runs on GitHub for every push)
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Ported from Jidr's tools/ui-check.mjs. It opens every tab (Listen in both styles), every path step's questions (each kind
+// of question several times, unanswered and answered wrong, so the answer card with its links shows), practice by principle,
+// and every wiki page (words, principles, topics, roots, songs, readings, skill rows, search), for a new learner and one
+// 40 steps in, in English and in Arabic (right to left, feminine and masculine), at 360 and 390 px, and looks for:
+//   tap      a visible button or link covered by something else, so a tap lands elsewhere
+//   clip     a button cut off by its box or by the screen edge
+//   squeeze  a short label wrapped one word per line
+//   overflow the page scrolls sideways
+//   text     "undefined", "NaN", "[object …]" or a ⟦…|…⟧ gender mark left on screen
+//   error    a script error or a failed console call
+// and, as notes only: small  a button smaller than 24 px on its short side.
+// Exit code 1 if any problem (not counting notes) is found. The same problem on many pages is reported once, with a count and an example.
+// Needs Chrome (CHROME=/path, default /usr/bin/google-chrome) and puppeteer-core (npm i --no-save puppeteer-core).
+// --quick: one width, one language, a sample of pages.
+import http from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = fileURLToPath(new URL("../", import.meta.url));
+const { default: puppeteer } = await import(process.env.PUPPETEER_PATH || "puppeteer-core");
+const QUICK = process.argv.includes("--quick");
+
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png",
+  ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".txt": "text/plain", ".mp3": "audio/mpeg" };
+const server = http.createServer(async (req, res) => {
+  const p = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^([/\\])+/, "");
+  if (p.includes("..")) { res.writeHead(403); return res.end(); }
+  try { const body = await readFile(join(ROOT, p || "index.html")); res.writeHead(200, { "content-type": TYPES[extname(p)] || "application/octet-stream" }); res.end(body); }
+  catch { res.writeHead(404); res.end(); }
+});
+await new Promise(r => server.listen(0, "127.0.0.1", r));
+const BASE = `http://127.0.0.1:${server.address().port}/index.html`;
+
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", headless: true,
+  args: ["--no-sandbox", "--disable-gpu", "--font-render-hinting=none"] });
+
+/* ---------- the checks, run inside the page ---------- */
+const SCAN = () => {
+  const out = [];
+  const desc = el => {
+    if (!el || el === document.body) return "page background";
+    const t = (el.innerText || el.value || el.getAttribute("aria-label") || "").trim().replace(/\s+/g, " ").slice(0, 24);
+    const c = typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : "";
+    const d = Object.keys(el.dataset || {}).slice(0, 1).map(k => `[data-${k}]`).join("");
+    return `${el.tagName.toLowerCase()}${c}${d}${t ? ` “${t}”` : ""}`;
+  };
+  const sig = el => {
+    const c = typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : "";
+    const d = Object.keys(el.dataset || {}).slice(0, 1).map(k => `[data-${k}]`).join("");
+    const p = el.parentElement, pc = p && typeof p.className === "string" && p.className.trim() ? "." + p.className.trim().split(/\s+/)[0] : "";
+    return `${p ? p.tagName.toLowerCase() + pc + " > " : ""}${el.tagName.toLowerCase()}${c}${d}`;
+  };
+  const shown = el => el.checkVisibility ? el.checkVisibility({ checkVisibilityCSS: true }) : el.offsetParent !== null;
+  const W = innerWidth, H = innerHeight;
+  const sel = "button, a[href], summary, select, textarea, input:not([type=hidden]):not([hidden]), label.btn";
+  const els = [...document.querySelectorAll(sel)].filter(e => shown(e) && !(e.tagName === "INPUT" && e.type === "file") && !e.closest("#ap"));
+  for (const el of els) {
+    let r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) continue;
+    let clip = null, scroller = false;
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (/(auto|scroll)/.test(s.overflowX)) { scroller = true; break; }
+      if (!clip && (/(hidden|clip)/.test(s.overflowX) || /(hidden|clip)/.test(s.overflow))) {
+        const ar = a.getBoundingClientRect();
+        if (r.right > ar.right + 1 || r.left < ar.left - 1) clip = desc(a);
+      }
+    }
+    if (scroller) clip = null; else if (!clip && (r.right > W + 1 || r.left < -1)) clip = "screen edge";
+    if (clip) out.push({ k: "clip", sig: sig(el), ex: `${desc(el)} cut off by ${clip}` });
+    el.scrollIntoView({ block: "center", inline: "nearest" });
+    r = el.getBoundingClientRect();
+    const x = Math.min(Math.max(r.left + r.width / 2, 1), W - 1), y = Math.min(Math.max(r.top + r.height / 2, 1), H - 1);
+    const hit = document.elementFromPoint(x, y);
+    const ok = hit && (hit === el || el.contains(hit) || (el.tagName === "LABEL" && el.control && el.control === hit) || (hit.closest && hit.closest("label") === el));
+    if (!ok) out.push({ k: "tap", sig: sig(el) + "  ←  " + (hit ? sig(hit) : "nothing"), ex: `${desc(el)} is under ${desc(hit)}` });
+    if (Math.min(r.width, r.height) < 24) out.push({ k: "small", sig: sig(el), ex: `${desc(el)} ${Math.round(r.width)}×${Math.round(r.height)}` });
+  }
+  const scope = document.querySelector("#view") || document.body;
+  const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+  const seen = new Set();
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const t = n.nodeValue.trim(); if (t.length < 4 || t.length > 60) continue;
+    const words = t.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length; if (words < 2) continue;
+    const el = n.parentElement; if (!el || !shown(el) || seen.has(el)) continue;
+    if (el.closest('[aria-hidden="true"]')) continue;
+    const range = document.createRange(); range.selectNodeContents(n);
+    const rects = [...range.getClientRects()].filter(q => q.width > 0); if (!rects.length) continue;
+    const tops = new Set(rects.map(q => Math.round(q.top / 4)));
+    const box = el.getBoundingClientRect();
+    if (tops.size >= words && box.width < 140 && (words >= 3 || box.width < 60)) { seen.add(el); out.push({ k: "squeeze", sig: sig(el), ex: `“${t.replace(/\s+/g, " ")}” in ${Math.round(box.width)} px, ${tops.size} lines` }); }
+  }
+  if (document.documentElement.scrollWidth > W + 1) out.push({ k: "overflow", sig: "page", ex: `page is ${document.documentElement.scrollWidth} px wide` });
+  const txt = document.body.innerText;
+  const m = txt.match(/.{0,30}(\bundefined\b|\bNaN\b|\[object [A-Z]\w+\]|⟦|⟧).{0,30}/);
+  if (m) out.push({ k: "text", sig: m[1], ex: m[0].replace(/\s+/g, " ") });
+  scrollTo(0, 0);
+  return out;
+};
+
+/* ---------- walking the app ---------- */
+const found = new Map(); let screens = 0;
+const add = (where, list) => {
+  screens++;
+  for (const f of list) {
+    const key = f.k + " · " + f.sig;
+    if (!found.has(key)) found.set(key, { k: f.k, sig: f.sig, n: 0, ex: f.ex, where });
+    found.get(key).n++;
+  }
+};
+const scan = async (page, where) => { await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r())))); add(where, await page.evaluate(SCAN)); };
+
+/* answer the question on screen, wrong where it can (the wrong-answer card has the most on it: the answer, the diagnosis, links) */
+const ANSWER = `(()=>{const q=Q&&Q.list[Q.i];if(!q||Q.answered)return;
+  if(q.t==="match"){q.done=new Set(q.items.map(i=>i.key));q.miss=new Set([q.items[0].key]);renderQ();matchEnd(q);return}
+  if(["intro","card","text","snote"].includes(q.t))return;
+  const r=ansOf(q),o=[...document.querySelectorAll("[data-ans]")].find(b=>b.dataset.ans!==r);
+  if(o){o.click();return}
+  if(q.t==="build"){q.built=[0];renderQ();answer("а")}else answer("а")})()`;
+
+async function session(width, lang, gender, stepsDone) {
+  const page = await browser.newPage();
+  await page.setViewport({ width, height: 800, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const label = `${width}px ${lang}${lang === "ar" ? "/" + gender : ""} ${stepsDone ? stepsDone + " steps" : "new learner"}`;
+  page.on("pageerror", e => add(label, [{ k: "error", sig: String(e.message).slice(0, 80), ex: String(e.message).slice(0, 160) }]));
+  page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|net::ERR|youtube|wikimedia/i.test(m.text())) add(label, [{ k: "error", sig: m.text().slice(0, 80), ex: m.text().slice(0, 160) }]); });
+  await page.evaluateOnNewDocument(() => { try { speechSynthesis.speak = () => {}; } catch (e) {} HTMLMediaElement.prototype.play = function () { return Promise.resolve(); }; });
+  await page.goto(BASE, { waitUntil: "load" });
+  /* a learner n steps in: words and phrases of topic steps answered right once, principle and reading steps done */
+  await page.evaluate((lang, gender, n) => {
+    const st = { v: 1, lang, gender, srs: {}, seen: {}, ps: {}, done: {}, rd: {}, read: {}, rows: {}, mx: [], tts: true, auto: false, stressAll: false, shtAt: Date.now() };
+    const d = Math.floor(Date.now() / 864e5);
+    STEPS.slice(0, n).forEach(x => {
+      if (x.k === "t") [...x.words, ...x.phrases].forEach(w => { st.srs[w.key] = { b: 2, d: d + 3, n: 2, w: 0 }; st.seen[w.key] = 1; });
+      else { st.done[x.id] = 1; x.phrases.forEach(w => { st.srs[w.key] = { b: 2, d: d + 3, n: 2, w: 0 }; }); if (x.k === "r") st.rd[x.rid] = 1; }
+    });
+    if (n) st.mx = [{ a: "в", b: "на", k: "endings", g: ["v-prep"], d: d }, { a: "сестру́", b: "сестра́", k: "endings", g: ["acc-fem"], d: d }];
+    localStorage.setItem("koren-state", JSON.stringify(st));
+    location.hash = "#path";
+  }, lang, gender, stepsDone);
+  await page.reload({ waitUntil: "load" });
+  await page.evaluate(() => document.fonts && document.fonts.ready);
+  const go = js => page.evaluate(js);
+  const hash = async h => { await go(`(()=>{Q=null;location.hash=${JSON.stringify(h)};render()})()`); };
+
+  for (const tab of ["#path", "#practice", "#songs", "#topics", "#principles", "#more"]) {
+    await hash(tab); await scan(page, `${label} · ${tab}`);
+    await go(`document.querySelectorAll("#view details").forEach(d=>d.open=true)`);
+    await scan(page, `${label} · ${tab}, folds open`);
+  }
+  for (const st of ["repeat", "easy"]) {
+    await go(`(()=>{S.au=Object.assign({},S.au||{},{style:${JSON.stringify(st)}});Q=null;location.hash="#listen";render()})()`);
+    await scan(page, `${label} · listen, ${st}`);
+  }
+  /* search, on the Topics tab */
+  for (const q of ["сестр", "книга", "house", "дом", "ход"]) {
+    const ok = await go(`(()=>{Q=null;location.hash="#topics";render();const i=document.querySelector("[data-search]");if(!i)return false;i.value=${JSON.stringify(q)};i.dispatchEvent(new Event("input",{bubbles:true}));return true})()`);
+    if (ok) await scan(page, `${label} · search “${q}”`);
+  }
+
+  /* path steps: every kind of question a few times, unanswered and answered */
+  const steps = await go(`STEPS.map(s=>s.id)`);
+  const seenT = {};
+  for (const id of (QUICK ? steps.filter((_, i) => i % 5 === 0) : steps)) {
+    const n = await go(`(()=>{try{Q=null;startStep(${JSON.stringify(id)});return Q?Q.list.length:0}catch(e){return String(e)}})()`);
+    if (typeof n === "string") { add(`${label} · step ${id}`, [{ k: "error", sig: `step ${id} failed to start`, ex: n }]); continue; }
+    for (let i = 0; i < n; i++) {
+      const t = await go(`(()=>{const q=Q.list[${i}];return q?q.t+(q.x&&q.x.frame==="…"?"…":""):""})()`);
+      if (!t || (seenT[t] = (seenT[t] || 0) + 1) > (QUICK ? 2 : 5)) continue;
+      await go(`(()=>{Q.i=${i};Q.answered=false;Q.finished=false;renderQ()})()`);
+      await scan(page, `${label} · step ${id} q${i + 1} (${t})`);
+      await go(ANSWER);
+      await scan(page, `${label} · step ${id} q${i + 1} (${t}), answered`);
+    }
+  }
+  /* the end of a lesson */
+  await go(`(()=>{if(Q){Q.finished=true;renderQ()}})()`);
+  await scan(page, `${label} · end of a lesson`);
+
+  /* practice and principle practice (only what she has learned, so only for the learner who has done steps) */
+  if (stepsDone) {
+    const pids = await go(`PR.filter(x=>unlocked(x.id)).map(x=>x.id)`);
+    for (const pid of (QUICK ? pids.slice(0, 3) : pids)) {
+      const ok = await go(`(()=>{Q=null;const l=withK(KT([],[${JSON.stringify(pid)}]),()=>principleQs(${JSON.stringify(pid)},8));if(!l.length)return false;startQ(l,"principle","ui-check");return true})()`);
+      if (!ok) continue;
+      await scan(page, `${label} · practise ${pid}`);
+      await go(ANSWER); await scan(page, `${label} · practise ${pid}, answered`);
+    }
+  }
+
+  /* wiki pages */
+  const keys = await go(`(()=>{const k=[];
+    Object.values(ITEMS).filter(x=>x.kind==="w").forEach(x=>k.push("#w/"+encodeURIComponent(x.key)));
+    PR.forEach(p=>k.push("#p/"+p.id));TOP.forEach(t=>k.push("#topic/"+t.id));
+    wd().roots.forEach(r=>k.push("#root/"+encodeURIComponent(r.id)));
+    [...wd().gloss.values()].forEach(g=>k.push("#f/"+encodeURIComponent(g.ru)));
+    N.slice(0,30).forEach(n=>[n.acc,n.gen,n.pl].filter(Boolean).forEach(f=>{const it=ITEMS[wkey(n.nom)];if(it)k.push("#w/"+encodeURIComponent(it.key)+"/"+encodeURIComponent(f))}));
+    SONGS.forEach(s=>k.push("#song/"+s.id));READS.forEach(r=>k.push("#r/"+r.id));
+    (typeof SK!=="undefined"?SK:[]).forEach(s=>k.push("#sk/"+encodeURIComponent("s:"+s[0])));
+    PR.slice(0,4).forEach(p=>k.push("#sk/"+encodeURIComponent("p:"+p.id)));
+    return k})()`);
+  for (const key of (QUICK ? keys.filter((_, i) => i % 9 === 0) : keys)) {
+    await hash(key); await scan(page, `${label} · ${decodeURIComponent(key)}`);
+  }
+  /* words tapped inside running text: the gloss under a line */
+  await hash("#p/acc-fem");
+  const lw = await go(`(async()=>{const b=document.querySelector("[data-lw]");if(!b)return false;b.click();await new Promise(r=>setTimeout(r,300));return true})()`);
+  if (lw) await scan(page, `${label} · a tapped word's gloss`);
+  await page.close();
+}
+
+const widths = QUICK ? [390] : [360, 390];
+const runs = QUICK ? [["en", "f"], ["ar", "f"]] : [["en", "f"], ["ar", "f"], ["ar", "m"]];
+const states = QUICK ? [40] : [0, 40];
+for (const w of widths) for (const [l, g] of runs) for (const n of states) {
+  if (g === "m" && (w !== 390)) continue;   // the masculine Arabic texts once, at one width
+  await session(w, l, g, n);
+}
+await browser.close(); server.close();
+
+/* ---------- report ---------- */
+const order = ["error", "tap", "clip", "overflow", "text", "squeeze", "small"];
+const all = [...found.values()].sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k) || b.n - a.n);
+const problems = all.filter(f => f.k !== "small"), notes = all.filter(f => f.k === "small");
+console.log(`Scanned ${screens} screens.`);
+for (const f of problems) console.log(`✗ ${f.k.padEnd(8)} ${f.sig}\n    ${f.n}× · e.g. ${f.ex}\n    at ${f.where}`);
+if (notes.length) console.log(`\nNotes (not failures): ${notes.length} kinds of small buttons, e.g.\n` + notes.slice(0, 8).map(f => `  · ${f.sig} (${f.n}×) e.g. ${f.ex}`).join("\n"));
+if (problems.length) { console.log(`\n${problems.length} kinds of interface problems.`); process.exit(1); }
+console.log("✓ no interface problems found");

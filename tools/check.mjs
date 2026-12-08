@@ -201,6 +201,29 @@ if (!errors.length) { try { const { loadApp } = await import("./order.mjs");
     return JSON.stringify(b.slice(0,40))})()`));
   bad.forEach(e => err("arabic", e));
 } catch (e) { err("arabic", "could not build the drills: " + e.message); } }
+// The wiki (roots, syn, gloss in course.js): what it shows must hold together, and no word is a dead end.
+//  - a root lists real course words (words or principle word lists), each with its root in [brackets], and at least two of them
+//  - a syn pair names two course words and says what tells them apart in English and Arabic
+//  - every word in a phrase, a reading or a card example opens a page: a course word or one of its forms, a principle-list word,
+//    a gloss entry, or a name
+if (!errors.length) { try { const { loadApp } = await import("./order.mjs");
+  const bad = JSON.parse(loadApp("f")(`(()=>{const b=[],W=wd();
+    (RAWW.roots||[]).forEach(r=>{const ws=String(r.words||"").split(/\\s+/).filter(Boolean);
+      if(!r.id||!r.en||!r.ar)b.push("root “"+r.id+"” needs id, en and ar");
+      if(ws.length<2)b.push("root “"+r.id+"” needs at least two words");
+      ws.forEach(w=>{if(!/^[^\\[\\]]*\\[[^\\[\\]]+\\][^\\[\\]]*$/.test(w))b.push("root “"+r.id+"”: “"+w+"” needs its root in [brackets]");
+        else if(!W.lookup(w.replace(/[\\[\\]]/g,"")))b.push("root “"+r.id+"”: “"+w.replace(/[\\[\\]]/g,"")+"” is not a course word or a word on a principle card")})});
+    (RAWW.syn||[]).forEach((x,i)=>{[x[0],x[1]].forEach(w=>{if(!ITEMS[wkey(w)])b.push("syn "+(i+1)+": “"+w+"” is not a course word")});if(!x[2]||!x[3])b.push("syn "+(i+1)+" needs English and Arabic")});
+    Object.entries(RAWW.gloss||{}).forEach(([k,v])=>{if(!Array.isArray(v)||!v[0]||!v[1])b.push("gloss “"+k+"” needs [English, Arabic]")});
+    const page=t=>{const n=tn(t);if(FREE.has(n)||W.gloss.has(n)||W.patItems.has(n))return true;return [...(FWD.get(n)||[]),...(FWT.get(n)||[])].some(k=>ITEMS[k]&&ITEMS[k].kind==="w")};
+    const miss=new Map(),chk=(text,where)=>tk(text).forEach(t=>{if(!/^[А-ЯЁ]/.test(t)&&!page(t)&&!miss.has(tn(t)))miss.set(tn(t),where)});
+    PHRASES.filter(x=>!isSongWord(x)).forEach(x=>chk(x.ru,"the phrase “"+x.ru+"”"));
+    READS.forEach(r=>r.lines.forEach(l=>chk(l[0],"the reading “"+r.en+"”")));
+    PR.forEach(p=>(p.ex||[]).forEach(x=>chk(x[0],"an example on the card “"+p.en+"”")));
+    miss.forEach((w,t)=>b.push("“"+t+"” in "+w+" has no page: add it to gloss in course.js (or teach it as a word)"));
+    return JSON.stringify(b.slice(0,40))})()`));
+  bad.forEach(e => err("wiki", e));
+} catch (e) { err("wiki", "could not check the wiki: " + e.message); } }
 if (errors.length) { console.error(errors.join("\n")); console.error(`\n${errors.length} problem(s).`); process.exit(1); }
 const C = RAW;
 console.log(`OK · ${C.topics.length} topics · ${C.principles.length} principles · ${C.words.length} words · ${C.phrases.length} phrases · ${C.readings.length} readings · ${(C.songs || []).length} songs`);

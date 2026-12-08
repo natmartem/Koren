@@ -1985,6 +1985,78 @@ readings: [
  ["— Ами́ра в тюрьме́, а у меня́ оте́ль!","— Amira's in jail, and I have a hotel!","— أميرة في السجن، وعندي فندق!"]]}
 ],
 
+/* ============ the wiki: roots, words close in meaning, little words ============
+   Wiki only: none of this is drilled or counts as progress.
+   roots: a root page each (#root/ход). words: real course words (words or principle word lists), the root in [brackets]:
+     "вы́[ход]" shows вы́ as the prefix, ход as the root; what follows the ] is the ending. A root may change a sound (пис → пиш): bracket what is there.
+   syn: [word, word, what tells them apart in English, in Arabic]. Both must be course words. Shown on both word pages.
+     Words whose meanings overlap are never offered as each other's wrong option (the app works that out from the meanings).
+   gloss: words met inside phrases, readings and card examples that are not lesson words themselves, so every word can still be tapped
+     and has a page: "word with stress": [English, Arabic]. */
+roots: [
+ {id:"ход", en:"going on foot", ar:"المشي",
+  note:{en:"The prefix gives the direction: в- in, вы- out, пере- across, при- arriving, у- away, до- as far as. Arabic does it the other way round: two roots (<ar>دخل</ar>, <ar>خرج</ar>) poured into one pattern (<ar>مدخل</ar>, <ar>مخرج</ar>).",
+        ar:"السابقة تعطي الاتجاه: в- إلى الداخل، вы- إلى الخارج، пере- عبر، при- الوصول، у- الابتعاد، до- حتى. والعربية تفعل العكس: جذران (دخل، خرج) في وزن واحد (مدخل، مخرج)."},
+  words:"в[ход] вы́[ход] пере[хо́д] до[хо́д] пеше[хо́д] [ход] [ход]и́ [ход]и́ть в[ход]и́ть вы[ход]и́ть пере[ход]и́ть при[ход]и́ть у[ход]и́ть"},
+ {id:"работ", en:"work", ar:"العمل",
+  note:{en:"Built like the Arabic root <ar>ع م ل</ar>: <ar>عمل، أعمل، عاملة، عامل</ar>. Same four ideas, same way of building them.",
+        ar:"تُبنى مثل الجذر العربي ع م ل: عمل، أعمل، عاملة، عامل. الأفكار الأربع نفسها، والطريقة نفسها في البناء."},
+  words:"[рабо́т]а [рабо́т]аю [рабо́т]ница [рабо́т]ник"},
+ {id:"уч", en:"learning and teaching", ar:"التعلّم والتعليم",
+  note:{en:"One root for both learning and teaching, as Arabic <ar>ع ل م</ar> gives both <ar>تعلّم</ar> and <ar>علّم</ar>.",
+        ar:"جذر واحد للتعلّم والتعليم معًا، كما يعطي الجذر العربي ع ل م «تعلّم» و«علّم»."},
+  words:"[уч]у́ [уч]и́тельница [уч]и́тель [уч]ени́ца [уч]ени́к"},
+ {id:"пис", en:"writing", ar:"الكتابة",
+  note:{en:"с turns into ш in пишу́: a root can change a sound, as Arabic weak roots do. Arabic <ar>ك ت ب</ar> builds the same family: <ar>أكتب، كاتبة، كاتب</ar>.",
+        ar:"تتحوّل с إلى ш في пишу́: قد يغيّر الجذر صوتًا، كما تفعل الجذور المعتلّة في العربية. والجذر ك ت ب يبني العائلة نفسها: أكتب، كاتبة، كاتب."},
+  words:"[пиш]у́ [пис]а́тельница [пис]а́тель [пис]ьмо́"},
+ {id:"чит", en:"reading", ar:"القراءة",
+  note:{en:"Arabic <ar>ق ر أ</ar> does the same: <ar>أقرأ، قارئة، قارئ</ar>.",ar:"والجذر ق ر أ يفعل الشيء نفسه: أقرأ، قارئة، قارئ."},
+  words:"[чит]а́ю [чит]а́тельница [чит]а́тель"},
+ {id:"жив", en:"life, living", ar:"الحياة",
+  note:{en:"в turns into з in жизнь. And живо́т, belly, comes from the same root: in Old Russian it meant life.",
+        ar:"تتحوّل в إلى з في жизнь. وكلمة живо́т (بطن) من الجذر نفسه: كانت تعني «الحياة» في الروسية القديمة."},
+  words:"[жив]у́ [жив]и́ [жиз]нь [жив]о́т"},
+ {id:"люб", en:"love", ar:"الحبّ",
+  note:{en:"Like Arabic <ar>ح ب ب</ar>: <ar>أحبّ، أن يحبّ، حبّ</ar>.",ar:"مثل الجذر ح ب ب: أحبّ، أن يحبّ، حبّ."},
+  words:"[люб]лю́ [люб]и́ть [люб]о́вь"},
+ {id:"говор", en:"speaking", ar:"الكلام",
+  note:{en:"раз- + the root: a conversation is talk going back and forth.",ar:"раз- + الجذر: المحادثة كلام يذهب ويعود."},
+  words:"[говор]ю́ раз[гово́р]"},
+ {id:"ед", en:"eating", ar:"الأكل",
+  note:{en:"обе́д, the big meal of the day, is lunch. The root shrinks to е in ем, I eat.",ar:"обе́д هو الوجبة الكبيرة في اليوم: الغداء. ويقصر الجذر إلى е في ем (آكل)."},
+  words:"[е]м [ед]а́ об[е́д] об[е́д]аю"}
+],
+syn: [
+ ["хорошо́","хоро́ший","Both are “good”. хорошо́ says how something is or goes (Всё хорошо́. Ты хорошо́ говори́шь.); хоро́ший describes a thing or a person, and its ending changes with them (хоро́ший го́род, хоро́шая кни́га).",
+  "كلتاهما «جيد». хорошо́ تصف كيف يكون الأمر أو يجري (Всё хорошо́.)؛ أمّا хоро́ший فتصف شيئًا أو شخصًا، وتتغيّر نهايتها معه (хоро́ший го́род، хоро́шая кни́га)."],
+ ["и","а","и joins two things: and. а sets them side by side to contrast: and, while. Я студе́нтка, а он врач.","и تجمع شيئين: «و». أمّا а فتضعهما جنبًا إلى جنب للمقارنة: «أمّا، بينما». Я студе́нтка, а он врач."],
+ ["иду́","е́ду","иду́ is on foot; е́ду is by transport: a bus, a car, the metro.","иду́ سيرًا على الأقدام؛ وе́ду بوسيلة نقل: حافلة، سيارة، مترو."],
+ ["ты","вы","ты for a friend, a child or family; вы for someone you don't know well, someone older, or several people.","ты للصديقة أو الصديق والطفل والعائلة؛ وвы لمن لا ⟦تعرفينه|تعرفه⟧ جيدًا، وللأكبر سنًا، ولعدة أشخاص."],
+ ["ка́рта","ка́рточка","-очка makes a word small: ка́рточка is a small card, like a bank card or a flashcard.","-очка تُصغّر الكلمة: ка́рточка بطاقة صغيرة، مثل البطاقة المصرفية أو بطاقة الحفظ."],
+ ["ми́лая","ми́лый","The same word: ми́лая to or about a woman, ми́лый to or about a man.","الكلمة نفسها: ми́лая للمرأة أو عنها، وми́лый للرجل أو عنه."]
+],
+gloss: {
+ "не":["not","لا، ليس"], "в":["in, to","في، إلى"], "на":["on, at","على، في"], "с":["with","مع"], "к":["to (a person)","إلى (شخص)"],
+ "у":["at, by (у меня́: I have)","عند (у меня́: عندي)"],
+ "мой":["my (with a masculine word)","ـي (مع كلمة مذكّرة)"], "моя́":["my (with a feminine word)","ـي (مع كلمة مؤنثة)"],
+ "моё":["my (with a neuter word)","ـي (مع كلمة محايدة)"], "мои́":["my (with many)","ـي (مع الجمع)"],
+ "э́тот":["this (masculine)","هذا"], "э́та":["this (feminine)","هذه"],
+ "дела́":["affairs, how things are (Как дела́? How are you?)","الأحوال (Как дела́؟ كيف الحال؟)"],
+ "зову́т":["(they) call (Меня́ зову́т… My name is…)","يُسمّون (Меня́ зову́т…: اسمي…)"],
+ "прия́тно":["pleasant (О́чень прия́тно. Nice to meet you.)","لطيف (О́чень прия́тно.: تشرّفنا.)"],
+ "по-англи́йски":["in English","بالإنجليزية"], "по-ара́бски":["in Arabic","بالعربية"], "по-ру́сски":["in Russian","بالروسية"],
+ "боли́т":["hurts","يؤلم"], "на́до":["(it's) necessary, need to","يلزم، يجب"], "мо́жно":["may, (it's) allowed","يمكن، مسموح"],
+ "рожде́ния":["of birth (день рожде́ния: birthday)","الميلاد (день рожде́ния: عيد الميلاد)"],
+ "мо́ре":["sea","بحر"], "сто́ит":["costs","يكلّف"], "домо́й":["home (going home)","إلى البيت"],
+ "у́тром":["in the morning","في الصباح"], "ве́чером":["in the evening","في المساء"], "ле́том":["in summer","في الصيف"],
+ "три́дцать":["thirty","ثلاثون"],
+ "неё":["her (after a preposition: у неё, she has)","ها (بعد حرف جرّ: у неё، عندها)"],
+ "него́":["him (after a preposition: у него́, he has)","ه (بعد حرف جرّ: у него́، عنده)"],
+ "нра́вятся":["are liked (мне нра́вятся цветы́: I like flowers)","تعجب (мне нра́вятся цветы́: تعجبني الزهور)"],
+ "цветы́":["flowers","زهور"], "биоло́гию":["biology (as the object)","علم الأحياء (مفعولًا به)"]
+},
+
 /* ============ fun facts ============
    Shown now and then after a right answer, only when they fit what was just practised:
    p = principle ids, t = topic ids, w = Russian words (any form match counts). Any one match is enough. */

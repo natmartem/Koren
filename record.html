@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Koren Recorder</title>
+<title>Корень · Recorder</title>
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -61,7 +61,7 @@ details.sec>summary::-webkit-details-marker{display:none}
 <body>
 <div class="wrap">
 <header>
-  <h1>Koren · recording studio<span id="sptag"></span></h1>
+  <h1>Корень · recording studio<span id="sptag"></span></h1>
   <div class="bar"><i id="pbar" style="width:0"></i></div>
   <div class="row" style="justify-content:space-between"><small id="ptext"></small>
     <label class="row" style="font-size:14px"><input type="checkbox" id="hide"> Hide recorded</label></div>
@@ -249,7 +249,7 @@ async function send(){
   const n=Object.keys(CLIPS).length;if(!n){msg("bad","Record something first.");return}
   const file=new File([bundle()],FILE,{type:"application/json"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file],title:"Koren recordings"});msg("ok","Sent. Thank you!");return}catch(e){if(e&&e.name==="AbortError")return}
+    try{await navigator.share({files:[file],title:"Корень recordings"});msg("ok","Sent. Thank you!");return}catch(e){if(e&&e.name==="AbortError")return}
   }
   const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=FILE;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
