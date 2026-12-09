@@ -1,5 +1,5 @@
-/* Koren · Copyright © 2026 natmartem · SPDX-License-Identifier: AGPL-3.0-or-later */
-/* Koren service worker.
+/* Корень · Copyright © 2026 natmartem · SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Корень service worker.
    - index.html, record.html, course.js, lyrics.js, koren-audio*.json, koren-dict.json: network first (a new upload shows up the next time you open the app online),
      falling back to the saved copy when offline or the network is slow.
    - everything else (icons, fonts, manifest): saved on first install, served from the phone.

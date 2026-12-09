@@ -1,4 +1,4 @@
-/* Koren · Copyright © 2026 natmartem · SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Корень · Copyright © 2026 natmartem · SPDX-License-Identifier: AGPL-3.0-or-later */
 /* Lyrics parser, shared by the app (index.html) and the recorder (record.html), so a song line the speaker
    records has exactly the same text, and so the same audio key, as the line the learner sees. Keep it in one place. */
 "use strict";

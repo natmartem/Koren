@@ -1,5 +1,5 @@
-/* Koren course content · Copyright © 2026 natmartem · SPDX-License-Identifier: CC-BY-NC-SA-4.0 · see LICENSE-CONTENT.txt */
-/* Koren course data. Shared by index.html (the app) and record.html (the recorder).
+/* Корень course content · Copyright © 2026 natmartem · SPDX-License-Identifier: CC-BY-NC-SA-4.0 · see LICENSE-CONTENT.txt */
+/* Корень course data. Shared by index.html (the app) and record.html (the recorder).
 
    Two dimensions:
    - topics: everyday vocabulary (food, transport, the body…)

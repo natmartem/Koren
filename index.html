@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Koren · Copyright © 2026 natmartem · SPDX-License-Identifier: AGPL-3.0-or-later · see LICENSE and README.md -->
+<!-- Корень · Copyright © 2026 natmartem · SPDX-License-Identifier: AGPL-3.0-or-later · see LICENSE and README.md -->
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
@@ -261,7 +261,7 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
 <script src="course.js"></script>
 <script src="lyrics.js"></script>
 <script>
-/* Koren · Copyright © 2026 natmartem · SPDX-License-Identifier: AGPL-3.0-or-later
+/* Корень · Copyright © 2026 natmartem · SPDX-License-Identifier: AGPL-3.0-or-later
    localStorage "koren-state": progress and settings. "koren-packs": lessons added in the app.
    "koren-lyrics": song lyrics the learner pasted (never in the repo: copyright).
    IndexedDB "koren" → "audio", "audio2": the speaker's recordings file imported on this phone, song and poem lines included
@@ -696,7 +696,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.19";
+const APP_VERSION="1.20";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -1464,7 +1464,7 @@ function lyrSet(id,txt){
 async function lyrPaste(id,mode){
   let txt=null;
   try{txt=await navigator.clipboard.readText()}catch(e){}
-  if(txt===null)LYRMSG={id,text:T("Your phone didn't let Корень read the clipboard. Paste into the box below instead (tap and hold, then Paste), and tap Save.","لم يسمح هاتفك لكورين بقراءة الحافظة. الصق⟦ي|⟧ في المربع أدناه (اضغط⟦ي|⟧ مطوّلًا ثم «لصق»)، ثم اضغط⟦ي|⟧ «احفظ⟦ي|⟧»."),open:true};
+  if(txt===null)LYRMSG={id,text:T("Your phone didn't let Корень read the clipboard. Paste into the box below instead (tap and hold, then Paste), and tap Save.","لم يسمح هاتفك لتطبيق Корень بقراءة الحافظة. الصق⟦ي|⟧ في المربع أدناه (اضغط⟦ي|⟧ مطوّلًا ثم «لصق»)، ثم اضغط⟦ي|⟧ «احفظ⟦ي|⟧»."),open:true};
   else if(!txt.trim())LYRMSG={id,text:T("The clipboard is empty. Copy the text first, then tap Paste.","الحافظة فارغة. انسخ⟦ي|⟧ النص أولًا ثم اضغط⟦ي|⟧ «الصق⟦ي|⟧».")};
   else if(mode==="tr"){const r=lyrAddTr(id,txt),ok=saveLyr();
     LYRMSG={id,text:!ok?T("Couldn't save: storage is full or blocked.","تعذّر الحفظ: التخزين ممتلئ أو محظور."):r.t===r.n?T(`Translation added to all ${r.n} lines.`,`أُضيفت الترجمة إلى ${r.n} سطرًا.`):T(`Translation added: ${r.t} lines for ${r.n} Russian lines. If they don't line up, fix them in “Edit by hand”.`,`أُضيفت الترجمة: ${r.t} سطرًا لـ ${r.n} سطرًا روسيًا. إذا لم تتطابق، صحّح⟦ي|⟧ها في «التعديل يدويًا».`)}}
@@ -1536,7 +1536,7 @@ function lyricsCard(s){
   const ruLink=s.lyrics?link(s.lyrics,TK(s,T("Open the lyrics","افتح⟦ي|⟧ الكلمات"),T("Open the poem","افتح⟦ي|⟧ القصيدة"))):T("Find the lyrics online, for example on LyricsTranslate or Genius.","ابحث⟦ي|⟧ عن الكلمات على الإنترنت، مثلًا في LyricsTranslate أو Genius.");
   const LBL=TK(s,T("Lyrics","كلمات الأغنية"),T("The poem","القصيدة"));
   const trLink=link(s.translation||s.lyrics,T("Open a translation","افتح⟦ي|⟧ ترجمة"));
-  const why=`<p class="lead">${TK(s,T("Lyrics are copyrighted, so Корень doesn't include them.","كلمات الأغاني محمية بحقوق النشر، لذلك لا يتضمّنها «كورين»."),T("Корень doesn't include texts it doesn't hold the rights to.","«كورين» لا يتضمّن نصوصًا لا يملك حقوقها."))} ${T("Add the text for your own study: it stays on this phone only, never uploaded to GitHub or added to feedback.","⟦أضيفي|أضف⟧ النص لدراستك الشخصية: يبقى على هذا الهاتف فقط، ولا يُرفع إلى GitHub ولا يُضاف إلى الملاحظات.")}</p>`;
+  const why=`<p class="lead">${TK(s,T("Lyrics are copyrighted, so Корень doesn't include them.","كلمات الأغاني محمية بحقوق النشر، لذلك لا يتضمّنها Корень."),T("Корень doesn't include texts it doesn't hold the rights to.","Корень لا يتضمّن نصوصًا لا يملك حقوقها."))} ${T("Add the text for your own study: it stays on this phone only, never uploaded to GitHub or added to feedback.","⟦أضيفي|أضف⟧ النص لدراستك الشخصية: يبقى على هذا الهاتف فقط، ولا يُرفع إلى GitHub ولا يُضاف إلى الملاحظات.")}</p>`;
   const P=(mode,label,primary)=>`<button type="button" class="btn small${primary?" primary":""}" data-act="lyrpaste" data-id="${esc(id)}" data-mode="${mode}">${label}</button>`;
   const editor=`<details class="fbk"${msg&&msg.open?" open":""}><summary>✎ ${lines.length?T("Edit by hand","التعديل يدويًا"):T("Or paste or type by hand","أو الصق⟦ي|⟧ أو اكتب⟦ي|⟧ يدويًا")}</summary><div class="fbk-in">
    <p class="tap-hint">${T("Any format works: Russian only, Russian | translation, alternating lines, or Russian first and the translation after.","أي صيغة تصلح: الروسية وحدها، أو الروسية | الترجمة، أو سطر بسطر، أو الروسية أولًا ثم الترجمة.")}</p>
@@ -1551,7 +1551,7 @@ function lyricsCard(s){
    ${note}${editor}</div>`;
   return `<div class="card reading" id="lyrics"><div class="row" style="justify-content:space-between"><span class="label">${LBL}</span>${canPlay("S:"+plain(lines[0].ru))?`<button type="button" class="btn small" data-act="lyrplay" data-id="${esc(id)}">▶ ${T("Play all","تشغيل الكل")}</button>`:""}</div>
    <span class="tap-hint">${T("Underlined: words you already know.","تحت الخط: كلمات تعرف⟦ين|⟧ها.")} ${T("Tap any word for its meaning and form; the speaker plays the line.","اضغط⟦ي|⟧ على أي كلمة لتر⟦ي|ى⟧ معناها وصيغتها؛ والسمّاعة تشغّل السطر.")}${nt?" "+T("“The line's meaning” shows the translation.","«معنى السطر» يُظهر الترجمة."):""}</span>
-   ${note}${s.text&&!own?`<p class="tap-hint">${T("This poem is in the public domain, so its text comes with Корень.","هذه القصيدة ملك عام، لذلك يأتي نصّها مع «كورين».")}</p>`:""}
+   ${note}${s.text&&!own?`<p class="tap-hint">${T("This poem is in the public domain, so its text comes with Корень.","هذه القصيدة ملك عام، لذلك يأتي نصّها مع Корень.")}</p>`:""}
    <div>${L.map(l=>l.head?`<p class="label" style="margin-top:12px">${esc(l.head)}</p>`:l.gap?`<div style="height:10px"></div>`:`<div class="line">${spk("S:"+plain(l.ru),l.ru)}<div class="lyr-l"><div class="rl ru">${lyrWords(l.ru)}</div>${l.tr?`<button type="button" class="lyr-tr" data-reveal><span class="tap-hint">${T("The line's meaning","معنى السطر")}</span><span class="m" hidden>${esc(l.tr)}</span></button>`:""}<div class="gloss" hidden></div></div></div>`).join("")}</div>
    <div style="margin-top:8px">${listenBtn("s",id,T("Listen and repeat line by line","استمع⟦ي|⟧ وردّد⟦ي|⟧ سطرًا سطرًا"))}</div>
    ${nt<lines.length?`<div class="row" style="margin-top:6px">${trLink}${P("tr",T("Paste a translation","الصق⟦ي|⟧ ترجمة"),true)}</div><p class="tap-hint">${T("Copy a translation of the whole song, then tap Paste: it lines up with the Russian lines.","انسخ⟦ي|⟧ ترجمة الأغنية كاملة ثم اضغط⟦ي|⟧ «الصق⟦ي|⟧»: ستتطابق مع السطور الروسية.")}</p>`:""}
@@ -1638,7 +1638,7 @@ function vMore(){
    <p class="lead">${T("Progress lives on this phone. Updates never erase it. Keep a backup if you change phones.","التقدم محفوظ على هذا الهاتف ولا تمسحه التحديثات. احتفظ⟦ي|⟧ بنسخة احتياطية إذا غيّرت الهاتف.")}</p>
    <div class="row"><button type="button" class="btn small" data-act="backup">${T("Save a backup file","حفظ نسخة احتياطية")}</button><label class="btn small">${T("Restore from backup","استعادة من نسخة")}<input type="file" accept=".json,application/json" data-act="restore" class="sr"></label></div><p class="msg" id="bkmsg"></p></div>
   <div class="card"><span class="label">${T("About","حول التطبيق")}</span>
-   <p>${T("Корень (“root”) teaches Russian to Arabic and English speakers through how the language is built. Code: AGPL-3.0. Lessons: CC BY-NC-SA 4.0. Recordings belong to the people who made them.","«كورين» (Корень، أي «جذر») يعلّم الروسية للمتحدثين بالعربية والإنجليزية من خلال طريقة بناء اللغة. الشيفرة: AGPL-3.0. الدروس: CC BY-NC-SA 4.0. التسجيلات ملك أصحابها.")}</p>
+   <p>${T("Корень (“root”) teaches Russian to Arabic and English speakers through how the language is built. Code: AGPL-3.0. Lessons: CC BY-NC-SA 4.0. Recordings belong to the people who made them.","Корень («جذر») يعلّم الروسية للمتحدثين بالعربية والإنجليزية من خلال طريقة بناء اللغة. الشيفرة: AGPL-3.0. الدروس: CC BY-NC-SA 4.0. التسجيلات ملك أصحابها.")}</p>
    <p class="lead">${T("Course version","نسخة الدروس")} ${esc(BASE.version)}</p></div>`;
 }
 
@@ -2929,7 +2929,7 @@ document.addEventListener("change",async e=>{
     render();return}
   const f=t.files[0];let o=null;try{o=JSON.parse(await f.text())}catch(err){}
   if(t.dataset.act==="impaudio"){
-    const m=$("#audmsg");if(!o||o.app!=="koren-audio"){m.textContent=T("That isn't a Корень recordings file.","هذا ليس ملف تسجيلات لكورين.");return}
+    const m=$("#audmsg");if(!o||o.app!=="koren-audio"){m.textContent=T("That isn't a Корень recordings file.","هذا ليس ملف تسجيلات لتطبيق Корень.");return}
     const sp=+o.speaker===2?2:1,lines=o.kind==="lines";
     /* the speaker's song text comes with the recordings (older files: with the separate song lines): fill songs that have no lyrics yet, keep the learner's own */
     let lyrNote="";
@@ -2944,7 +2944,7 @@ document.addEventListener("change",async e=>{
     const n=addClips(o,lines?"lines":"local",sp);const msgTxt=lines?T(`Added ${n} song and poem lines (voice ${sp}). They stay on this phone.`,`أُضيف ${n} سطرًا من الأغاني والقصائد (الصوت ${sp}). تبقى على هذا الهاتف.`)+lyrNote:T(`Added ${n} recordings (voice ${sp}). They stay on this phone.`,`أُضيف ${n} تسجيلًا (الصوت ${sp}). تبقى على هذا الهاتف.`)+lyrNote;render();const m3=$("#audmsg");if(m3)m3.textContent=msgTxt;return;
   }
   if(t.dataset.act==="restore"){
-    const m=$("#bkmsg");if(!o||o.app!=="koren-backup"||!o.state){m.textContent=T("That isn't a Корень backup file.","هذا ليس ملف نسخة احتياطية لكورين.");return}
+    const m=$("#bkmsg");if(!o||o.app!=="koren-backup"||!o.state){m.textContent=T("That isn't a Корень backup file.","هذا ليس ملف نسخة احتياطية لتطبيق Корень.");return}
     S=Object.assign(S,o.state);if(Array.isArray(o.packs))PACKS=o.packs;if(o.lyrics&&typeof o.lyrics==="object"&&!Array.isArray(o.lyrics)){LYR=o.lyrics;saveLyr()}if(Array.isArray(o.feedback)){FB=o.feedback.filter(x=>x&&typeof x.id==="string"&&typeof x.text==="string");saveFB()}save();savePacks();build();render();
     const m2=$("#bkmsg");if(m2)m2.textContent=T("Progress restored.","تمت استعادة التقدم.");
   }
@@ -3002,7 +3002,7 @@ async function copyPrompt(){
 }
 function backup(){
   const data=JSON.stringify({app:"koren-backup",v:1,made:new Date().toISOString(),state:S,packs:PACKS,feedback:FB,lyrics:LYR});
-  const file=new File([data],"koren-backup-"+new Date().toISOString().slice(0,10)+".json",{type:"application/json"});
+  const file=new File([data],"Корень-backup-"+new Date().toISOString().slice(0,10)+".json",{type:"application/json"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:"Корень backup"}).catch(()=>{});return}
   const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();
   const m=$("#bkmsg");if(m)m.textContent=T("Backup saved to your downloads.","حُفظت النسخة في التنزيلات.");
