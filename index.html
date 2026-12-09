@@ -133,6 +133,9 @@ html[dir=rtl] .chev{transform:scaleX(-1)}
 .dtop{display:flex;align-items:center;gap:10px}
 .dtop .meter{flex:1;margin:0}
 .x{border:0;background:none;width:40px;height:40px;font-size:22px;color:var(--mute)}
+.qt{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);color:var(--mute);border-radius:999px;padding:4px 10px;font-size:13px;min-height:36px;flex-shrink:0}
+.qt svg{width:16px;height:16px}
+.qt[aria-pressed="true"]{background:var(--soft);color:var(--accent);border-color:var(--accent)}
 .prompt{color:var(--mute);font-size:15px}
 .big{font-size:34px;line-height:1.25;font-weight:500;text-align:center;margin:6px 0;word-break:break-word}
 .big.latin{font-family:var(--f-body)}
@@ -274,7 +277,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 
 /* ================= state ================= */
-let S={v:1,lang:"en",gender:"f",srs:{},seen:{},ps:{},done:{},stressAll:false,tts:true,auto:true,read:{},rows:{},mx:[],asp:{}};
+let S={v:1,lang:"en",gender:"f",srs:{},seen:{},ps:{},done:{},stressAll:false,tts:true,auto:true,quiet:false,read:{},rows:{},mx:[],asp:{}};
 let storageOK=true;
 try{const raw=localStorage.getItem("koren-state");if(raw){const o=JSON.parse(raw);if(o&&typeof o==="object")S=Object.assign(S,o)}}catch(e){}
 try{localStorage.setItem("koren-probe","1");localStorage.removeItem("koren-probe")}catch(e){storageOK=false}
@@ -693,7 +696,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.18";
+const APP_VERSION="1.19";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -758,8 +761,11 @@ const hasA=k=>!!audOf(k);
 const canPlay=k=>hasA(k)||ttsOK();
 /* a listening drill needs a sound she will really hear: a recording, or a Russian voice that exists on this phone.
    (The "phone voice" switch alone isn't enough: without a Russian voice the phone stays silent.) */
-const canHear=k=>hasA(k)||(ttsOK()&&!!ruVoice);
-const hearBtn=(k,text)=>canPlay(k)?`<button type="button" class="hear" data-play="${esc(k)}" data-text="${esc(plain(text))}">${SPK}${T("Hear it","استمع⟦ي|⟧")}</button>`:"";
+/* silent mode: for when she can't listen (a quiet carriage, no headphones). No listening drills, nothing plays on its own;
+   the speaker buttons she taps on purpose still work. Silent-mode answers still count, and listening comes back when it's off. */
+const quiet=()=>!!S.quiet;
+const canHear=k=>!quiet()&&(hasA(k)||(ttsOK()&&!!ruVoice));
+const hearBtn=(k,text)=>canPlay(k)&&!quiet()?`<button type="button" class="hear" data-play="${esc(k)}" data-text="${esc(plain(text))}">${SPK}${T("Hear it","استمع⟦ي|⟧")}</button>`:"";
 const spk1=(k,text,big)=>canPlay(k)?`<button type="button" class="spk${big?" big":""}" data-play="${esc(k)}" data-text="${esc(plain(text))}" aria-label="${T("Play","تشغيل")}">${SPK}</button>`:"";
 /* two or more recordings: the speaker plays as before, and small numbered buttons pick a voice */
 const spk=(k,text,big)=>{const b=spk1(k,text,big),v=voicesOf(k);if(v.length<2)return b;
@@ -814,6 +820,9 @@ function playSeq(list,btn){
   SEQ=seq;if(btn){btn.dataset.label=btn.dataset.label||btn.textContent;btn.textContent=T("Stop","إيقاف")}seq.next();
 }
 const autoOn=()=>S.auto!==false;
+const autoSnd=()=>autoOn()&&!quiet();
+const MUTEI='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const quietBtn=()=>`<button type="button" class="qt" data-act="quiet" data-v="${quiet()?0:1}" aria-pressed="${quiet()}" title="${T("Silent mode: no listening drills, nothing plays by itself","الوضع الصامت: بلا تمارين استماع، ولا يُشغَّل شيء تلقائيًا")}">${quiet()?MUTEI:SPK}<span>${quiet()?T("Silent","صامت"):T("Sound","الصوت")}</span></button>`;
 function addClips(o,src,sp){
   if(!o||o.app!=="koren-audio"||!o.clips||typeof o.clips!=="object")return -1;let n=0;
   Object.keys(o.clips).forEach(k=>{const c=o.clips[k];
@@ -1342,7 +1351,7 @@ function vPractice(){
   return `<div class="seg" style="margin-bottom:12px"><button type="button" aria-pressed="true">${T("Drills","التمارين")}</button><button type="button" data-go="#listen" aria-pressed="false">${T("Listen","الاستماع")}</button></div>
   <h1>${T("Practice","التدريب")}</h1>
   <p class="lead">${T("Review only: everything here comes from steps you've done on the path. Nothing new.","مراجعة فقط: كل ما هنا من خطوات أنجزتها في المسار. لا شيء جديد.")}</p>
-  <div class="card">${P.size?`<p class="count">${T(`${P.size} things to practise`,`${P.size} عنصرًا للتدريب`)}</p><button type="button" class="btn primary wide" data-act="practice">${T("Start practice","⟦ابدئي|ابدأ⟧ التدريب")}</button>`
+  <div class="card">${P.size?`<p class="count">${T(`${P.size} things to practise`,`${P.size} عنصرًا للتدريب`)}</p><div class="switch"><span>${T("Silent mode: can't listen right now","الوضع الصامت: لا يمكن الاستماع الآن")}</span><div class="seg"><button type="button" data-act="quiet" data-v="1" aria-pressed="${quiet()}">${T("On","تشغيل")}</button><button type="button" data-act="quiet" data-v="0" aria-pressed="${!quiet()}">${T("Off","إيقاف")}</button></div></div><button type="button" class="btn primary wide" data-act="practice">${T("Start practice","⟦ابدئي|ابدأ⟧ التدريب")}</button>`
    :`<p class="lead">${T("This fills up as you go along the path.","يمتلئ هذا كلما تقدّمت في المسار.")}</p><button type="button" class="btn primary wide" data-go="#path">${T("Go to the path","إلى المسار")}</button>`}</div>
   ${vSkillsCard()}
   ${pr.length?`<div class="card"><span class="label">${T("By principle","حسب المبدأ")}</span><div class="list">${pr.map(x=>`<button type="button" class="li" data-act="practice" data-pid="${esc(x.id)}"><div class="grow"><div class="t">${esc(L(x))}</div><div class="s">${esc(L(x.can))}</div></div>${levelPill(x.id)}${CHEV}</button>`).join("")}</div></div>`:""}
@@ -1496,7 +1505,7 @@ async function showGloss(btn){
   document.querySelectorAll(".lw.on").forEach(b=>b.classList.remove("on"));
   if(!w||(!box.hidden&&box.dataset.w===n)){box.hidden=true;box.dataset.w="";return}
   btn.classList.add("on");box.dataset.w=n;box.hidden=false;
-  if(autoOn())play(wkey(w),w);
+  if(autoSnd())play(wkey(w),w);
   /* 1. the course's own words */
   const ks=[...new Set([...(FWD.get(n)||[]),...(FWT.get(n)||[])])].filter(k=>ITEMS[k]&&ITEMS[k].kind==="w");
   if(ks.length){const tags=[...(FP.get(n)||[])].filter(t=>PRm[t.split(":")[0]]);
@@ -1604,6 +1613,8 @@ function vMore(){
    <div class="switch"><span>${T("Speak to me as","⟦خاطبيني|خاطبني⟧ بصيغة")}</span><div class="seg"><button type="button" data-gender="f" aria-pressed="${S.gender!=="m"}">${T("A woman","المؤنث")}</button><button type="button" data-gender="m" aria-pressed="${S.gender==="m"}">${T("A man","المذكّر")}</button></div></div>
    <p style="color:var(--mute);font-size:14px;margin:2px 0 10px">${T("Changes the Arabic instructions and the Russian you say about yourself: <span class='ru' dir='ltr'>Я студе́нтка / Я студе́нт</span>. Typed answers accept both.","تغيّر صيغة الإرشادات العربية والجمل الروسية التي تقول⟦ينها|ها⟧ عن نفس⟦كِ|ك⟧: <span class='ru' dir='ltr'>Я студе́нтка / Я студе́нт</span>. والإجابات المكتوبة تُقبل بالصيغتين.")}</p>
    <div class="switch"><span>${T("Stress marks","علامات النبر")}</span><div class="seg"><button type="button" data-act="stress" data-v="0" aria-pressed="${!S.stressAll}">${T("Fade when known","تختفي عند المعرفة")}</button><button type="button" data-act="stress" data-v="1" aria-pressed="${S.stressAll}">${T("Always","دائمًا")}</button></div></div>
+   <div class="switch"><span>${T("Silent mode (can't listen right now)","الوضع الصامت (لا يمكن الاستماع الآن)")}</span><div class="seg"><button type="button" data-act="quiet" data-v="1" aria-pressed="${quiet()}">${T("On","تشغيل")}</button><button type="button" data-act="quiet" data-v="0" aria-pressed="${!quiet()}">${T("Off","إيقاف")}</button></div></div>
+   <p style="color:var(--mute);font-size:14px;margin:2px 0 10px">${T("No listening or dictation drills, and nothing plays by itself. Speaker buttons still play if you tap them. Also on the drill screen, top right.","بلا تمارين استماع أو إملاء، ولا يُشغَّل شيء تلقائيًا. أزرار السماعة تعمل إذا ⟦ضغطتِ|ضغطت⟧ عليها. موجود أيضًا أعلى شاشة التمرين.")}</p>
    <div class="switch"><span>${T("Play sound automatically","تشغيل الصوت تلقائيًا")}</span><div class="seg"><button type="button" data-act="auto" data-v="1" aria-pressed="${autoOn()}">${T("On","تشغيل")}</button><button type="button" data-act="auto" data-v="0" aria-pressed="${!autoOn()}">${T("Off","إيقاف")}</button></div></div>
    <div class="switch"><span>${T("Phone voice when there's no recording","صوت الهاتف عند غياب التسجيل")}</span><div class="seg"><button type="button" data-act="tts" data-v="1" aria-pressed="${S.tts}">${T("On","تشغيل")}</button><button type="button" data-act="tts" data-v="0" aria-pressed="${!S.tts}">${T("Off","إيقاف")}</button></div></div>
   </div>
@@ -2134,7 +2145,7 @@ function principleQ(x,mode){
     return {t:mode==="listen"&&canHear(x.akey)?"lform":"form",x,opts:shuffle([x.ans,...ok])}}
   if(p.drill==="stress"){
     if(mode==="pos"){const q=stressPosQ(x);if(q)return q}
-    const v=stressVariants(x.ru);return v?{t:"stress",x,opts:v,mem:mode==="mem"||!hasA(x.akey)}:null}
+    const v=stressVariants(x.ru);return v?{t:"stress",x,opts:v,mem:mode==="mem"||quiet()||!hasA(x.akey)}:null}
   const same=y=>x.root&&y.root===x.root?0:1;
   const others=shuffle(p.list.filter(y=>y!==x&&plain(y.ru)!==plain(x.ru)&&itemFits(y,QK))).sort((a,b)=>same(a)-same(b)||lenScore(a.ru,x.ru)-lenScore(b.ru,x.ru)).slice(0,5);
   const d=x.root?others.slice(0,3):shuffle(others).slice(0,3);
@@ -2625,7 +2636,7 @@ function vSkill(id){
   ${o.what?`<div class="card"><span class="label">${T("What it is","ما هو")}</span><p style="margin:0">${ruWrap(T(o.what[0],o.what[1]))}</p>
    <span class="label">${T("Why the line is there","لماذا الخط هنا")}</span><p style="margin:0">${ruWrap(T(LINEWHY[o.line][0],LINEWHY[o.line][1]))}</p>
    <span class="label">${T("One tip","نصيحة")}</span><p style="margin:0">${ruWrap(T(o.tip[0],o.tip[1]))}</p></div>`:""}
-  ${o.kind!=="t"?`<div class="card"><span class="label">${T("Your mix-ups","ما ⟦تخلطين|تخلط⟧ بينه")}</span>${mx.length?mx.map(m=>`<div class="mx"><div><span class="ru">${esc(m.a)}</span> <span class="lead">· ${T("you chose","اخترت")}</span> <span class="ru">${esc(m.b)}</span></div><p class="lead">${ruWrap(T(m.n[0],m.n[1]))}</p></div>`).join("")
+  ${o.kind!=="t"?`<div class="card"><span class="label">${T("Your mix-ups","ما ⟦تخلطين|تخلط⟧ بينه")}</span>${mx.length?mx.map(m=>`<div class="mx"><div><span class="ru">${esc(m.a)}</span> <span class="lead">· ${T("you chose","اخترت")}</span> <span class="ru">${esc(m.b)}</span></div>${Array.isArray(m.n)?`<p class="lead">${ruWrap(T(m.n[0],m.n[1]))}</p>`:""}</div>`).join("")
      :`<p class="lead" style="margin:0">${T("Nothing logged yet. When a wrong pick says something (another case, another person, the stress), it shows up here.","لا شيء مسجّل بعد. حين يكشف اختيار خاطئ شيئًا (حالة أخرى، أو شخصًا آخر، أو النبر)، يظهر هنا.")}</p>`}</div>`:""}
   <div class="card"><span class="label">${T("Worth another look","يستحق نظرة أخرى")}</span>${weak.length?`<span class="tap-hint">${T("Tap one to hear it and see its meaning.","⟦اضغطي|اضغط⟧ على أحدها لتسمع⟦ي|⟧ه وتر⟦ي|ى⟧ معناه.")}</span><div>${weak.map(itemRow).join("")}</div>`
    :`<p class="lead" style="margin:0">${T("Nothing stands out: your recent answers here came out right.","لا شيء لافت: إجاباتك الأخيرة هنا جاءت صحيحة.")}</p>`}</div>
@@ -2656,7 +2667,7 @@ const lkey=q=>q.t==="lp"||q.t==="lt"?(q.it.akey||q.it.key):q.t==="lform"||q.t===
 /* no sound for this item on this phone: the same item, read instead of heard, graded the same way */
 function deafen(q,force){
   const k=lkey(q);if(k==null||Q.answered)return false;
-  if(!force&&(q.t==="stress"?hasA(k):canHear(k)))return false;
+  if(!force&&!quiet()&&(q.t==="stress"?hasA(k):canHear(k)))return false;
   if(q.t==="stress")q.mem=true;else q.t=q.t==="lt"?(q.x?"fty":"ty"):{lp:"pr",lform:"form",lsign:"read"}[q.t];
   q.deaf=1;return true;
 }
@@ -2732,12 +2743,12 @@ function renderQ(){
     else if(q.t==="rsign"){head=`<p class="prompt">${T("Which sign says this?","أيّ لافتة تقول هذا؟")}</p><div class="big">${meaningOf(q.x)}</div>`;opts=q.opts.map(o=>optBtn(o.ru,`<span class="ru">${esc(o.ru)}</span>`)).join("")}
     else if(q.t==="lsign"){head=`<p class="prompt">${T("Listen: which sign is it?","استمع⟦ي|⟧: أيّ لافتة هي؟")}</p><div class="center">${spk(q.x.akey,q.x.ru,true)}</div>`;opts=q.opts.map(o=>optBtn(o.ru,`<span class="ru">${esc(o.ru)}</span>`)).join("")}
     else if(q.t==="read"){head=`<p class="prompt">${T("You see this sign. What is it?","تر⟦ين|ى⟧ هذه اللافتة. ما هي؟")}</p><div class="sign">${esc(q.x.ru)}</div>`;opts=q.opts.map(o=>optBtn(o.ru,meaningOf(o))).join("")}
-    if(lkey(q)!=null)head+=`<p class="center"><button type="button" class="btn small" data-act="deaf">${T("No sound? Read it instead","لا صوت؟ ⟦اقرئي|اقرأ⟧ها بدلًا من ذلك")}</button></p>`;
-    else if(q.deaf)head+=`<p class="lead center">${T("No sound for this one on this phone, so here it is to read.","لا صوت لهذه على هذا الهاتف، فإليك⟦ِ|⟧ها للقراءة.")}</p>`;
+    if(lkey(q)!=null&&!quiet())head+=`<p class="center"><button type="button" class="btn small" data-act="deaf">${T("No sound? Read it instead","لا صوت؟ ⟦اقرئي|اقرأ⟧ها بدلًا من ذلك")}</button></p>`;
+    else if(q.deaf&&!quiet())head+=`<p class="lead center">${T("No sound for this one on this phone, so here it is to read.","لا صوت لهذه على هذا الهاتف، فإليك⟦ِ|⟧ها للقراءة.")}</p>`;
     const typing=q.t==="ty"||q.t==="lt"||q.t==="pty"||q.t==="fty";
     body=head+(q.t==="build"||q.t==="match"?`<div id="fb"></div>`:typing?`<input class="typein ru" id="typein" lang="ru" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${T("Russian keyboard","لوحة المفاتيح الروسية")}"><button type="button" class="btn primary wide" data-act="check">${T("Check","تحقّق")}</button><div id="fb"></div>`:`<div class="opts">${opts}</div><div id="fb"></div>`);
   }
-  view.innerHTML=`<div class="drill"><div class="dtop"><button type="button" class="x" data-act="quit" aria-label="${T("Close","إغلاق")}">×</button><div class="meter"><i style="width:${pct}%"></i></div></div>${body}${fbBox("q:"+Q.qid+":"+Q.i,qCtx(Q.i))}</div>`;
+  view.innerHTML=`<div class="drill"><div class="dtop"><button type="button" class="x" data-act="quit" aria-label="${T("Close","إغلاق")}">×</button><div class="meter"><i style="width:${pct}%"></i></div>${quietBtn()}</div>${body}${fbBox("q:"+Q.qid+":"+Q.i,qCtx(Q.i))}</div>`;
   const ti=$("#typein");if(ti)setTimeout(()=>{try{ti.focus()}catch(e){}},50);
 }
 function autoPlay(){
@@ -2747,7 +2758,7 @@ function autoPlay(){
   else if(q.t==="stress"&&!q.mem)play(q.x.akey,q.x.ru); /* stress drills are listening drills (except from memory) */
   else if(q.t==="lform")play(q.x.akey,q.x.full);
   else if(q.t==="lsign")play(q.x.akey,q.x.ru);
-  else if(!autoOn())return;
+  else if(!autoSnd())return;
   else if(q.t==="intro"||q.t==="pm")play(q.it.akey||q.it.key,q.it.ru);
   else if(q.t==="pmean")play(q.x.akey,q.x.ru);
   else if(q.t==="stress")play(q.x.akey,q.x.ru);
@@ -2780,7 +2791,7 @@ function answer(given){
     html=`<div class="fb lyr-l"><div class="row" style="justify-content:space-between"><div><div class="label">${T("The answer","الإجابة")}</div><div style="font-size:22px" class="ru rl">${wkWords(fullText)}</div>${q.t==="fty"||q.t==="build"?`<div class="lead">${T("You wrote","كتبت")}: <span class="ru">${esc(given)}</span></div>`:""}<div class="lead">${meaning}</div></div>${spk(audioKey,audioText)}</div>
      ${diagHtml(dg,TYPED.includes(q.t)?"typed":q.t==="pm"||q.t==="pmean"?"mean":"")}${links.length||item.kind==="w"?`<div class="chips">${links.map(p=>`<a class="pill root" href="#p/${esc(p)}">${T("Open the card:","افتح⟦ي|⟧ البطاقة:")} ${esc(pname(p))}</a>`).join("")}${item.kind==="w"?`<a class="pill" href="#w/${encodeURIComponent(item.key)}">${T("The word's page","صفحة الكلمة")}</a>`:""}</div>`:""}<div class="gloss" hidden></div></div>`;
   }
-  if(autoOn()||!ok)play(audioKey,audioText); /* hear the right answer, whole sentence where there is one */
+  if(autoSnd()||(!ok&&!quiet()))play(audioKey,audioText); /* hear the right answer, whole sentence where there is one */
   html+=`<button type="button" class="btn primary wide" data-act="next">${Q.i+1<Q.list.length?T("Next","التالي"):T("Finish","إنهاء")}</button>`;
   $("#fb").innerHTML=html;
   const nb=$('#fb [data-act="next"]');if(nb)setTimeout(()=>{try{nb.focus({preventScroll:false});nb.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}},30);
@@ -2789,7 +2800,7 @@ function answer(given){
 function matchPick(side,i){
   const q=Q.list[Q.i];if(!q||q.t!=="match"||Q.answered)return;
   const it=(side==="l"?q.left:q.right)[i];if(q.done.has(it.key))return;
-  if(side==="l"&&autoOn())play(it.akey||it.key,it.ru);
+  if(side==="l"&&autoSnd())play(it.akey||it.key,it.ru);
   if(q.sel<0||q.side===side){q.sel=i;q.side=side;q.bad=-1;renderQ();return} /* first tap, or a change of mind on the same side */
   const first=(q.side==="l"?q.left:q.right)[q.sel];
   if(first===it){q.done.add(it.key);q.sel=-1;q.bad=-1}
@@ -2849,7 +2860,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.say!==undefined&&t.classList.contains("say")){const txt=t.dataset.say.replace(/\s*→\s*/g,", ");stopSeq();play(/\s/.test(txt.trim())?"S:"+txt.trim():wkey(txt),txt,t);return}
   if(t.dataset.lw!==undefined){showGloss(t);return}
   if(t.hasAttribute("data-reveal")){const m=t.querySelector(".m");if(m){m.hidden=!m.hidden;const en=t.parentNode.querySelector(".ensp");if(en)en.hidden=m.hidden;
-    if(!m.hidden&&autoOn()){const sb=t.parentNode.querySelector("[data-play]");if(sb){stopSeq();play(sb.dataset.play,sb.dataset.text,sb)}}}return}
+    if(!m.hidden&&autoSnd()){const sb=t.parentNode.querySelector("[data-play]");if(sb){stopSeq();play(sb.dataset.play,sb.dataset.text,sb)}}}return}
   if(t.dataset.act==="playall"){if(SEQ){stopSeq();try{speechSynthesis.cancel()}catch(e){}player.pause();return}
     const r=READS.find(x=>x.id===t.dataset.id);if(r)playSeq(r.lines.map(l=>({k:"S:"+plain(l[0]),text:l[0]})),t);return}
   if(t.hasAttribute("data-reveal-mean")){const m=$("#introm");if(m)m.hidden=false;t.remove();return}
@@ -2890,6 +2901,8 @@ document.addEventListener("click",e=>{
   if(a==="next"){nextQ();return}
   if(a==="skdrill"){const id=t.dataset.id,o=rowInfo(id),l=skDrill(id);if(!l.length){t.textContent=T("Nothing to drill here yet: it fills up as you go along the path.","لا شيء للتدريب هنا بعد: يمتلئ كلما ⟦تقدّمتِ|تقدّمت⟧ في المسار.");t.disabled=true;return}
     startQ(l,"skill",`Drill this: ${o?o.name:id} (${id})`);if(Q){Q.back="#sk/"+encodeURIComponent(id);Q.skid=id}return}
+  if(a==="quiet"){S.quiet=t.dataset.v==="1";save();if(S.quiet)stopAudio();
+    if(Q&&!Q.finished&&$(".drill")){const q=Q.list[Q.i];if(S.quiet&&q)deafen(q,true);renderQ();if(!S.quiet)autoPlay()}else render();return}
   if(a==="deaf"){if(Q&&!Q.answered){stopAudio();const q=Q.list[Q.i];if(deafen(q,true))renderQ()}return}
   if(a==="quit"){stopAudio();const back=Q&&Q.back?Q.back:Q&&Q.song?"#song/"+Q.song.id:Q&&Q.filter&&Q.filter.song?"#song/"+Q.filter.song:Q&&Q.title==="practice"?"#practice":Q&&Q.title==="step"?"#path":null;Q=null;location.hash=back||"#path";return}
   if(a==="again"){const f=Q&&Q.filter;const l=practiceQs(f,15);if(l.length){startQ(l,"practice",Q.src);Q.filter=f}return}
