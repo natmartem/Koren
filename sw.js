@@ -4,7 +4,7 @@
      falling back to the saved copy when offline or the network is slow.
    - everything else (icons, fonts, manifest): saved on first install, served from the phone.
    If you ever change an icon, a font or the manifest, bump CACHE so phones fetch the new files. */
-const CACHE = "koren-static-v5";
+const CACHE = "koren-static-v6";
 const ASSETS = [
   "index.html",
   "course.js",
@@ -22,7 +22,9 @@ const ASSETS = [
   "fonts/onest-latin-ext-wght-normal.woff2",
   "fonts/onest-cyrillic-wght-normal.woff2",
   "fonts/unbounded-latin-wght-normal.woff2",
-  "fonts/unbounded-cyrillic-wght-normal.woff2"
+  "fonts/unbounded-cyrillic-wght-normal.woff2",
+  "fonts/oranienbaum-cyrillic-400-normal.woff2",
+  "fonts/oranienbaum-latin-400-normal.woff2"
 ];
 
 self.addEventListener("install", e => {

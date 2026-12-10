@@ -28,6 +28,39 @@
   --bg:#11131C; --surface:#191C29; --ink:#E7E9F2; --mute:#9CA2B9; --line:#2A2F44;
   --accent:#9AAAF0; --accent-ink:#121630; --tint:#242B4A;
   --root:#F2A65A; --root-tint:#3A2A17; --good:#6CC992; --good-tint:#173022; --soft:#151826; --end:#F28DB9; color-scheme:dark}}
+/* Зимний вечер (1.24), the look after «Кухни» by Бонд с кнопкой: a grey winter dusk in a courtyard of хрущёвки,
+   and the warm light of kitchen windows. Dim gold is the lamp, dirty snow-white the snow, a little film grain on top.
+   It's the default; More → Settings → Look switches back to Classic, which follows the phone's light or dark mode. */
+html[data-look=winter]{
+  --bg:#1e1f22; --surface:#26272a; --ink:#cbc8bf; --mute:#939598; --line:#3b3c3f;
+  --accent:#a88f62; --accent-ink:#1b1c1e; --tint:#313235; --snow:#d6d2c6; --f-display:'Onest','Noto Naskh Arabic',system-ui,sans-serif;
+  --root:#d6d2c6; --root-tint:#39393a; --good:#9aaa96; --good-tint:#2b302b; --soft:#232427; --end:#bb8e80; color-scheme:dark}
+html[data-look=winter] body{background:linear-gradient(#17181b,#222326 360px,#1e1f22 760px) no-repeat,#1e1f22}
+html[data-look=winter] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;
+  background:radial-gradient(ellipse 100% 85% at 50% 42%,transparent 62%,rgba(8,7,5,.32) 100%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .07 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html[data-look=winter] h1,html[data-look=winter] h2{color:var(--snow)}
+html[data-look=winter] .brand,html[data-look=winter] .pl-h h2,.dv-cap b{font-family:'Oranienbaum','Noto Naskh Arabic',serif;font-weight:400;letter-spacing:.02em}
+html[data-look=winter] .brand{font-size:24px;color:var(--snow)}
+html[data-look=winter] .pl-h h2{font-size:22px}
+html[data-look=winter] .tl.done .tl-n{border-color:#5a5546;color:var(--accent);background:#2a2722}
+/* the courtyard on Home: one window lights up for each part of the path you finish */
+.dvor,.dv-cap,.dv-kv{display:none}
+html[data-look=winter] .dv-kv{display:inline}
+html[data-look=winter] .dvor{display:block;position:relative;height:196px;margin:0 -16px;overflow:hidden;
+  background:radial-gradient(circle,rgba(214,210,198,.35) 1px,transparent 1.6px) 0 0/23px 29px,linear-gradient(#16171a,#2a2c2f 60%,#3a3b3e)}
+.dv-fac{position:absolute;left:-4px;right:-4px;top:30px;bottom:22px;background:#47484b;border-top:5px solid #3a3b3d;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:11px 16px;padding:12px 18px 0}
+.dv-w{background:#1c1d20;border-radius:1px}
+.dv-w.on{background:#a8925f;box-shadow:0 0 12px rgba(190,150,90,.32)}
+.dv-w.on:nth-child(3n){background:#9a8358}.dv-w.on:nth-child(5n){background:#b3a079}
+.dv-w:nth-child(28),.dv-w:nth-child(29){visibility:hidden}
+.dv-door{position:absolute;bottom:0;left:50%;width:58px;height:40px;margin-inline-start:-29px;background:#394140;border-top:4px solid #6c6e70}
+.dv-door::before{content:"";position:absolute;left:23px;top:-15px;width:12px;height:8px;border-radius:0 0 6px 6px;background:#cfc6a8;box-shadow:0 0 18px 6px rgba(220,205,160,.22)}
+.dv-ice{position:absolute;left:0;top:30px;width:100%;height:20px}
+.dv-snow{position:absolute;left:-10px;right:-10px;bottom:0;height:30px;border-radius:50% 50% 0 0/14px 14px 0 0;
+  background:radial-gradient(ellipse 60px 8px at 22% 60%,rgba(92,80,64,.45),transparent),radial-gradient(ellipse 80px 9px at 74% 70%,rgba(92,80,64,.38),transparent),linear-gradient(#c4c0b4,#96938a)}
+html[data-look=winter] .dv-cap{display:flex;flex-direction:column;gap:2px;margin:-2px 0 4px;font-size:14px;color:var(--mute)}
+.dv-cap b{font-size:22px;line-height:1.15;color:var(--snow)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body);min-height:100vh}
@@ -332,6 +365,11 @@ let storageOK=true;
 try{const raw=localStorage.getItem("koren-state");if(raw){const o=JSON.parse(raw);if(o&&typeof o==="object")S=Object.assign(S,o)}}catch(e){}
 try{localStorage.setItem("koren-probe","1");localStorage.removeItem("koren-probe")}catch(e){storageOK=false}
 const save=()=>{try{localStorage.setItem("koren-state",JSON.stringify(S))}catch(e){storageOK=false}};
+/* the look (1.24): "winter" (Зимний вечер, the default) or "classic" */
+const look=()=>S.look==="classic"?"classic":"winter";
+function applyLook(){const w=look()==="winter",d=document.documentElement;if(w)d.dataset.look="winter";else delete d.dataset.look;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{if(!m.dataset.c)m.dataset.c=m.content;m.content=w?"#17181b":m.dataset.c})}
+applyLook();
 /* state migrations: progress is never wiped, only carried forward */
 if(!(S.v>=2)){S.rd=Object.assign({},S.read||{});S.v=2;save()} /* v2: a reading counts once drilled; readings marked read before stay counted */
 /* Gendered text: ⟦feminine|masculine⟧ anywhere in course or app text. Women are the default;
@@ -746,7 +784,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.23";
+const APP_VERSION="1.24";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -1383,6 +1421,17 @@ function stepRow(x,cur){
 }
 /* Home (1.21, after Jidr): three ways in, all alike: the next step, a practice drill, hands-free listening.
    The path sits below as a quiet timeline, not as cards. Practice by topic or principle lives on those tabs. */
+/* Зимний вечер: the courtyard on Home. 30 windows; they light up in a fixed, scattered order, one share of the path each. */
+const DV_ORDER=[26,10,0,13,23,21,30,11,17,5,31,4,1,15,6,12,18,25,14,2,9,29,8,7,16,20,24,22,19,3];
+/* the caption is set in Oranienbaum, which has no stress mark, so it goes without one */
+const ruWin=n=>{const a=n%10,b=n%100;return a===1&&b!==11?["Горит",n,"окно"]:a>=2&&a<=4&&(b<12||b>14)?["Горят",n,"окна"]:["Горят",n,"окон"]};
+function dvor(done){
+  const n=STEPS.length?Math.min(30,Math.round(done/STEPS.length*30)):0,lit=new Set(DV_ORDER.slice(0,done&&!n?1:n)),w=ruWin(lit.size);
+  return `<div class="dvor" aria-hidden="true"><div class="dv-fac">${Array.from({length:32},(_,i)=>`<i class="dv-w${lit.has(i)?" on":""}"></i>`).join("")}<span class="dv-door"></span></div>
+   <svg class="dv-ice" viewBox="0 0 400 20" preserveAspectRatio="none"><g fill="#c9c6bc" opacity=".8"><path d="M30 0h6l-3 15z"/><path d="M62 0h4l-2 9z"/><path d="M141 0h7l-3 19z"/><path d="M153 0h4l-2 8z"/><path d="M262 0h6l-3 16z"/><path d="M331 0h5l-2 11z"/><path d="M372 0h7l-4 18z"/></g></svg>
+   <div class="dv-snow"></div></div>
+  <p class="dv-cap"><b class="ru">${lit.size?`Темнеет. ${w[0]} ${w[1]} ${w[2]}.`:"Темнеет. Ни одно окно ещё не горит."}</b><span>${T("It's getting dark. One window lights up for each part of the path you finish.","يحلّ الظلام. تُضاء نافذة مع كل جزء ⟦تُنهينه|تُنهيه⟧ من المسار.")}</span></p>`;
+}
 const haCard=(attrs,ic,k,title,sub)=>`<button type="button" class="ha" ${attrs}><span class="ha-i">${ic}</span><span class="ha-t">${k?`<span class="ha-k">${k}</span>`:""}<b>${title}</b>${sub?`<small>${sub}</small>`:""}</span></button>`;
 const quietRow=()=>`<div class="switch"><span>${T("Silent mode: can't listen right now","الوضع الصامت: لا يمكن الاستماع الآن")}</span><div class="seg"><button type="button" data-act="quiet" data-v="1" aria-pressed="${quiet()}">${T("On","تشغيل")}</button><button type="button" data-act="quiet" data-v="0" aria-pressed="${!quiet()}">${T("Off","إيقاف")}</button></div></div>`;
 function tlRow(x,cur){
@@ -1392,8 +1441,8 @@ function tlRow(x,cur){
 function vPath(){
   const cur=curStep(),done=STEPS.filter(stepDone).length,P=poolOf(),lsnOn=AP.sess&&!AP.done,ic=i=>ICON[i].replace("<svg ",'<svg width="24" height="24" ');
   const from=cur?Math.max(0,cur.i-2):Math.max(0,STEPS.length-5),win=STEPS.slice(from,from+8);
-  return `<section class="home">
-   ${cur?haCard(`data-act="step" data-id="${esc(cur.id)}"`,ic("path"),`${done?T("Continue","تابع⟦ي|⟧"):T("Start","⟦ابدئي|ابدأ⟧")} · ${T(`step ${cur.i+1} of ${STEPS.length}`,`الخطوة ${cur.i+1} من ${STEPS.length}`)}`,esc(stepName(cur)),`${esc(stepKind(cur))} · ${esc(stepSub(cur))}`)
+  return `${dvor(done)}<section class="home">
+   ${cur?haCard(`data-act="step" data-id="${esc(cur.id)}"`,ic("path"),`${done?T("Continue","تابع⟦ي|⟧"):T("Start","⟦ابدئي|ابدأ⟧")} · ${T(`step ${cur.i+1} of ${STEPS.length}`,`الخطوة ${cur.i+1} من ${STEPS.length}`)}<span class="dv-kv ru"> · кв. ${cur.i+1}</span>`,esc(stepName(cur)),`${esc(stepKind(cur))} · ${esc(stepSub(cur))}`)
      :haCard('data-go="#topics"',ic("path"),"",T("You've finished the whole path","أنهيت المسار كله"),T("Everything is learned. Keep it fresh with practice.","تعلّمت كل شيء. حافظ⟦ي|⟧ عليه بالتدريب."))}
    ${haCard(P.size?'data-act="practice"':"disabled",ic("practice"),P.size?T(`${P.size} things to practise`,`${P.size} عنصرًا للتدريب`):"",T("Practice drill","تمرين مراجعة"),
      P.size?T("A short round from what you've learned: what's due, and what you mix up. Nothing new. By topic or principle: ▶ in the Wiki.","جولة قصيرة ممّا تعلّمت⟦ِ|⟧: ما حان وقته، وما ⟦تخلطين|تخلط⟧ بينه. لا شيء جديد. حسب الموضوع أو المبدأ: ▶ في الموسوعة."):T("Opens after your first step on the path.","يُفتح بعد خطوتك الأولى في المسار."))}
@@ -1684,6 +1733,8 @@ function vMore(){
   ${fbCard()}
   <div class="card"><span class="label">${T("Settings","الإعدادات")}</span>
    <div class="switch"><span>${T("Explanations in","لغة الشرح")}</span><div class="seg"><button type="button" data-lang="en" aria-pressed="${S.lang==="en"}">English</button><button type="button" data-lang="ar" aria-pressed="${S.lang==="ar"}" class="ar">العربية</button></div></div>
+   <div class="switch"><span>${T("Look","المظهر")}</span><div class="seg"><button type="button" data-act="look" data-v="winter" aria-pressed="${look()==="winter"}"><span class="ru">Зи́мний ве́чер</span></button><button type="button" data-act="look" data-v="classic" aria-pressed="${look()==="classic"}">${T("Classic","كلاسيكي")}</button></div></div>
+   <p style="color:var(--mute);font-size:14px;margin:2px 0 10px">${T("Зимний вечер is a grey winter dusk and warm kitchen windows, after the song «Кухни». Classic follows your phone's light or dark mode.","«Зимний вечер» غسقٌ شتويّ رماديّ ونوافذ مطابخ دافئة، مستوحى من أغنية «Кухни». المظهر الكلاسيكي يتبع الوضع الفاتح أو الداكن في هاتف⟦كِ|ك⟧.")}</p>
    <div class="switch"><span>${T("Speak to me as","⟦خاطبيني|خاطبني⟧ بصيغة")}</span><div class="seg"><button type="button" data-gender="f" aria-pressed="${S.gender!=="m"}">${T("A woman","المؤنث")}</button><button type="button" data-gender="m" aria-pressed="${S.gender==="m"}">${T("A man","المذكّر")}</button></div></div>
    <p style="color:var(--mute);font-size:14px;margin:2px 0 10px">${T("Changes the Arabic instructions and the Russian you say about yourself: <span class='ru' dir='ltr'>Я студе́нтка / Я студе́нт</span>. Typed answers accept both.","تغيّر صيغة الإرشادات العربية والجمل الروسية التي تقول⟦ينها|ها⟧ عن نفس⟦كِ|ك⟧: <span class='ru' dir='ltr'>Я студе́нтка / Я студе́нт</span>. والإجابات المكتوبة تُقبل بالصيغتين.")}</p>
    <div class="switch"><span>${T("Stress marks","علامات النبر")}</span><div class="seg"><button type="button" data-act="stress" data-v="0" aria-pressed="${!S.stressAll}">${T("Fade when known","تختفي عند المعرفة")}</button><button type="button" data-act="stress" data-v="1" aria-pressed="${S.stressAll}">${T("Always","دائمًا")}</button></div></div>
@@ -2977,6 +3028,7 @@ document.addEventListener("click",e=>{
   if(a==="next"){nextQ();return}
   if(a==="skdrill"){const id=t.dataset.id,o=rowInfo(id),l=skDrill(id);if(!l.length){t.textContent=T("Nothing to drill here yet: it fills up as you go along the path.","لا شيء للتدريب هنا بعد: يمتلئ كلما ⟦تقدّمتِ|تقدّمت⟧ في المسار.");t.disabled=true;return}
     startQ(l,"skill",`Drill this: ${o?o.name:id} (${id})`);if(Q){Q.back="#sk/"+encodeURIComponent(id);Q.skid=id}return}
+  if(a==="look"){S.look=t.dataset.v==="classic"?"classic":"winter";save();applyLook();render();return}
   if(a==="quiet"){S.quiet=t.dataset.v==="1";save();if(S.quiet)stopAudio();
     if(Q&&!Q.finished&&$(".drill")){const q=Q.list[Q.i];if(S.quiet&&q)deafen(q,true);renderQ();if(!S.quiet)autoPlay()}else render();return}
   if(a==="deaf"){if(Q&&!Q.answered){stopAudio();const q=Q.list[Q.i];if(deafen(q,true))renderQ()}return}

@@ -55,6 +55,8 @@ The order of the path is `path` in `course.js`.
 
 **Every principle has several kinds of drill, easy to hard.** Grammar sentences: pick the form → hear the sentence and pick the form → build it from tiles → type the form → write the whole sentence from dictation. Stress: hear it and pick → from memory, then hear → “which one is stressed on the first / last syllable?”. Signs: read the sign → hear it and pick the sign → which sign says this. Word-building rules: English → Russian, meaning, type it. Inside a lesson the drills go from recognising to producing; in Practice each item gets the kind that fits how well it's known. Objects are also drilled with other people doing things (Ты ви́дишь бра́та? Мы ждём авто́бус.), once the verb endings are learned.
 
+**Зимний вечер.** The default look, after the song «Кухни» by Бонд с кнопкой: a dim, grey winter dusk in a courtyard of хрущёвки, warm kitchen windows, dirty snow and a little film grain. On Home the courtyard lights one window for each share of the path you finish. More → Settings → Look switches to Classic, which follows the phone's light or dark mode. Oranienbaum (used unmodified, for a few headings only, since it has no stress mark) is under the SIL Open Font License.
+
 **Women by default.** The Arabic speaks to the learner in the feminine, and the Russian she says about herself is feminine (Я студе́нтка). More → Settings → “Speak to me as” switches both to the masculine. In `course.js` this is written ⟦feminine|masculine⟧; `tools/check.mjs` checks both versions and flags Arabic commands written only in the masculine. Pairs like тури́стка / тури́ст and учи́тельница / учи́тель are listed feminine first, and the readings share jobs and chores between women and men.
 
 ## Rules for changes
@@ -131,7 +133,7 @@ The recordings file a speaker sends from `record.html` carries the song text the
 |---|---|
 | Code: `index.html`, `record.html`, `sw.js`, `manifest.webmanifest`, `tools/` | [GNU AGPL-3.0-or-later](LICENSE) |
 | Course content: `course.js` | [CC BY-NC-SA 4.0](LICENSE-CONTENT.txt) |
-| Fonts in `fonts/` (Onest, Unbounded, Noto Naskh Arabic) | SIL Open Font License 1.1, see `fonts/LICENSE-*.txt` |
+| Fonts in `fonts/` (Onest, Unbounded, Noto Naskh Arabic, Oranienbaum) | SIL Open Font License 1.1, see `fonts/LICENSE-*.txt` |
 | Audio recordings (`koren-audio*.json`, if present) | Not licensed. All rights remain with the person who recorded them. |
 
 ## How it was made
