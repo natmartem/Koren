@@ -784,7 +784,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.24";
+const APP_VERSION="1.25";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -3055,9 +3055,16 @@ document.addEventListener("change",async e=>{
   if(t.dataset.act==="songfile"){const f=t.files[0],id=t.dataset.id;t.value="";
     try{await idbSet("songfile:"+id,{blob:f,name:f.name,type:f.type});SONGF[id]=f.name}catch(err){alert(T("Couldn't save the file on this phone (storage full or private mode).","تعذّر حفظ الملف على هذا الهاتف (التخزين ممتلئ أو وضع خاص)."))}
     render();return}
-  const f=t.files[0];let o=null;try{o=JSON.parse(await f.text())}catch(err){}
+  const f=t.files[0];let o=null,head="";try{head=await f.slice(0,4).text()}catch(err){}try{o=JSON.parse(await f.text())}catch(err){}
   if(t.dataset.act==="impaudio"){
-    const m=$("#audmsg");if(!o||o.app!=="koren-audio"){m.textContent=T("That isn't a Корень recordings file.","هذا ليس ملف تسجيلات لتطبيق Корень.");return}
+    /* say why a file can't be used (1.25): a half-downloaded or changed file, a zip, a backup, another app's recordings */
+    const m=$("#audmsg"),nm=esc(f.name||""),why=!f.size?T("the file is empty: it may not have finished downloading. Download it again and pick it once it's complete.","الملف فارغ: ربما لم يكتمل تنزيله. ⟦نزّليه|نزّله⟧ مرة أخرى ⟦واختاريه|واختره⟧ بعد اكتماله.")
+      :head.startsWith("PK")?T("it's a zip archive. Tap it in Files to unzip it, then pick the koren-audio.json inside.","إنه ملف مضغوط (zip). ⟦اضغطي|اضغط⟧ عليه في «الملفات» لفكّه، ثم ⟦اختاري|اختر⟧ ملف koren-audio.json الذي بداخله.")
+      :!o?T("it can't be read as a recordings file: it may not have finished downloading, or the app that sent it changed it (a preview, a converted copy). Download the original .json again and pick that.","لا يمكن قراءته كملف تسجيلات: ربما لم يكتمل تنزيله، أو غيّره التطبيق الذي أرسله (معاينة أو نسخة محوّلة). ⟦نزّلي|نزّل⟧ ملف ‎.json الأصلي مرة أخرى ⟦واختاريه|واختره⟧.")
+      :o.app==="koren-backup"?T("it's a progress backup. Restore it under Backup, further down this page.","إنه نسخة احتياطية للتقدّم. ⟦استعيديها|استعدها⟧ في قسم النسخ الاحتياطي، في أسفل هذه الصفحة.")
+      :o.app!=="koren-audio"?T(`it belongs to another app${o.app?` (${esc(String(o.app))})`:""}. Pick the file made on Корень's recorder page, koren-audio.json.`,`إنه لتطبيق آخر${o.app?` (${esc(String(o.app))})`:""}. ⟦اختاري|اختر⟧ الملف المصنوع في صفحة التسجيل في Корень، أي koren-audio.json.`)
+      :!o.clips||typeof o.clips!=="object"?T("it has no recordings in it. Make it again on the recorder page with Send recordings.","لا يحتوي على تسجيلات. ⟦اصنعيه|اصنعه⟧ مرة أخرى في صفحة التسجيل بزر «Send recordings»."):"";
+    if(why){m.innerHTML=T(`That isn't a Корень recordings file${nm?` (<span dir="ltr">${nm}</span>)`:""}: ${why}`,`هذا ليس ملف تسجيلات لتطبيق Корень${nm?` (<span dir="ltr">${nm}</span>)`:""}: ${why}`);return}
     const sp=+o.speaker===2?2:1,lines=o.kind==="lines";
     /* the speaker's song text comes with the recordings (older files: with the separate song lines): fill songs that have no lyrics yet, keep the learner's own */
     let lyrNote="";
