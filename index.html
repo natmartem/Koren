@@ -159,6 +159,8 @@ html[dir=rtl] .chev{transform:scaleX(-1)}
 .lirow .li{border-top:0;flex:1;min-width:0}
 .pbtn{flex-shrink:0;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--accent);display:grid;place-items:center}
 .pbtn svg{width:16px;height:16px}
+.wkjump{margin-top:12px;align-self:flex-start;width:max-content}
+.wkh{font-size:19px;margin:22px 0 0;scroll-margin-top:70px}
 .qt{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);color:var(--mute);border-radius:999px;padding:4px 10px;font-size:13px;min-height:36px;flex-shrink:0}
 .qt svg{width:16px;height:16px}
 .qt[aria-pressed="true"]{background:var(--soft);color:var(--accent);border-color:var(--accent)}
@@ -722,7 +724,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.21";
+const APP_VERSION="1.22";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -1210,7 +1212,7 @@ function vRoot(id){
   const row=x=>`<div class="word${known(x)?"":" later"}">${spk(x.it?x.it.key:x.akey||wkey(x.ru),x.ru)}<button type="button" class="reveal" data-reveal><span class="w ru">${segHtml(x)}</span><span class="m" hidden>${esc(S.lang==="ar"?x.ar:x.en)}</span></button>${x.it?`<a class="wlink" href="#w/${encodeURIComponent(x.it.key)}" aria-label="${T("Word page","صفحة الكلمة")}">${CHEV}</a>`:""}</div>`;
   const groups=[];r.list.forEach(x=>{let g=groups.find(y=>y.pre===tn(plain(x.pre)));if(!g)groups.push(g={pre:tn(plain(x.pre)),xs:[]});g.xs.push(x)});
   groups.sort((a,b)=>(a.pre?1:0)-(b.pre?1:0));
-  return `${wkBack("#principles",T("Principles","المبادئ"))}
+  return `${wkBack("#principles",T("Wiki","الموسوعة"))}
   <p class="kind" style="margin-top:10px">${T("Root","جذر")}</p><h1 style="margin-top:2px"><span class="ru rt">${esc(r.id)}</span> · ${esc(L(r))}</h1>
   <p class="count">${T("Prefix","السابقة")} <bdi class="pre ru" dir="ltr">в-</bdi> · ${T("root","الجذر")} <bdi class="rt ru" dir="ltr">${esc(r.id)}</bdi> · ${T("ending","النهاية")} <bdi class="end ru" dir="ltr">-ить</bdi></p>
   ${r.note?`<div class="card body"><p>${md(L(r.note))}</p></div>`:""}
@@ -1231,7 +1233,7 @@ function vForm(raw){
   const hit=text=>tk(text).some(t=>tn(t)===n),tokHit=tok=>tn(plain(tok).replace(/^[^а-яё]+|[^а-яё-]+$/gi,""))===n;
   const phr=PHRASES.filter(x=>!isSongWord(x)&&hit(x.ru)),reads=READS.map(r=>({r,l:r.lines.find(l=>hit(l[0]))})).filter(x=>x.l),songs=songHits(hit);
   const facts=FACTS.filter(f=>wList(f.w).some(w=>tn(plain(w))===n));
-  return `${wkBack("#topics",T("Topics","المواضيع"))}
+  return `${wkBack("#topics",T("Wiki","الموسوعة"))}
   <div class="card"><div class="word" style="border-top:0">${spk(wkey(ru),ru)}<button type="button" class="reveal" data-reveal><span class="w ru" style="font-size:30px">${esc(ru)}</span><span class="m" hidden>${esc(mean)||T("Not in the course's word lists.","ليست في قوائم كلمات الدورة.")}</span></button></div>
    <span class="tap-hint">${T("Tap the word to see its meaning.","اضغط⟦ي|⟧ على الكلمة لتر⟦ي|ى⟧ معناها.")}</span>
    <p class="count">${T("A little word you meet inside phrases and sentences.","كلمة صغيرة ⟦تقابلينها|تقابلها⟧ داخل العبارات والجمل.")}</p>
@@ -1313,10 +1315,11 @@ const ICON={
  songs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
  more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>'};
 function renderTabs(cur){
-  const tabs=[["path",T("Home","الرئيسية")],["songs",T("Culture","ثقافة")],["topics",T("Topics","المواضيع")],["principles",T("Principles","المبادئ")],["more",T("More","المزيد")]];
+  const tabs=[["path",T("Home","الرئيسية")],["songs",T("Culture","ثقافة")],["wiki",T("Wiki","الموسوعة")],["more",T("More","المزيد")]];
   $("#tabs").innerHTML=tabs.map(([id,n])=>`<button type="button" data-go="#${id}" ${cur===id?'aria-current="page"':""}>${ICON[id]}<span>${n}</span></button>`).join("");
 }
 
+ICON.wiki=ICON.read;
 /* ================= views ================= */
 let Q0BACK=null,Q=null; /* the running practice: {list,i,answered,title,back,done:[]} */
 function render(){
@@ -1327,18 +1330,18 @@ function render(){
   if(v==="drill"&&Q){
     if(Q.answered&&!Q.finished){Q.answered=false;Q.i++;if(Q.i>=Q.list.length)Q.finished=true} /* back from a card: carry on with the next one */
     apUI();return renderQ()}
-  const tab={w:"topics",f:"topics",root:"principles",topic:"topics",p:"principles",r:"topics",read:"topics",today:"path",song:"songs",listen:"path",sk:"principles",practice:"path"}[v]||v;renderTabs(tab);
+  const tab={w:"wiki",f:"wiki",root:"wiki",topic:"wiki",p:"wiki",r:"wiki",read:"wiki",topics:"wiki",principles:"wiki",today:"path",song:"songs",listen:"path",sk:"wiki",practice:"path"}[v]||v;renderTabs(tab);
   const view=$("#view");
   const back=Q&&!Q.finished?`<button type="button" class="back" data-go="#drill">← ${T("Back to practice","العودة إلى التدريب")}</button>`:"";
   let html="";
-  if(v==="topics")html=vTopics();
+  if(v==="wiki"||v==="topics")html=vWiki();
   else if(v==="topic"&&TOPm[arg])html=vTopic(arg);
   else if(v==="w"&&ITEMS[decodeURIComponent(arg||"")])html=vWord(decodeURIComponent(arg),sub?decodeURIComponent(sub):"");
   else if(v==="f"&&arg)html=vForm(decodeURIComponent(arg));
   else if(v==="root"&&wd().rootm[decodeURIComponent(arg||"")])html=vRoot(decodeURIComponent(arg));
-  else if(v==="principles")html=vPrinciples();
+  else if(v==="principles")html=vWiki();
   else if(v==="p"&&PRm[arg])html=vPrinciple(arg);
-  else if(v==="read")html=vTopics();
+  else if(v==="read")html=vWiki();
   else if(v==="sk"&&arg)html=vSkill(decodeURIComponent(arg));
   else if(v==="r")html=vReading(arg);
   else if(v==="more")html=vMore();
@@ -1349,6 +1352,7 @@ function render(){
   if(AP.yt){try{AP.yt.destroy()}catch(e){}AP.yt=null;AP.on=false} /* the video lives on the player screen */
   view.innerHTML=back+html;
   apShown=-1;apUI();if(v==="listen"&&arg==="play"&&AP.mode==="yt")setTimeout(()=>ytMount(),0);
+  if(v==="principles"||v==="topics")setTimeout(()=>{const el=document.getElementById("wk-"+v);if(el)el.scrollIntoView({block:"start"})},40);
   if(sub==="lyrics")setTimeout(()=>{const el=$("#lyrics");if(el)el.scrollIntoView({block:"start"})},60);
 }
 function stepRow(x,cur){
@@ -1370,7 +1374,7 @@ function vPath(){
    ${cur?haCard(`data-act="step" data-id="${esc(cur.id)}"`,ic("path"),`${done?T("Continue","تابع⟦ي|⟧"):T("Start","⟦ابدئي|ابدأ⟧")} · ${T(`step ${cur.i+1} of ${STEPS.length}`,`الخطوة ${cur.i+1} من ${STEPS.length}`)}`,esc(stepName(cur)),`${esc(stepKind(cur))} · ${esc(stepSub(cur))}`)
      :haCard('data-go="#topics"',ic("path"),"",T("You've finished the whole path","أنهيت المسار كله"),T("Everything is learned. Keep it fresh with practice.","تعلّمت كل شيء. حافظ⟦ي|⟧ عليه بالتدريب."))}
    ${haCard(P.size?'data-act="practice"':"disabled",ic("practice"),P.size?T(`${P.size} things to practise`,`${P.size} عنصرًا للتدريب`):"",T("Practice drill","تمرين مراجعة"),
-     P.size?T("A short round from what you've learned: what's due, and what you mix up. Nothing new. By topic or principle: on those tabs.","جولة قصيرة ممّا تعلّمت⟦ِ|⟧: ما حان وقته، وما ⟦تخلطين|تخلط⟧ بينه. لا شيء جديد. حسب الموضوع أو المبدأ: في تلك الصفحات."):T("Opens after your first step on the path.","يُفتح بعد خطوتك الأولى في المسار."))}
+     P.size?T("A short round from what you've learned: what's due, and what you mix up. Nothing new. By topic or principle: ▶ in the Wiki.","جولة قصيرة ممّا تعلّمت⟦ِ|⟧: ما حان وقته، وما ⟦تخلطين|تخلط⟧ بينه. لا شيء جديد. حسب الموضوع أو المبدأ: ▶ في الموسوعة."):T("Opens after your first step on the path.","يُفتح بعد خطوتك الأولى في المسار."))}
    ${haCard(lsnOn?'data-go="#listen/play"':'data-go="#listen"',HEADI.replace('width="20" height="20"','width="24" height="24"'),"",lsnOn?T("Listening: back to the player","الاستماع: العودة إلى المشغّل"):T("Listen and repeat","استمع⟦ي|⟧ وردّد⟦ي|⟧"),
      T("Hands-free with headphones, no screen needed.","بلا يدين وبالسماعات، بلا حاجة إلى الشاشة."))}
    ${P.size?`<div class="quietline">${quietRow()}</div>`:""}
@@ -1387,8 +1391,15 @@ function vPath(){
 /* practice progress, merged into Topics and Principles: a ▶ on each row drills just that; the answer lines fold away below */
 const playBtn=(attr,label)=>`<button type="button" class="pbtn" data-act="practice" ${attr} aria-label="${esc(label)}" title="${esc(label)}">${PLAYI}</button>`;
 const rowsCard=(label,list)=>list.length?`<div class="card"><details class="skd"><summary>${label} (${list.length})</summary><span class="tap-hint">${T("Each line is your last answers against the line where learning is fastest. Tap one to see why, your mix-ups, and to drill just that.","كل سطر يُظهر إجاباتك الأخيرة مقارنةً بالخط الذي يكون التعلّم عنده أسرع. ⟦اضغطي|اضغط⟧ على أحدها لترى السبب وما ⟦تخلطين|تخلط⟧ بينه، ⟦ولتتدرّبي|ولتتدرّب⟧ عليه وحده.")}</span><div class="list">${list.map(rowLi).join("")}</div></details></div>`:"";
-function vTopics(){
-  return `<h1>${T("Topics","المواضيع")}</h1><p class="lead">${T("Everyday words, grouped by where you'll need them. New words come on the path; ▶ practises what you've learned in a topic.","كلمات يومية مجمّعة حسب المكان الذي ستحتاج⟦ين|⟧ها فيه. الكلمات الجديدة تأتي في المسار؛ و▶ للتدرّب على ما تعلّمته في موضوع.")}</p>${searchBox()}
+/* Wiki (1.22, after Jidr): topics and principles on one page, one search for both. #topics and #principles open it at their section. */
+function vWiki(){
+  return `<h1>${T("Wiki","الموسوعة")}</h1><p class="lead">${T("Everything in Корень: topics, the words you need in a place, and principles, how Russian is built. Tap one to read it, ▶ to practise what you've learned in it. Any Russian word in the app leads here.","كل ما في Корень: المواضيع، أي الكلمات التي تحتاج⟦ين|⟧ها في مكان ما، والمبادئ، أي كيف تُبنى الروسية. ⟦اضغطي|اضغط⟧ على أحدها لتقرئ⟦ي|⟧ه، و▶ للتدرّب على ما تعلّمته فيه. أي كلمة روسية في التطبيق تقود إلى هنا.")}</p>${searchBox()}
+  <div class="seg wkjump"><button type="button" data-jump="wk-topics">${T("Topics","المواضيع")}</button><button type="button" data-jump="wk-principles">${T("Principles","المبادئ")}</button></div>
+  <h2 class="wkh" id="wk-topics">${T("Topics","المواضيع")}</h2>${topicsBody()}
+  <h2 class="wkh" id="wk-principles">${T("Principles","المبادئ")}</h2>${principlesBody()}`;
+}
+function topicsBody(){
+  return `
   <div class="card"><div class="list">${TOP.map(t=>{const ws=wordsOf(t.id),n=recognised(ws),pz=poolOf({topic:t.id}).size;
     return `<div class="lirow"><a class="li" href="#topic/${esc(t.id)}"><div class="grow"><div class="t">${esc(L(t))}</div><div class="s">${n?T(`You recognise ${n} of ${ws.length}`,`تعرف⟦ين|⟧ ${n} من ${ws.length}`):T(`${ws.length} words`,`${ws.length} كلمة`)}</div>${n?`<div class="meter"><i style="width:${Math.round(n/ws.length*100)}%"></i></div>`:""}</div>${CHEV}</a>${pz?playBtn(`data-topic="${esc(t.id)}"`,T(`Practise ${L(t)}`,`تدرّب⟦ي|⟧: ${L(t)}`)):""}</div>`}).join("")}</div></div>
   ${rowsCard(T("How it's going, by topic","كيف تسير الأمور، حسب الموضوع"),TOP.map(t=>rowInfo("t:"+t.id)).filter(o=>o&&o.acc!=null))}
@@ -1398,7 +1409,7 @@ function vTopic(id){
   const t=TOPm[id],ws=wordsOf(id),ph=phrasesOf(id);
   const ps=[...new Set([...ws,...ph].flatMap(w=>w.ps))];
   const fresh=ws.filter(w=>!seenOrDrilled(w)).length;
-  return `<a class="back" href="#topics">← ${T("Topics","المواضيع")}</a><h1>${esc(L(t))}</h1>
+  return `<a class="back" href="#topics">← ${T("Wiki","الموسوعة")}</a><h1>${esc(L(t))}</h1>
   <div class="card"><div class="row">
    ${poolOf({topic:id}).size?`<button type="button" class="btn primary" data-act="practice" data-topic="${esc(id)}">${T("Practise what you've learned here","تدرّب⟦ي|⟧ على ما تعلّمته هنا")}</button>`:t.song?`<span class="lead">${T("These words are taught in Songs.","تُعلَّم هذه الكلمات في الأغاني.")}</span><a class="btn small" href="#songs">${T("Open Songs","افتح⟦ي|⟧ الأغاني")}</a>`:`<span class="lead">${T("Words here are taught on the path.","تُعلَّم كلمات هذا الموضوع في المسار.")}</span>`}</div>
    ${ps.length?`<span class="label">${T("Principles you'll meet here","مبادئ ستجد⟦ين|⟧ها هنا")}</span>${pchips(ps)}`:""}</div>
@@ -1411,9 +1422,9 @@ function vTopic(id){
   ${mixCard(m=>mxWords(m).some(x=>x.topic===id||x.theme===id))}
   ${fbBox("t:"+id,()=>({kind:"topic",src:`Topic “${t.en}” (id ${id})`}))}`;
 }
-function vPrinciples(){
+function principlesBody(){
   const groups=["grammar","words","sound"];
-  return `<h1>${T("Principles","المبادئ")}</h1><p class="lead">${T("How Russian is built. Learn one rule, unlock many words and sentences. ▶ practises a rule you've learned.","كيف تُبنى الروسية. تعلّم⟦ي|⟧ قاعدة واحدة تفتح لك كلمات وجملًا كثيرة. و▶ للتدرّب على قاعدة تعلّمتها.")}</p>${searchBox()}
+  return `
   ${groups.map(g=>{const ps=PR.filter(p=>p.kind===g);if(!ps.length)return "";
    return `<div class="card"><span class="label">${kindName(g)}</span><div class="list">${ps.map(p=>`<div class="lirow"><a class="li" href="#p/${esc(p.id)}"><div class="grow"><div class="t">${esc(L(p))}</div><div class="s">${esc(L(p.can))}</div>${levelPill(p.id)?`<div class="row" style="margin-top:4px">${levelPill(p.id)}</div>`:""}</div>${CHEV}</a>${unlocked(p.id)&&poolOf({pid:p.id}).size?playBtn(`data-pid="${esc(p.id)}"`,T(`Practise ${L(p)}`,`تدرّب⟦ي|⟧: ${L(p)}`)):""}</div>`).join("")}</div></div>`}).join("")}
   ${rowsCard(T("How it's going, by principle","كيف تسير الأمور، حسب المبدأ"),PR.map(p=>rowInfo("p:"+p.id)).filter(o=>o&&o.acc!=null))}
@@ -1434,7 +1445,7 @@ function vPrinciple(id){
   const nb=(lab,x)=>x&&PRm[x]?`<a class="li" href="#p/${esc(x)}"><div class="grow"><div class="s">${lab}</div><div class="t">${esc(L(PRm[x]))}</div></div>${CHEV}</a>`:"";
   const rts=wd().roots.filter(r=>r.list.some(x=>x.pid===id||(x.it&&x.it.ps.some(t=>t.split(":")[0]===id))));
   const onward=`${rts.length&&p.kind==="words"?`<div class="card"><span class="label">${T("Root pages","صفحات الجذور")}</span><div class="chips">${rts.map(rootPill).join("")}</div></div>`:""}${mixCard(m=>(m.g||[]).some(t=>t.split(":")[0]===id))}${songsCard(sg,T("In songs and poems","في الأغاني والقصائد"),useTok)}${factsCard(facts)}${prevP||nextP?`<div class="card"><span class="label">${T("On the path","في المسار")}</span><div class="list">${nb(T("Before this","قبل هذا"),prevP)}${nb(T("Next","التالي"),nextP)}</div></div>`:""}`;
-  return `${wkBack("#principles",T("Principles","المبادئ"))}
+  return `${wkBack("#principles",T("Wiki","الموسوعة"))}
   <p class="kind" style="margin-top:10px">${kindName(p.kind)}</p><h1 style="margin-top:2px">${esc(L(p))}</h1>
   <p class="lead">${esc(L(p.can))}</p>
   <div class="card body">${md(L(p.body))}</div>
@@ -2660,7 +2671,7 @@ function vSkill(id){
     .filter((m,i,a)=>a.findIndex(y=>y.a===m.a&&y.b===m.b)===i).slice(0,6);
   const itemRow=x=>{const it=ITEMS[x.k]||PITEMS[x.k];if(!it)return "";if(ITEMS[x.k])return wordRow(it);const ru=itemText(it);
     return `<div class="word">${spk(it.akey,ru)}<button type="button" class="reveal" data-reveal><span class="w ru">${esc(ru)}</span><span class="m" hidden>${esc(L(it)||"")}</span></button></div>`};
-  const bk=id.startsWith("t:")?["#topics",T("Topics","المواضيع")]:["#principles",T("Principles","المبادئ")];
+  const bk=[id.startsWith("t:")?"#topics":"#principles",T("Wiki","الموسوعة")];
   return `<a class="back" href="${bk[0]}">← ${bk[1]}</a><h1>${esc(o.name)}</h1>
   <div class="card">${bench(o)}
    <p class="lead" style="margin:0">${pct==null?T("No answers here yet.","لا إجابات هنا بعد."):o.n?T(`${pct}% right in your last ${o.n} answers. The mark is the line at ${Math.round(o.line*100)}%.`,`${pct}٪ صحيحة في آخر ${o.n} إجابة. العلامة هي الخط عند ${Math.round(o.line*100)}٪.`):T(`${pct}% right so far on its words.`,`${pct}٪ صحيحة حتى الآن في كلماته.`)} ${esc(rowStatus(o))}.</p>
@@ -2888,6 +2899,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.lang){S.lang=t.dataset.lang;save();render();return}
   if(t.dataset.gender){S.gender=t.dataset.gender==="m"?"m":"f";save();build();render();return}
   if(t.hasAttribute("data-hback")){e.preventDefault();history.back();return}
+  if(t.dataset.jump){const el=document.getElementById(t.dataset.jump);if(el)el.scrollIntoView({block:"start",behavior:"smooth"});return}
   if(t.dataset.go){e.preventDefault();if(location.hash===t.dataset.go)render();else location.hash=t.dataset.go;return}
   if(t.dataset.play){e.stopPropagation();stopSeq();if(AP.on)apPause();play(t.dataset.play,t.dataset.text,t,t.dataset.vi!=null?+t.dataset.vi:null);return}
   if(t.dataset.en){e.stopPropagation();if(AP.on)apPause();playEn(t.dataset.en,t);return}
