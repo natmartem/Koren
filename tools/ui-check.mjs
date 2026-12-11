@@ -131,7 +131,7 @@ async function session(width, lang, gender, stepsDone) {
   await page.goto(BASE, { waitUntil: "load" });
   /* a learner n steps in: words and phrases of topic steps answered right once, principle and reading steps done */
   await page.evaluate((lang, gender, n) => {
-    const st = { v: 3, lang, gender, srs: {}, fx: {}, seen: {}, ps: {}, done: {}, rd: {}, read: {}, rows: {}, mx: [], tts: true, auto: false, stressAll: false, shtAt: Date.now() };
+    const st = { v: 4, lang, gender, srs: {}, fx: {}, seen: {}, ps: {}, done: {}, rd: {}, read: {}, rows: {}, mx: [], tts: true, auto: false, stressAll: false, shtAt: Date.now() };
     const d = today();
     /* memories of every kind of level: some held, some fading, some ways never asked */
     const mem = (k, i) => { st.srs[k] = { n: 2, w: 0 }; st.fx[k] = i % 3 === 0 ? { m: [25, 4, d - 2, 4, 0, 3], t: [22, 5, d - 3, 3, 0, 3] } : i % 3 === 1 ? { m: [8, 5, d - 6, 3, 0, 3], t: [2, 6, d - 4, 1, 1, 2] } : { m: [1.4, 6, d - 4, 1, 0, 3] }; };
@@ -140,6 +140,7 @@ async function session(width, lang, gender, stepsDone) {
       if (x.k === "t") [...x.words, ...x.phrases].forEach(w => { mem(w.key, i++); st.seen[w.key] = 1; });
       else { st.done[x.id] = 1; x.phrases.forEach(w => mem(w.key, i++)); if (x.k === "r") st.rd[x.rid] = 1; }
     });
+    if (n) st.rows = { "p:v-prep": { r: [1, 1, 0, 1, 1, 1, 1, 1, 1, 1] }, "p:ya-form": { r: [1, 0, 1] }, "p:stress": { r: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] }, "p:ty-vy": { r: [0, 1, 0, 1, 1] } };
     if (n) st.mx = [{ a: "в", b: "на", k: "endings", g: ["v-prep"], d: d }, { a: "сестру́", b: "сестра́", k: "endings", g: ["acc-fem"], d: d }, { a: "сестру́", b: "сестра́", k: "endings", g: ["acc-fem"], d: d - 1 }];
     localStorage.setItem("koren-state", JSON.stringify(st));
     location.hash = "#path";
@@ -199,6 +200,13 @@ async function session(width, lang, gender, stepsDone) {
     /* Drill this ending: words not met yet, to guess from the rule */
     const g = await go(`(()=>{Q=null;const pid=PR.find(p=>isEnding(p.id)&&guessQs(p.id,1).length);if(!pid)return false;startQ(guessQs(pid.id,2),"principle","ui-check");return true})()`);
     if (g) { await scan(page, `${label} · a guess in Drill this ending`); await go(ANSWER); await scan(page, `${label} · a guess, answered`); }
+    /* a drill per way (What you can do) and per root */
+    for (const f of ["m", "f", "x", "t", "b"]) {
+      const ok = await go(`(()=>{Q=null;const l=practiceQs({way:${JSON.stringify(f)}},6);if(!l.length)return false;startQ(l,"practice","ui-check");return true})()`);
+      if (ok) { await scan(page, `${label} · drill the way ${f}`); await go(ANSWER); await scan(page, `${label} · drill the way ${f}, answered`); }
+    }
+    const rid = await go(`(()=>{const r=wd().roots.find(r=>rootMet(r).length);if(!r)return "";Q=null;const l=practiceQs({root:r.id},6);if(!l.length)return "";startQ(l,"practice","ui-check");return r.id})()`);
+    if (rid) { await scan(page, `${label} · drill the root ${rid}`); await go(ANSWER); await scan(page, `${label} · drill the root, answered`); }
     /* Review: every question, unanswered and answered (matching, fading memories, a mix-up side by side, an ear pair) */
     const rn = await go(`(()=>{Q=null;const l=[...practiceQs(null),...mixQs(2),earQ()].filter(Boolean);if(!l.length)return 0;startQ(l,"practice","ui-check");return Q.list.length})()`);
     for (let i = 0; i < rn; i++) {
@@ -216,7 +224,7 @@ async function session(width, lang, gender, stepsDone) {
     [...wd().gloss.values()].forEach(g=>k.push("#f/"+encodeURIComponent(g.ru)));
     N.slice(0,30).forEach(n=>[n.acc,n.gen,n.pl].filter(Boolean).forEach(f=>{const it=ITEMS[wkey(n.nom)];if(it)k.push("#w/"+encodeURIComponent(it.key)+"/"+encodeURIComponent(f))}));
     SONGS.forEach(s=>k.push("#song/"+s.id));READS.forEach(r=>k.push("#r/"+r.id));
-    (typeof SK!=="undefined"?SK:[]).forEach(s=>k.push("#sk/"+encodeURIComponent("s:"+s[0])));
+    k.push("#sk/"+encodeURIComponent("s:words")); /* old addresses open their new home */
     PR.slice(0,4).forEach(p=>k.push("#sk/"+encodeURIComponent("p:"+p.id)));TOP.slice(0,2).forEach(t=>k.push("#sk/"+encodeURIComponent("t:"+t.id)));
     return k})()`);
   for (const key of (QUICK ? keys.filter((_, i) => i % 9 === 0) : keys)) {

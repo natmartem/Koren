@@ -22,15 +22,16 @@ export function memoryCheck() {
   /* 2. the old boxes move over once */
   const w0=WORDS[0],p0=PR.find(p=>p.drill==="form").list.find(x=>formOf(x));
   const keep=JSON.stringify(S);
-  S.v=2;S.fx={};S.srs={[w0.key]:{b:3,d:day0+2,n:5,w:1},[p0.key]:{b:4,d:day0+5,n:6,w:0}};S.asp={[w0.key]:"rsh",[p0.key]:"bs"};
+  S.v=2;S.rows={"p:acc-fem":{r:[1,0,1],k:["a","b","c"]},"s:words":{r:[1],k:["d"]},"t:hello":{r:[1],k:["e"]}};S.fx={};S.srs={[w0.key]:{b:3,d:day0+2,n:5,w:1},[p0.key]:{b:4,d:day0+5,n:6,w:0}};S.asp={[w0.key]:"rsh",[p0.key]:"bs"};
   migrateV3();
-  if(S.v!==3||S.asp)E.push("migration: state not marked done or kinds of practice left behind");
+  if(S.v!==4||S.asp)E.push("migration: state not marked done or kinds of practice left behind");
+  if(JSON.stringify(S.rows)!==JSON.stringify({"p:acc-fem":{r:[1,0,1]}}))E.push("migration: old accuracy rows left behind: "+JSON.stringify(S.rows));
   const mw=fxm(w0.key,"m");if(!mw||mw[0]!==4)E.push("migration: a word in box 3 should hold its meaning 4 days, got "+JSON.stringify(mw));
   if(!fxm(w0.key,"t")||!fxm(w0.key,"h")||!fxm(w0.key,"f"))E.push("migration: typed, heard and finding-it ways were not carried over");
   if(!fxm(formOf(p0),"b")||!fxm(formOf(p0),"t"))E.push("migration: a sentence's box did not reach its word form");
   if(S.srs[p0.key])E.push("migration: a generated sentence kept a review record");
   if(JSON.stringify(S.srs[w0.key])!==JSON.stringify({n:5,w:1}))E.push("migration: met-counts changed: "+JSON.stringify(S.srs[w0.key]));
-  Object.assign(S,JSON.parse(keep));S.fx={};S.srs={};S.seen={};S.ps={};S.done={};S.rd={};S.read={};S.rows={};S.mx=[];S.v=3;
+  Object.assign(S,JSON.parse(keep));S.fx={};S.srs={};S.seen={};S.ps={};S.done={};S.rd={};S.read={};S.rows={};S.mx=[];S.v=4;
   /* 3. only-difference stress marks never fade */
   N.forEach(n=>{const fs=[n.nom,n.acc,n.gen,n.pl,n.gpl,n.dat,n.ins].filter(Boolean);fs.forEach(f=>fs.forEach(g=>{
     if(f!==g&&tn(plain(f))===tn(plain(g))&&tn(f)!==tn(g)&&!noFade().has(tn(plain(f))))E.push("stress: "+f+" / "+g+" could lose the mark that tells them apart")}))});
@@ -45,7 +46,7 @@ export function memoryCheck() {
   const sim=(q,okP,where)=>{
     if(!q)return;if(["intro","card","text","snote"].includes(q.t)){if(q.t==="intro")S.seen[q.it.key]=1;return}
     qs++;check(q,where);
-    if(q.t==="match"){q.items.forEach(it=>{const o=Math.random()<okP;tally(it.key,o);fxPut(it.key,"m",o?3:1);rowPush("s:words",it.key,o)});return}
+    if(q.t==="match"){q.items.forEach(it=>{const o=Math.random()<okP;tally(it.key,o);fxPut(it.key,"m",o?3:1)});return}
     const ok=Math.random()<okP,item=q.it||q.x,key=item.key,right=String(ansOf(q));
     const given=ok?right:(q.opts||[]).map(opt).find(o=>o&&o!==right)||"ыыы";
     if(q.x&&where==="review"){const fk=formOf(q.x);if(fk){const u=lastQ[fk];if(u&&u.k===q.x.key&&u.n>1)repeat++;if(u&&u.n>1)choices++;
@@ -72,11 +73,14 @@ export function memoryCheck() {
   if(!(med(end)>med(mid||[])))E.push("memories did not grow: median meaning held "+med(mid||[])+" days on day 20, "+med(end)+" on day 50");
   if(choices&&repeat/choices>.2)E.push("a form came back in the same sentence "+repeat+" of "+choices+" times when another existed");
   /* pages read the memories without errors */
-  try{TOP.forEach(t=>{topicScore(t.id);topicWays(t.id)});PR.forEach(p=>skillLv("p:"+p.id));WORDS.slice(0,60).forEach(w=>{itemLv(w);knowCard(w)})}catch(e){E.push("levels threw "+e.message)}
+  try{rankBody();WAYS.forEach(f=>wayScore(f));wd().roots.forEach(r=>rootScore(r));FAMS.forEach(famInfo);
+    const rows=Object.keys(S.rows||{});if(rows.some(id=>id!=="sounds"&&!/^p:[^:]+$/.test(id)))E.push("rows other than skills: "+rows.join(", "));
+    if(Object.values(S.rows||{}).some(r=>r.r.length>20))E.push("a skill window holds more than 20 answers");
+    TOP.forEach(t=>{topicScore(t.id);topicWays(t.id)});PR.forEach(p=>skillLv("p:"+p.id));WORDS.slice(0,60).forEach(w=>{itemLv(w);knowCard(w)})}catch(e){E.push("levels threw "+e.message)}
   const lv=[0,0,0,0,0];WORDS.forEach(w=>{const l=itemLv(w);lv[l==null?4:l]++});
   Date.now=realNow;
   return {errors:E,warnings:W,info:{steps:done,questions:qs,answered:asked,memories:Object.keys(S.fx).length,forms:Object.keys(S.fx).filter(k=>k.startsWith("F:")).length,
-    medianHeld:[med(mid||[]),med(end)],levels:{needs:lv[0],developing:lv[1],known:lv[2],solid:lv[3],notAsked:lv[4]},sameSentence:repeat+"/"+choices,stateKB:Math.round(JSON.stringify(S).length/1024)}};
+    medianHeld:[med(mid||[]),med(end)],ways:Object.fromEntries(WAYS.map(f=>[f,wayScore(f)])),fams:Object.fromEntries(FAMS.map(f=>[f[0],famInfo(f).sc])),levels:{needs:lv[0],developing:lv[1],known:lv[2],solid:lv[3],notAsked:lv[4]},sameSentence:repeat+"/"+choices,stateKB:Math.round(JSON.stringify(S).length/1024)}};
   })()`);
 }
 
