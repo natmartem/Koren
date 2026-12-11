@@ -131,18 +131,25 @@ async function session(width, lang, gender, stepsDone) {
   await page.goto(BASE, { waitUntil: "load" });
   /* a learner n steps in: words and phrases of topic steps answered right once, principle and reading steps done */
   await page.evaluate((lang, gender, n) => {
-    const st = { v: 1, lang, gender, srs: {}, seen: {}, ps: {}, done: {}, rd: {}, read: {}, rows: {}, mx: [], tts: true, auto: false, stressAll: false, shtAt: Date.now() };
-    const d = Math.floor(Date.now() / 864e5);
+    const st = { v: 3, lang, gender, srs: {}, fx: {}, seen: {}, ps: {}, done: {}, rd: {}, read: {}, rows: {}, mx: [], tts: true, auto: false, stressAll: false, shtAt: Date.now() };
+    const d = today();
+    /* memories of every kind of level: some held, some fading, some ways never asked */
+    const mem = (k, i) => { st.srs[k] = { n: 2, w: 0 }; st.fx[k] = i % 3 === 0 ? { m: [25, 4, d - 2, 4, 0, 3], t: [22, 5, d - 3, 3, 0, 3] } : i % 3 === 1 ? { m: [8, 5, d - 6, 3, 0, 3], t: [2, 6, d - 4, 1, 1, 2] } : { m: [1.4, 6, d - 4, 1, 0, 3] }; };
+    let i = 0;
     STEPS.slice(0, n).forEach(x => {
-      if (x.k === "t") [...x.words, ...x.phrases].forEach(w => { st.srs[w.key] = { b: 2, d: d + 3, n: 2, w: 0 }; st.seen[w.key] = 1; });
-      else { st.done[x.id] = 1; x.phrases.forEach(w => { st.srs[w.key] = { b: 2, d: d + 3, n: 2, w: 0 }; }); if (x.k === "r") st.rd[x.rid] = 1; }
+      if (x.k === "t") [...x.words, ...x.phrases].forEach(w => { mem(w.key, i++); st.seen[w.key] = 1; });
+      else { st.done[x.id] = 1; x.phrases.forEach(w => mem(w.key, i++)); if (x.k === "r") st.rd[x.rid] = 1; }
     });
-    if (n) st.mx = [{ a: "в", b: "на", k: "endings", g: ["v-prep"], d: d }, { a: "сестру́", b: "сестра́", k: "endings", g: ["acc-fem"], d: d }];
+    if (n) st.mx = [{ a: "в", b: "на", k: "endings", g: ["v-prep"], d: d }, { a: "сестру́", b: "сестра́", k: "endings", g: ["acc-fem"], d: d }, { a: "сестру́", b: "сестра́", k: "endings", g: ["acc-fem"], d: d - 1 }];
     localStorage.setItem("koren-state", JSON.stringify(st));
     location.hash = "#path";
   }, lang, gender, stepsDone);
   await page.reload({ waitUntil: "load" });
   await page.evaluate(() => document.fonts && document.fonts.ready);
+  /* the fonts really load (Jidr once shipped its Arabic font in the wrong folder for weeks) */
+  const fonts = await page.evaluate(ar => { const want = ar ? ["Onest", "Noto Naskh Arabic"] : ["Onest"], all = [...document.fonts];
+    return [...want.filter(f => !all.some(x => x.family.replace(/["']/g, "") === f && x.status === "loaded")), ...all.filter(x => x.status === "error").map(x => x.family)]; }, lang === "ar");
+  if (fonts.length) add(label, [{ k: "error", sig: "font not loaded: " + fonts.join(", "), ex: "document.fonts has no loaded face for " + fonts.join(", ") }]);
   const go = js => page.evaluate(js);
   const hash = async h => { await go(`(()=>{Q=null;location.hash=${JSON.stringify(h)};render()})()`); };
 
@@ -189,6 +196,16 @@ async function session(width, lang, gender, stepsDone) {
       await scan(page, `${label} · practise ${pid}`);
       await go(ANSWER); await scan(page, `${label} · practise ${pid}, answered`);
     }
+    /* Drill this ending: words not met yet, to guess from the rule */
+    const g = await go(`(()=>{Q=null;const pid=PR.find(p=>isEnding(p.id)&&guessQs(p.id,1).length);if(!pid)return false;startQ(guessQs(pid.id,2),"principle","ui-check");return true})()`);
+    if (g) { await scan(page, `${label} · a guess in Drill this ending`); await go(ANSWER); await scan(page, `${label} · a guess, answered`); }
+    /* Review: every question, unanswered and answered (matching, fading memories, a mix-up side by side, an ear pair) */
+    const rn = await go(`(()=>{Q=null;const l=[...practiceQs(null),...mixQs(2),earQ()].filter(Boolean);if(!l.length)return 0;startQ(l,"practice","ui-check");return Q.list.length})()`);
+    for (let i = 0; i < rn; i++) {
+      await go(`(()=>{Q.i=${i};Q.answered=false;Q.finished=false;renderQ()})()`);
+      await scan(page, `${label} · review q${i + 1}`);
+      await go(ANSWER); await scan(page, `${label} · review q${i + 1}, answered`);
+    }
   }
 
   /* wiki pages */
@@ -200,7 +217,7 @@ async function session(width, lang, gender, stepsDone) {
     N.slice(0,30).forEach(n=>[n.acc,n.gen,n.pl].filter(Boolean).forEach(f=>{const it=ITEMS[wkey(n.nom)];if(it)k.push("#w/"+encodeURIComponent(it.key)+"/"+encodeURIComponent(f))}));
     SONGS.forEach(s=>k.push("#song/"+s.id));READS.forEach(r=>k.push("#r/"+r.id));
     (typeof SK!=="undefined"?SK:[]).forEach(s=>k.push("#sk/"+encodeURIComponent("s:"+s[0])));
-    PR.slice(0,4).forEach(p=>k.push("#sk/"+encodeURIComponent("p:"+p.id)));
+    PR.slice(0,4).forEach(p=>k.push("#sk/"+encodeURIComponent("p:"+p.id)));TOP.slice(0,2).forEach(t=>k.push("#sk/"+encodeURIComponent("t:"+t.id)));
     return k})()`);
   for (const key of (QUICK ? keys.filter((_, i) => i % 9 === 0) : keys)) {
     await hash(key); await scan(page, `${label} · ${decodeURIComponent(key)}`);

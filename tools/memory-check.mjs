@@ -1,0 +1,90 @@
+// Корень · memory check. Run: node tools/memory-check.mjs   (check.mjs runs it too)
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Loads the app, checks the FSRS-4.5 numbers, moves an old saved state over once, then walks 40 path steps the
+// real way and lives a month of Review with some wrong answers. It fails if a question is built outside what the
+// learner knows, a form comes back in the same sentence when another one exists, memories don't grow, a stress
+// mark that is the only difference between two forms could fade, or any of it throws.
+import { loadApp } from "./order.mjs";
+
+export function memoryCheck() {
+  const run = loadApp("f");
+  return run(`(()=>{
+  const E=[],W=[],day0=today();let off=0;const realNow=Date.now.bind(Date);
+  Date.now=()=>realNow()+off*864e5;
+  const near=(a,b,t)=>Math.abs(a-b)<=t;
+  /* 1. FSRS-4.5 sanity numbers */
+  const a=fsNext(null,3,0),b=fsNext(a,3,4),c=fsNext(b,1,4+Math.round(b[0]));
+  if(!near(a[0],3.7145,.001))E.push("first Good should hold 3.7 days, got "+a[0]);
+  if(!near(b[0],14.8,.2))E.push("a Good on day 4 should hold about 14.8 days, got "+b[0]);
+  if(!(c[0]>2.8&&c[0]<3.5))E.push("a miss after that should hold about 3.2 days, got "+c[0]);
+  const same=fsNext(a,3,0);if(!near(same[0],a[0],.0005))E.push("a same-day right answer must not grow a memory");
+  if(fsNext(a,1,0)[0]>=a[0])E.push("a same-day miss must lower a memory");
+  /* 2. the old boxes move over once */
+  const w0=WORDS[0],p0=PR.find(p=>p.drill==="form").list.find(x=>formOf(x));
+  const keep=JSON.stringify(S);
+  S.v=2;S.fx={};S.srs={[w0.key]:{b:3,d:day0+2,n:5,w:1},[p0.key]:{b:4,d:day0+5,n:6,w:0}};S.asp={[w0.key]:"rsh",[p0.key]:"bs"};
+  migrateV3();
+  if(S.v!==3||S.asp)E.push("migration: state not marked done or kinds of practice left behind");
+  const mw=fxm(w0.key,"m");if(!mw||mw[0]!==4)E.push("migration: a word in box 3 should hold its meaning 4 days, got "+JSON.stringify(mw));
+  if(!fxm(w0.key,"t")||!fxm(w0.key,"h")||!fxm(w0.key,"f"))E.push("migration: typed, heard and finding-it ways were not carried over");
+  if(!fxm(formOf(p0),"b")||!fxm(formOf(p0),"t"))E.push("migration: a sentence's box did not reach its word form");
+  if(S.srs[p0.key])E.push("migration: a generated sentence kept a review record");
+  if(JSON.stringify(S.srs[w0.key])!==JSON.stringify({n:5,w:1}))E.push("migration: met-counts changed: "+JSON.stringify(S.srs[w0.key]));
+  Object.assign(S,JSON.parse(keep));S.fx={};S.srs={};S.seen={};S.ps={};S.done={};S.rd={};S.read={};S.rows={};S.mx=[];S.v=3;
+  /* 3. only-difference stress marks never fade */
+  N.forEach(n=>{const fs=[n.nom,n.acc,n.gen,n.pl,n.gpl,n.dat,n.ins].filter(Boolean);fs.forEach(f=>fs.forEach(g=>{
+    if(f!==g&&tn(plain(f))===tn(plain(g))&&tn(f)!==tn(g)&&!noFade().has(tn(plain(f))))E.push("stress: "+f+" / "+g+" could lose the mark that tells them apart")}))});
+  /* 4. walk 40 steps and live a month */
+  let qs=0,asked=0,repeat=0,choices=0;const lastQ={};
+  const opt=o=>typeof o==="string"?o:o&&o.ru;
+  const check=(q,where)=>{
+    if(q.x&&!q.guess){if(!unlocked(q.x.tag)&&!(where.startsWith("step")&&cur&&cur.k==="p"))E.push(where+": “"+itemText(q.x)+"” asked before its card");
+      else if(!itemFits(q.x,where.startsWith("step")?QK:KL)&&!where.startsWith("step"))E.push(where+": “"+itemText(q.x)+"” uses something not taught: "+unknownToks(itemText(q.x),KL).join(", "))}
+    if(q.it&&where==="review"&&ITEMS[q.it.key]&&/[wp]/.test(ITEMS[q.it.key].kind)&&!rightOnce(q.it.key)&&!q.pair)E.push("review: “"+q.it.ru+"” asked before it was learnt");
+  };
+  const sim=(q,okP,where)=>{
+    if(!q)return;if(["intro","card","text","snote"].includes(q.t)){if(q.t==="intro")S.seen[q.it.key]=1;return}
+    qs++;check(q,where);
+    if(q.t==="match"){q.items.forEach(it=>{const o=Math.random()<okP;tally(it.key,o);fxPut(it.key,"m",o?3:1);rowPush("s:words",it.key,o)});return}
+    const ok=Math.random()<okP,item=q.it||q.x,key=item.key,right=String(ansOf(q));
+    const given=ok?right:(q.opts||[]).map(opt).find(o=>o&&o!==right)||"ыыы";
+    if(q.x&&where==="review"){const fk=formOf(q.x);if(fk){const u=lastQ[fk];if(u&&u.k===q.x.key&&u.n>1)repeat++;if(u&&u.n>1)choices++;
+      const alts=PRm[q.x.pid].list.filter(y=>formOf(y)===fk&&itemFits(y,KL)).length;lastQ[fk]={k:q.x.key,n:alts}}}
+    if(q.guess)return;
+    asked++;tally(key,ok);fxAnswer(q,ok,gradeOf(q,ok,4000+Math.random()*9000,false));
+    if(q.x){pstat(q.x.pid,ok);if(q.x.part)pstat(q.x.pid+":"+q.x.part,ok)}
+    recordRows(q,ok,key);const dg=!ok?diagnose(q,given):null;if(dg)recordDiag(q,dg,key);
+  };
+  let cur=null;
+  const stepRound=x=>{let right=0,n=0;const l=lessonQs(x);l.forEach(q=>{const before=Object.values(S.srs).reduce((s,r)=>s+r.n-r.w,0);sim(q,.85,"step "+(x.i+1));});
+    return l};
+  const finish=x=>{if(x.k!=="t")S.done[x.id]=1;if(x.k==="r"){S.rd[x.rid]=1;S.read[x.rid]=1}};
+  let done=0;
+  for(let d=0;d<50;d++){
+    off=d;
+    if(d<20)for(let k=0;k<2&&done<40;k++){cur=curStep();if(!cur)break;for(let t=0;t<4&&!stepDone(cur);t++){stepRound(cur);finish(cur)}if(!stepDone(cur)){E.push("step "+(cur.i+1)+" "+cur.id+" could not be finished");break}done++}
+    cur=null;
+    try{const R=practiceQs(null);if(d>0&&!R.length)E.push("day "+d+": Review is empty");R.forEach(q=>sim(q,.88,"review"))}catch(e){E.push("day "+d+": Review threw "+e.message);break}
+    if(d===19){var mid=Object.keys(S.fx).map(k=>fxStab(k,"m")).filter(Boolean).sort((a,b)=>a-b)}
+  }
+  const end=Object.keys(S.fx).map(k=>fxStab(k,"m")).filter(Boolean).sort((a,b)=>a-b);
+  const med=a=>a.length?a[Math.floor(a.length/2)]:0;
+  if(!(med(end)>med(mid||[])))E.push("memories did not grow: median meaning held "+med(mid||[])+" days on day 20, "+med(end)+" on day 50");
+  if(choices&&repeat/choices>.2)E.push("a form came back in the same sentence "+repeat+" of "+choices+" times when another existed");
+  /* pages read the memories without errors */
+  try{TOP.forEach(t=>{topicScore(t.id);topicWays(t.id)});PR.forEach(p=>skillLv("p:"+p.id));WORDS.slice(0,60).forEach(w=>{itemLv(w);knowCard(w)})}catch(e){E.push("levels threw "+e.message)}
+  const lv=[0,0,0,0,0];WORDS.forEach(w=>{const l=itemLv(w);lv[l==null?4:l]++});
+  Date.now=realNow;
+  return {errors:E,warnings:W,info:{steps:done,questions:qs,answered:asked,memories:Object.keys(S.fx).length,forms:Object.keys(S.fx).filter(k=>k.startsWith("F:")).length,
+    medianHeld:[med(mid||[]),med(end)],levels:{needs:lv[0],developing:lv[1],known:lv[2],solid:lv[3],notAsked:lv[4]},sameSentence:repeat+"/"+choices,stateKB:Math.round(JSON.stringify(S).length/1024)}};
+  })()`);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const r = memoryCheck();
+  r.warnings.forEach(w => console.log("warning: " + w));
+  r.errors.forEach(e => console.log("error: " + e));
+  console.log(JSON.stringify(r.info));
+  console.log(`\n${r.errors.length} error(s), ${r.warnings.length} warning(s).`);
+  process.exit(r.errors.length ? 1 : 0);
+}

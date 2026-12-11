@@ -224,6 +224,9 @@ if (!errors.length) { try { const { loadApp } = await import("./order.mjs");
     return JSON.stringify(b.slice(0,40))})()`));
   bad.forEach(e => err("wiki", e));
 } catch (e) { err("wiki", "could not check the wiki: " + e.message); } }
+// the memories: FSRS numbers, moving old progress over, and a month of Review on a learner 40 steps in (tools/memory-check.mjs)
+if (!errors.length) { try { const { memoryCheck } = await import("./memory-check.mjs"); memoryCheck().errors.forEach(e => err("memory", e)); }
+catch (e) { err("memory", "could not run the memory check: " + e.message); } }
 if (errors.length) { console.error(errors.join("\n")); console.error(`\n${errors.length} problem(s).`); process.exit(1); }
 const C = RAW;
 console.log(`OK · ${C.topics.length} topics · ${C.principles.length} principles · ${C.words.length} words · ${C.phrases.length} phrases · ${C.readings.length} readings · ${(C.songs || []).length} songs`);
