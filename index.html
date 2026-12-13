@@ -47,20 +47,22 @@ html[data-look=winter] .tl.done .tl-n{border-color:#5a5546;color:var(--accent);b
 /* the courtyard on Home: one window lights up for each part of the path you finish */
 .dvor,.dv-cap,.dv-kv{display:none}
 html[data-look=winter] .dv-kv{display:inline}
-html[data-look=winter] .dvor{display:block;position:relative;height:196px;margin:0 -16px;overflow:hidden;
-  background:radial-gradient(circle,rgba(214,210,198,.35) 1px,transparent 1.6px) 0 0/23px 29px,linear-gradient(#16171a,#2a2c2f 60%,#3a3b3e)}
-.dv-fac{position:absolute;left:-4px;right:-4px;top:30px;bottom:22px;background:#47484b;border-top:5px solid #3a3b3d;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:11px 16px;padding:12px 18px 0}
-.dv-w{background:#1c1d20;border-radius:1px}
-.dv-w.on{background:#a8925f;box-shadow:0 0 12px rgba(190,150,90,.32)}
-.dv-w.on:nth-child(3n){background:#9a8358}.dv-w.on:nth-child(5n){background:#b3a079}
-.dv-w:nth-child(28),.dv-w:nth-child(29){visibility:hidden}
-.dv-door{position:absolute;bottom:0;left:50%;width:58px;height:40px;margin-inline-start:-29px;background:#394140;border-top:4px solid #6c6e70}
-.dv-door::before{content:"";position:absolute;left:23px;top:-15px;width:12px;height:8px;border-radius:0 0 6px 6px;background:#cfc6a8;box-shadow:0 0 18px 6px rgba(220,205,160,.22)}
-.dv-ice{position:absolute;left:0;top:30px;width:100%;height:20px}
-.dv-snow{position:absolute;left:-10px;right:-10px;bottom:0;height:30px;border-radius:50% 50% 0 0/14px 14px 0 0;
-  background:radial-gradient(ellipse 60px 8px at 22% 60%,rgba(92,80,64,.45),transparent),radial-gradient(ellipse 80px 9px at 74% 70%,rgba(92,80,64,.38),transparent),linear-gradient(#c4c0b4,#96938a)}
-html[data-look=winter] .dv-cap{display:flex;flex-direction:column;gap:2px;margin:-2px 0 4px;font-size:14px;color:var(--mute)}
+html[data-look=winter] .dvor{display:block;position:relative;margin:0 -16px;overflow:hidden;line-height:0;background:#141518}
+.dvor svg{display:block;width:100%;height:auto;max-height:340px}
+.dvor.pan{container-type:inline-size}
+.dvor.pan .pan-in{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;direction:ltr}
+.dvor.pan .pan-in::-webkit-scrollbar{display:none}
+.dvor.pan svg{width:auto;max-width:none;max-height:none;height:min(260px,50cqw)}
+.pan-hint{position:absolute;right:10px;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:rgba(20,21,24,.6);color:#dcd8cc;
+  font:400 24px/28px var(--f-body);text-align:center;pointer-events:none;transition:opacity .4s;box-shadow:0 0 0 1px rgba(220,216,204,.25)}
+.dvor.pan.moved .pan-hint{opacity:0}
+html[data-look=winter] .dv-cap{display:flex;flex-direction:column;gap:2px;margin:6px 0 4px;font-size:14px;color:var(--mute)}
 .dv-cap b{font-size:22px;line-height:1.15;color:var(--snow)}
+/* reading pictures (1.28): a small scene above every reading, and a thumbnail in the list */
+.rpic{margin:0 0 12px;border-radius:12px;overflow:hidden;line-height:0;background:#141518}
+.rpic svg{display:block;width:100%;height:auto;max-height:200px}
+.rthumb{flex:none;width:84px;height:34px;margin:0;border-radius:6px;overflow:hidden;line-height:0;background:#141518}
+.rthumb svg{display:block;width:100%;height:100%}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body);min-height:100vh}
@@ -788,7 +790,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.27";
+const APP_VERSION="1.28";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -1696,7 +1698,7 @@ function render(){
   if(AP.yt){try{AP.yt.destroy()}catch(e){}AP.yt=null;AP.on=false} /* the video lives on the player screen */
   view.innerHTML=back+html;
   apShown=-1;apUI();if(v==="listen"&&arg==="play"&&AP.mode==="yt")setTimeout(()=>ytMount(),0);
-  if(v==="principles"||v==="topics")setTimeout(()=>{const el=document.getElementById("wk-"+v);if(el)el.scrollIntoView({block:"start"})},40);
+  if(v==="principles"||v==="topics"||v==="read")setTimeout(()=>{const el=document.getElementById("wk-"+v);if(el)el.scrollIntoView({block:"start"})},40);
   if(sub==="lyrics")setTimeout(()=>{const el=$("#lyrics");if(el)el.scrollIntoView({block:"start"})},60);
 }
 function stepRow(x,cur){
@@ -1705,17 +1707,252 @@ function stepRow(x,cur){
 }
 /* Home (1.21, after Jidr): three ways in, all alike: the next step, a practice drill, hands-free listening.
    The path sits below as a quiet timeline, not as cards. Practice by topic or principle lives on those tabs. */
-/* Зимний вечер: the courtyard on Home. 30 windows; they light up in a fixed, scattered order, one share of the path each. */
-const DV_ORDER=[26,10,0,13,23,21,30,11,17,5,31,4,1,15,6,12,18,25,14,2,9,29,8,7,16,20,24,22,19,3];
 /* the caption is set in Oranienbaum, which has no stress mark, so it goes without one */
 const ruWin=n=>{const a=n%10,b=n%100;return a===1&&b!==11?["Горит",n,"окно"]:a>=2&&a<=4&&(b<12||b>14)?["Горят",n,"окна"]:["Горят",n,"окон"]};
-function dvor(done){
-  const n=STEPS.length?Math.min(30,Math.round(done/STEPS.length*30)):0,lit=new Set(DV_ORDER.slice(0,done&&!n?1:n)),w=ruWin(lit.size);
-  return `<div class="dvor" aria-hidden="true"><div class="dv-fac">${Array.from({length:32},(_,i)=>`<i class="dv-w${lit.has(i)?" on":""}"></i>`).join("")}<span class="dv-door"></span></div>
-   <svg class="dv-ice" viewBox="0 0 400 20" preserveAspectRatio="none"><g fill="#c9c6bc" opacity=".8"><path d="M30 0h6l-3 15z"/><path d="M62 0h4l-2 9z"/><path d="M141 0h7l-3 19z"/><path d="M153 0h4l-2 8z"/><path d="M262 0h6l-3 16z"/><path d="M331 0h5l-2 11z"/><path d="M372 0h7l-4 18z"/></g></svg>
-   <div class="dv-snow"></div></div>
-  <p class="dv-cap"><b class="ru">${lit.size?`Темнеет. ${w[0]} ${w[1]} ${w[2]}.`:"Темнеет. Ни одно окно ещё не горит."}</b><span>${T("It's getting dark. One window lights up for each part of the path you finish.","يحلّ الظلام. تُضاء نافذة مع كل جزء ⟦تُنهينه|تُنهيه⟧ من المسار.")}</span></p>`;
+/* ================= Зимний вечер: the courtyard on Home (1.28, after Jidr 3.29) =================
+   A five-storey хрущёвка at dusk, drawn as one SVG: panel seams, the stairwell's dim landings, подъезд 3 under a canopy
+   with icicles and a bulb, balconies (one glazed with jars and skis, one with frozen washing), antennas, vents and snow on
+   the roof, a drainpipe, a sodium lamp, a bench, a snowed-in Жигули and a bare poplar.
+   One flat window lights up for each share of the path: a bulb, an orange lampshade, the blue of a TV or a tube light,
+   some with tulle, a plant or a cat on the sill. From 15 December to 14 January a garland hangs on a balcony and a ёлка
+   stands in a window. Once every window is lit, the picture becomes the whole street at night and scrolls sideways:
+   a second хрущёвка over «Продукты», a trolleybus stop, a newspaper kiosk, shell garages, a rocket climbing frame,
+   a nine-storey block and the chimneys of the ТЭЦ. Window = [x, y, light, extra]; extra 1 tulle, 2 plant, 3 cat. */
+const DV_COLS=[14,56,98,140,224,266,308,350],DV_ROWS=[52,77,102,127,152];
+const DV_LT="0102013021003102100230120310201302100231",DV_EX="1002003100200100010200301000210010020001";
+const DV_WIN=DV_ROWS.flatMap((y,r)=>DV_COLS.map((x,k)=>{const i=r*8+k;return [x,y,+DV_LT[i],+DV_EX[i]]}));
+const DV_ORDER=[35,22,21,9,1,24,27,17,25,15,37,28,18,16,36,10,20,3,2,39,31,0,23,30,19,33,32,5,12,4,6,13,26,29,38,14,11,34,8,7];
+const DV_LIGHT=[["#cdb37c","#8d7449"],["#c99c64","#8a5e3a"],["#a3b3bf","#5d6f80"],["#d2d1c4","#8f918a"]];
+/* balconies by window index: rail, glazed (jars and skis), laundry (frozen washing), skis; "g" carries the New Year garland */
+const DV_BAL={1:"rail",9:"glazed",17:"laundry",25:"rail",5:"glazed",13:"skis",21:"g",29:"rail"};
+const dvCount=done=>{const N=DV_WIN.length,n=STEPS.length?Math.min(N,Math.round(done/STEPS.length*N)):0;return done&&!n?1:n};
+const newYearNow=()=>{const d=new Date(),m=d.getMonth(),t=d.getDate();return (m===11&&t>=15)||(m===0&&t<=14)};
+function dvWin([x,y,t,e],on,tree){
+  const w=22,h=15,[c1,c2]=DV_LIGHT[t];
+  return `${on?`<rect x="${x-7}" y="${y-6}" width="${w+14}" height="${h+12}" fill="${c2}" opacity=".3" filter="url(#dv-blur)"/>`:""}
+   <rect x="${x-1.5}" y="${y-1.5}" width="${w+3}" height="${h+3}" fill="#58595c"/>
+   <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${on?`url(#dv-l${t})`:"#1b1c1f"}"/>${on?"":`<path d="M${x+2} ${y+h-2}L${x+9} ${y+2}" stroke="#2a2c30" stroke-width="2.4"/>`}
+   ${on&&e===1?`<path d="M${x} ${y}h${w}v3.4q-2.75 2.2 -5.5 0t-5.5 0t-5.5 0t-5.5 0z" fill="#efe6cf" opacity=".42"/><path d="M${x} ${y}v${h}M${x+w} ${y}v${h}" stroke="#efe6cf" stroke-width="2.4" opacity=".28"/>`:""}
+   ${on&&e===2?`<rect x="${x+3}" y="${y+h-4}" width="4" height="4" fill="#4a3426"/><path d="M${x+5} ${y+h-4}q-3 -5 -1 -8M${x+5} ${y+h-4}q3 -4 2 -7M${x+5} ${y+h-4}q-5 -2 -4 -5" stroke="#26301f" stroke-width="1.4" fill="none"/>`:""}
+   ${on&&e===3?`<path d="M${x+13} ${y+h}q-1 -5 2 -6.5l.6 -2.6l1.6 1.8h1.6l1.6 -1.8l.6 2.6q2.6 1.6 1.6 6.5z" fill="#141416"/><path d="M${x+13.5} ${y+h}q-3 -1 -2 -4" stroke="#141416" stroke-width="1" fill="none"/>`:""}
+   ${on&&tree?`<path d="M${x+15} ${y+3}l-4 5h2l-3 4h2.5l-3 3h11l-3 -3h2.5l-3 -4h2z" fill="#2c3a2a"/><g fill="#d9b25a"><circle cx="${x+13}" cy="${y+9}" r=".8"/><circle cx="${x+17}" cy="${y+12}" r=".8"/><circle cx="${x+15}" cy="${y+6}" r=".8"/></g>`:""}
+   <path d="M${x+w*.56} ${y}v${h}M${x} ${y+5}h${w*.56}" stroke="#58595c" stroke-width="1.2"/>
+   <rect x="${x-2.5}" y="${y+h+1.5}" width="${w+5}" height="2" fill="#6a6b6d"/><rect x="${x-2.5}" y="${y+h+1.2}" width="${w+5}" height=".9" fill="#c9c6bc" opacity=".55"/>`;
 }
+function dvBal([x,y],kind,ny){
+  const w=22,h=15,bx=x-6,bw=w+12,top=y+h-6;
+  const slab=`<rect x="${bx-1}" y="${y+h+4}" width="${bw+2}" height="3" fill="#5e6063"/><rect x="${bx-1}" y="${y+h+3.4}" width="${bw+2}" height="1.2" fill="#c9c6bc" opacity=".6"/>`;
+  if(kind==="glazed")return `<rect x="${bx}" y="${y-3}" width="${bw}" height="${h+7}" fill="#2a2c2f" opacity=".5"/><path d="M${bx} ${y-3}h${bw}v${h+7}h-${bw}z M${bx+bw/3} ${y-3}v${h+7}M${bx+bw*2/3} ${y-3}v${h+7}M${bx} ${y+6}h${bw}" stroke="#5a5c5f" stroke-width="1.2" fill="none"/>
+    <g fill="#7d7a5e" opacity=".8"><rect x="${bx+3}" y="${y+9}" width="4" height="5" rx="1"/><rect x="${bx+8}" y="${y+9}" width="4" height="5" rx="1"/><rect x="${bx+3.5}" y="${y+8}" width="3" height="1.2" fill="#8a7a5a"/></g>
+    <path d="M${bx+bw-6} ${y+13}l3 -15M${bx+bw-4} ${y+13}l3 -15" stroke="#6e4a3a" stroke-width="1.1"/>${slab}`;
+  const rail=`<rect x="${bx}" y="${top}" width="${bw}" height="10" fill="#4b4d50"/><path d="M${bx} ${top}h${bw}" stroke="#6a6c6e" stroke-width="1.2"/><path d="M${bx+5} ${top}v10M${bx+11} ${top}v10M${bx+17} ${top}v10M${bx+23} ${top}v10M${bx+29} ${top}v10" stroke="#3e4043" stroke-width=".8"/>`;
+  const extra=kind==="laundry"?`<path d="M${bx+1} ${y-1}h${bw-2}" stroke="#2a2b2e" stroke-width=".6"/><path d="M${bx+4} ${y-1}h6v7h-6z" fill="#cfccc2"/><path d="M${bx+13} ${y-1}h5l1 6h-7z" fill="#8f9aa3"/><path d="M${bx+21} ${y-1}h8v5h-8z" fill="#b9b4a6"/>`
+    :kind==="skis"?`<path d="M${bx+bw-5} ${top+2}l2 -20M${bx+bw-3} ${top+2}l2 -20" stroke="#7a3f34" stroke-width="1.3"/>`
+    :kind==="g"&&ny?`<path d="M${bx} ${top-1}q${bw/2} 5 ${bw} 0" stroke="#2a2b2e" stroke-width=".5" fill="none"/>${[...Array(7)].map((_,j)=>{const t=j/6,cx=bx+bw*t,cy=top-1+5*4*t*(1-t)*.5;return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="1.1" fill="${["#c9a24a","#7fa58a","#b36a6a","#8aa0c4"][j%4]}"/>`}).join("")}`:"";
+  return `${extra}${rail}${slab}`;
+}
+function dvor(done){
+  const N=DV_WIN.length,k=dvCount(done),lit=new Set(DV_ORDER.slice(0,k)),full=k>=N,W=full?1200:400,ny=newYearNow();
+  const ice=(x0,x1,y)=>{let s="";for(let x=x0+6;x<x1-4;x+=17+((x*7)%13)){const l=4+((x*13)%11);s+=`<path d="M${x} ${y}h${3+((x*3)%4)}l-${1.5+((x*3)%4)/2} ${l}z"/>`}return `<g fill="#c9c6bc" opacity=".85">${s}</g>`};
+  const flakes=(x0,x1,n,seed)=>[...Array(n)].map((_,i)=>{const x=x0+((i*97+seed*31)%(x1-x0)),y=4+((i*53+seed*17)%150);return `<circle cx="${x}" cy="${y}" r="${i%3?.7:1}" fill="#dcd8cc" opacity="${i%2?.35:.6}"/>`}).join("");
+  const cap=`<p class="dv-cap"><b class="ru">${!k?"Темнеет. Ни одно окно ещё не горит.":full?"Ночь. Весь двор в огнях.":(w=>`Темнеет. ${w[0]} ${w[1]} ${w[2]}.`)(ruWin(k))}</b><span>${!k?T("It's getting dark. One window lights up for each part of the path you finish.","يحلّ الظلام. تُضاء نافذة مع كل جزء ⟦تُنهينه|تُنهيه⟧ من المسار.")
+    :full?T("Night has fallen and the whole courtyard is lit. Swipe the picture to walk down the street.","حلّ الليل والفناء كلّه مضاء. ⟦اسحبي|اسحب⟧ الصورة لتمشي في الشارع.")
+    :T(`It's getting dark. Windows lit: ${k} of ${N}, one for each part of the path.`,`يحلّ الظلام. النوافذ المضاءة: ${k} من ${N}، واحدة لكل جزء من المسار.`)}</span></p>`;
+  return `${full?`<div class="dvor pan" aria-hidden="true"><div class="pan-in">`:`<div class="dvor" aria-hidden="true">`}<svg viewBox="0 0 ${W} 200" preserveAspectRatio="xMidYMax slice">
+   <defs><linearGradient id="dv-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141518"/><stop offset=".6" stop-color="#25272b"/><stop offset="1" stop-color="#36383c"/></linearGradient>
+    <linearGradient id="dv-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d4e51"/><stop offset="1" stop-color="#404144"/></linearGradient>
+    <linearGradient id="dv-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4c0b4"/><stop offset="1" stop-color="#8e8b82"/></linearGradient>
+    ${DV_LIGHT.map(([a,b],i)=>`<radialGradient id="dv-l${i}" cx=".5" cy=".65" r=".8"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`).join("")}
+    <filter id="dv-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+   <rect width="${W}" height="200" fill="url(#dv-sky)"/>${flakes(0,400,14,3)}
+   <path d="M64 41V16M56 20h16M58 25h12M60 30h8" stroke="#26272a" stroke-width="1.3"/><path d="M296 41V22M290 25h12M292 30h8" stroke="#26272a" stroke-width="1.2"/>
+   <rect x="150" y="31" width="16" height="10" fill="#3c3d40"/><rect x="149" y="29.5" width="18" height="2.6" rx="1.2" fill="#c4c0b4"/><rect x="236" y="33" width="11" height="8" fill="#3c3d40"/><rect x="235" y="31.6" width="13" height="2.3" rx="1.1" fill="#c4c0b4"/>
+   <path d="M330 41a7 7 0 0 1 12 -7z" fill="#5a5b5e"/><path d="M336 38l4 -5" stroke="#2c2d30"/>
+   <rect x="0" y="41" width="400" height="135" fill="url(#dv-wall)"/><rect x="0" y="40" width="400" height="5" fill="#3a3b3d"/>
+   <path d="M0 40q20 -3 40 -1t40 -1t40 1t40 -1t40 0t40 1t40 -1t40 0t40 1t40 -1v2h-400z" fill="#c9c6bc" opacity=".9"/>
+   <g stroke="#3d3e41" stroke-width=".7">${[71,96,121,146].map(y=>`<path d="M0 ${y}h400"/>`).join("")}${[42,84,126,168,210,252,294,336,378].map(x=>`<path d="M${x-7} 45v124"/>`).join("")}</g>
+   ${[64,89,114,139].map(y=>`<rect x="184" y="${y}" width="18" height="9" fill="#77705c"/><rect x="180" y="${y-3}" width="26" height="15" fill="#c9bf98" opacity=".12" filter="url(#dv-blur)"/><path d="M193 ${y}v9" stroke="#58595c"/>`).join("")}
+   ${DV_WIN.map((wn,i)=>dvWin(wn,lit.has(i),ny&&i===10)).join("")}
+   ${Object.entries(DV_BAL).map(([i,kd])=>dvBal(DV_WIN[i],kd,ny)).join("")}
+   ${ice(0,400,45)}
+   <rect x="3" y="45" width="3" height="128" fill="#36373a"/><path d="M2 170h5l-1 6h-3z" fill="#36373a"/><path d="M3 176q1.5 3 3 0z" fill="#c9c6bc"/>
+   <rect x="394" y="45" width="3" height="128" fill="#36373a"/>
+   <rect x="0" y="169" width="400" height="7" fill="#38393c"/>${[30,110,270,350].map(x=>`<rect x="${x}" y="171" width="10" height="4" fill="#202124"/>`).join("")}
+   <rect x="186" y="128" width="14" height="8" rx="1" fill="#2f4660"/><text x="193" y="134.6" text-anchor="middle" style="font:700 7px 'Onest',sans-serif" fill="#dcd8cc">3</text>
+   <rect x="170" y="141" width="46" height="4" fill="#5c5e61"/><rect x="169" y="139" width="48" height="2.6" rx="1.3" fill="#cfccc2"/>${ice(170,216,145)}
+   <circle cx="193" cy="148" r="1.8" fill="#e6d9b0"/><ellipse cx="193" cy="158" rx="22" ry="16" fill="#d8c79a" opacity=".22" filter="url(#dv-blur)"/>
+   <rect x="180" y="150" width="26" height="26" fill="#34403f"/><path d="M193 150v26" stroke="#25302f" stroke-width="1.2"/><rect x="196" y="156" width="6" height="8" fill="#d6d2c6" opacity=".55"/>
+   <rect x="0" y="176" width="${W}" height="24" fill="url(#dv-snow)"/>
+   <path d="M0 177q30 -5 60 -2t70 -1t60 0t70 1t70 -2t70 1v4h-400z" fill="#cfccc2" opacity=".7"/>
+   <path d="M182 176q4 10 -10 24h40q-12 -12 -4 -24z" fill="#6a5f50" opacity=".35"/>
+   <ellipse cx="80" cy="190" rx="34" ry="4" fill="#5c5040" opacity=".35"/><ellipse cx="300" cy="196" rx="44" ry="3.5" fill="#5c5040" opacity=".3"/>
+   <path d="M32 200V112q0 -5 5 -5h10" stroke="#262729" stroke-width="2.2" fill="none"/><path d="M44 105h10l-1.5 4h-7z" fill="#cdb070"/><ellipse cx="49" cy="150" rx="30" ry="40" fill="#c9a66a" opacity=".16" filter="url(#dv-blur)"/><ellipse cx="50" cy="186" rx="26" ry="4" fill="#d9c08a" opacity=".3"/>
+   <g><rect x="100" y="181" width="34" height="3" fill="#4a3e34"/><rect x="100" y="179.6" width="34" height="2" rx="1" fill="#d6d2c6"/><rect x="100" y="175" width="34" height="2" fill="#4a3e34"/><rect x="103" y="184" width="2" height="7" fill="#2b2c2f"/><rect x="129" y="184" width="2" height="7" fill="#2b2c2f"/></g>
+   <g><path d="M286 192v-7q2 -7 10 -8l7 -6h24l8 6q10 1 10 8v7z" fill="#3b4148"/><path d="M304 171h22l7 6h-36z" fill="#1e2226"/><path d="M302 171q12 -6 26 0z" fill="#d6d2c6"/><path d="M286 185q30 -6 59 0v-2q-30 -6 -59 0z" fill="#cfccc2" opacity=".75"/>
+    <circle cx="297" cy="193" r="4.5" fill="#141517"/><circle cx="333" cy="193" r="4.5" fill="#141517"/><rect x="342" y="186" width="3" height="2" fill="#7a3a32"/></g>
+   <g stroke="#1f2022" fill="none" stroke-linecap="round"><path d="M372 200C371 160 374 120 370 70" stroke-width="3.4"/><path d="M371 120l-18 -30M372 100l16 -26M370 82l-10 -24M371 140l22 -22M371 72l6 -20M360 102l-8 -4M384 80l8 -4" stroke-width="1.3"/></g>
+   <g fill="#8a8579" opacity=".55">${[[214,188],[222,192],[230,189],[238,193]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".9"/><circle cx="${x+2}" cy="${y-1}" r=".6"/>`).join("")}</g>
+   ${full?dvMore(ny):""}</svg>${full?`</div><span class="pan-hint">›</span>`:""}</div>${cap}`;
+}
+/* the rest of the street, shown once every window is lit: it scrolls sideways */
+function dvMore(ny){
+  const blk=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="${176-y}" fill="url(#dv-wall)"/><rect x="${x}" y="${y-4}" width="${w}" height="4" fill="#3a3b3d"/><path d="M${x} ${y-4}q${w/4} -3 ${w/2} -1t${w/2} 0v2h-${w}z" fill="#c9c6bc" opacity=".85"/><rect x="${x+w-1.5}" y="${y}" width="1.5" height="${176-y}" fill="#2a2b2e" opacity=".5"/>`;
+  const win=(x,y,t,e)=>dvWin([x,y,t,e],true,false);
+  const sw=(x,y,t)=>`<rect x="${x-1}" y="${y-1}" width="16" height="12" fill="#58595c"/><rect x="${x}" y="${y}" width="14" height="10" fill="${t<0?"#1b1c1f":`url(#dv-l${t})`}"/><path d="M${x+8} ${y}v10" stroke="#58595c"/>`;
+  const lamp=x=>`<path d="M${x} 200V112q0 -5 5 -5h10" stroke="#262729" stroke-width="2.2" fill="none"/><path d="M${x+12} 105h10l-1.5 4h-7z" fill="#cdb070"/><ellipse cx="${x+17}" cy="150" rx="30" ry="40" fill="#c9a66a" opacity=".15" filter="url(#dv-blur)"/><ellipse cx="${x+18}" cy="186" rx="26" ry="4" fill="#d9c08a" opacity=".28"/>`;
+  const tree=(x,h)=>`<g stroke="#1f2022" fill="none" stroke-linecap="round"><path d="M${x} 200C${x-1} ${200-h*.4} ${x+2} ${200-h*.7} ${x-2} ${200-h}" stroke-width="3"/><path d="M${x} ${200-h*.6}l-14 -24M${x} ${200-h*.75}l12 -20M${x-1} ${200-h*.45}l16 -16" stroke-width="1.2"/></g>`;
+  const ninth=[[0,2,0,-1,3,0],[1,0,-1,2,0,1],[0,3,1,0,-1,2],[2,0,0,1,3,0],[0,1,-1,0,2,0],[3,0,2,0,0,1],[0,-1,0,3,1,0],[1,2,0,0,-1,3],[0,0,1,2,0,0]];
+  return `${[[430,20],[520,8],[600,30],[690,12],[780,26],[880,6],[960,22],[1050,14],[1150,30]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%2?.7:1}" fill="#dcd8cc" opacity="${i%2?.35:.6}"/>`).join("")}
+   <g><rect x="1100" y="14" width="13" height="162" fill="#5b5a57"/>${[24,52,80].map(y=>`<rect x="1100" y="${y}" width="13" height="12" fill="#6e4a44"/>`).join("")}<rect x="1138" y="30" width="11" height="146" fill="#5b5a57"/>${[38,64].map(y=>`<rect x="1138" y="${y}" width="11" height="11" fill="#6e4a44"/>`).join("")}
+    <ellipse cx="1090" cy="8" rx="26" ry="10" fill="#8f8d88" opacity=".45" filter="url(#dv-blur)"/><ellipse cx="1070" cy="4" rx="22" ry="7" fill="#8f8d88" opacity=".3" filter="url(#dv-blur)"/><ellipse cx="1130" cy="22" rx="20" ry="8" fill="#8f8d88" opacity=".35" filter="url(#dv-blur)"/>
+    <circle cx="1106.5" cy="16" r="1.4" fill="#b8564a"/><circle cx="1143.5" cy="32" r="1.4" fill="#b8564a"/></g>
+   <path d="M600 108h600M600 112h600" stroke="#1d1e21" stroke-width=".7"/>${[640,760,880,1000,1120].map(x=>`<path d="M${x} 108v-3M${x} 112v-3" stroke="#1d1e21" stroke-width=".7"/>`).join("")}
+   ${tree(410,120)}
+   ${blk(420,62,180)}${[432,474,516,558].map((x,j)=>[70,92,114].map((y,r)=>win(x,y,(j+r)%4,[1,0,2,0,0,1,0,3,0,2,0,0][j*3+r])).join("")).join("")}
+   <rect x="420" y="148" width="180" height="28" fill="#2a2b2e"/><rect x="426" y="154" width="70" height="22" fill="#d8d3c2" opacity=".85"/><rect x="524" y="154" width="70" height="22" fill="#d8d3c2" opacity=".85"/><rect x="420" y="146" width="180" height="32" fill="#d8d3c2" opacity=".14" filter="url(#dv-blur)"/>
+   <g stroke="#a9a598" stroke-width="1.3"><path d="M430 163h62M528 163h62"/></g><g fill="#8a6a4a"><rect x="434" y="158" width="5" height="5"/><rect x="444" y="159" width="6" height="4"/><rect x="536" y="158" width="5" height="5"/><rect x="560" y="158" width="6" height="5"/></g>
+   <rect x="500" y="154" width="20" height="22" fill="#a9a598"/><path d="M510 154v22" stroke="#6e6a5f"/>
+   <rect x="440" y="136" width="140" height="11" fill="#4e2c28"/><text x="510" y="144.6" text-anchor="middle" style="font:700 8.5px 'Onest',sans-serif;letter-spacing:2px" fill="#e2d6b4">ПРОДУКТЫ</text>
+   ${ice(420,600,58)}
+   <g><path d="M612 176v-30h44v30" stroke="#2c2d30" stroke-width="2" fill="none"/><rect x="610" y="143" width="48" height="4" fill="#3c3e41"/><rect x="609" y="141.5" width="50" height="2.4" rx="1.2" fill="#cfccc2"/><rect x="616" y="150" width="36" height="16" fill="#8f9aa3" opacity=".18"/>
+    <rect x="628" y="128" width="12" height="10" fill="#e2ddc8"/><text x="634" y="136" text-anchor="middle" style="font:700 7px 'Onest',sans-serif" fill="#2a2b2e">Т</text><path d="M634 138v38" stroke="#2c2d30" stroke-width="1.4"/>
+    <g fill="#151517"><circle cx="622" cy="160" r="2.6"/><path d="M619 163h6l1 13h-8z"/><circle cx="645" cy="161" r="2.4"/><path d="M642 164h6l.6 12h-7.2z"/></g></g>
+   <g><path d="M672 182v-36q0 -6 6 -6h52q6 0 6 6v36z" fill="#5e6858"/><rect x="672" y="168" width="64" height="3" fill="#4a5246"/><path d="M676 146h56v16h-56z" fill="#cfcdb8" opacity=".75"/><path d="M690 146v16M704 146v16M718 146v16" stroke="#5e6858" stroke-width="1.4"/>
+    <path d="M684 140l26 -30M694 140l26 -30" stroke="#2a2b2e" stroke-width="1.1"/><rect x="726" y="142" width="8" height="5" fill="#cdb070"/><circle cx="682" cy="182" r="4.5" fill="#141517"/><circle cx="726" cy="182" r="4.5" fill="#141517"/>
+    <rect x="674" y="148" width="8" height="5" fill="#2a2b2e"/><text x="678" y="152.2" text-anchor="middle" style="font:700 4.5px 'Onest',sans-serif" fill="#dcd8cc">17</text></g>
+   ${lamp(744)}
+   <g><rect x="772" y="150" width="34" height="26" fill="#3f5a52"/><path d="M770 150h38l-4 -8h-30z" fill="#344a44"/><rect x="776" y="154" width="26" height="12" fill="#d8d3c2" opacity=".8"/><rect x="770" y="140" width="38" height="5" fill="#cfccc2" opacity=".85"/>
+    <text x="789" y="149" text-anchor="middle" style="font:700 5.5px 'Onest',sans-serif;letter-spacing:1px" fill="#e2d6b4">ПРЕССА</text><g fill="#8a6a4a"><rect x="779" y="158" width="5" height="7"/><rect x="787" y="157" width="5" height="8" fill="#6a7a8a"/><rect x="795" y="158" width="4" height="7"/></g></g>
+   ${[818,846].map(x=>`<path d="M${x} 176v-16q13 -12 26 0v16z" fill="#4a4c4f"/><path d="M${x} 162q13 -14 26 0q-13 -9 -26 0z" fill="#cfccc2" opacity=".85"/><path d="M${x+13} 162v14" stroke="#3a3b3e"/>`).join("")}
+   <g stroke="#2b2c2f" fill="none" stroke-width="1.6"><path d="M884 176v-30l6 -10l6 10v30M884 160h12M884 170h12M880 176l4 -10M900 176l-4 -10"/></g><path d="M889 134l1 -4l1 4" fill="#7a3a32"/>
+   ${tree(912,110)}
+   ${blk(924,24,150)}
+   ${ninth.map((row,r)=>row.map((t,j)=>sw(932+j*23,32+r*15,t)).join("")).join("")}
+   ${ny?`<path d="M978 47q12 5 24 0" stroke="#2a2b2e" stroke-width=".5" fill="none"/>${[...Array(6)].map((_,j)=>`<circle cx="${(978+j*4.8).toFixed(1)}" cy="${(47+Math.sin(j/5*Math.PI)*2.4).toFixed(1)}" r="1" fill="${["#c9a24a","#7fa58a","#b36a6a","#8aa0c4"][j%4]}"/>`).join("")}`:""}
+   <rect x="924" y="168" width="150" height="8" fill="#38393c"/><rect x="988" y="158" width="22" height="18" fill="#34403f"/><circle cx="999" cy="154" r="1.6" fill="#e6d9b0"/><ellipse cx="999" cy="164" rx="18" ry="12" fill="#d8c79a" opacity=".2" filter="url(#dv-blur)"/>
+   ${ice(924,1074,28)}
+   ${lamp(1076)}
+   <rect x="1090" y="140" width="110" height="36" fill="#3e3f42"/>${[1098,1120,1142,1164,1186].map((x,j)=>`<rect x="${x}" y="148" width="12" height="14" fill="${j%2?"url(#dv-l3)":"url(#dv-l0)"}"/>`).join("")}<path d="M1090 176v-6h110" stroke="#2c2d30"/>
+   <path d="M1090 166h110" stroke="#58595c" stroke-width="1"/>${[1094,1110,1126,1142,1158,1174,1190].map(x=>`<path d="M${x} 166v10" stroke="#58595c"/>`).join("")}
+   <path d="M400 177q40 -4 80 -1t90 -1t100 1t110 -2t100 1t120 -1t120 1t80 -1v4h-800z" fill="#cfccc2" opacity=".7"/>
+   <ellipse cx="560" cy="192" rx="50" ry="4" fill="#5c5040" opacity=".3"/><ellipse cx="860" cy="196" rx="60" ry="3.5" fill="#5c5040" opacity=".3"/><ellipse cx="1100" cy="190" rx="40" ry="4" fill="#5c5040" opacity=".3"/>`;
+  function ice(x0,x1,y){let s="";for(let x=x0+6;x<x1-4;x+=17+((x*7)%13)){const l=4+((x*13)%11);s+=`<path d="M${x} ${y}h${3+((x*3)%4)}l-${1.5+((x*3)%4)/2} ${l}z"/>`}return `<g fill="#c9c6bc" opacity=".85">${s}</g>`}
+}
+/* ================= Reading pictures (1.28, after Jidr 3.29) =================
+   A small scene above every reading, in the courtyard's style: flat shapes, dusk, dirty snow, warm kitchen light.
+   RP_PIC by reading id: [sky, indoor, draw]; a reading without its own picture borrows its topic's (RP_TOPIC), then the kitchen.
+   Every picture draws in a 320×120 box; ids carry a prefix so several can share a page (the list shows small ones). */
+const RP_SKY={night:["#131417","#24262a","#3a3b3e"],dusk:["#18191d","#34353a","#5a5346"],grey:["#3c3e42","#5e6064","#7d7e7c"]};
+const rpZ=(cx,cy,k,x)=>`<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${x}</g>`;
+const rpG={
+  wall:p=>`<rect width="320" height="120" fill="url(#${p}w)"/>`,
+  floor:(y=98)=>`<rect y="${y}" width="320" height="${120-y}" fill="#2a2522"/><rect y="${y}" width="320" height="1.6" fill="#1d1a18"/>`,
+  ground:(y=100)=>`<rect y="${y}" width="320" height="${120-y}" fill="#a8a59b"/><path d="M0 ${y+1}q40 -4 80 -1t80 0t80 -1t80 1v3h-320z" fill="#cfccc2" opacity=".8"/><ellipse cx="90" cy="${y+12}" rx="40" ry="3" fill="#5c5040" opacity=".35"/><ellipse cx="240" cy="${y+16}" rx="50" ry="3" fill="#5c5040" opacity=".3"/>`,
+  flakes:(n=12,s=3)=>[...Array(n)].map((_,i)=>`<circle cx="${(i*97+s*31)%316+2}" cy="${(i*53+s*17)%80+4}" r="${i%3?.6:.9}" fill="#dcd8cc" opacity="${i%2?.35:.65}"/>`).join(""),
+  glow:(p,x,y,rx,ry,c="#d8b880",o=.22)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" opacity="${o}" filter="url(#${p}b)"/>`,
+  win:(p,x,y,w,h)=>`<rect x="${x-3}" y="${y-3}" width="${w+6}" height="${h+6}" fill="#cfccc2"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${p}s)"/>${rpG.flakes(4,x)}
+    <rect x="${x+w*.15}" y="${y+h*.45}" width="${w*.3}" height="${h*.55}" fill="#2b2c2f"/>${[0,1].map(j=>`<rect x="${x+w*.2+j*w*.12}" y="${y+h*.55}" width="${w*.06}" height="${h*.08}" fill="#b89c64"/>`).join("")}
+    <path d="M${x+w/2} ${y}v${h}M${x} ${y+h*.35}h${w}" stroke="#cfccc2" stroke-width="2.4"/><path d="M${x} ${y+h}q${w*.2} -6 ${w*.4} -2" stroke="#efeae0" stroke-width="3" opacity=".5" fill="none"/>
+    <rect x="${x-6}" y="${y+h+3}" width="${w+12}" height="3" fill="#bdb9ad"/>`,
+  lamp:(p,x,y=26)=>`<path d="M${x} 0v${y-8}" stroke="#1c1b1a" stroke-width="1"/><path d="M${x-13} ${y}q13 -16 26 0z" fill="#9a6a44"/><path d="M${x-13} ${y}h26" stroke="#c99c64" stroke-width="1.4"/>${rpG.glow(p,x,y+30,70,40,"#d9a868",.3)}`,
+  bulb:(p,x,y=22)=>`<path d="M${x} 0v${y-4}" stroke="#1c1b1a" stroke-width="1"/><circle cx="${x}" cy="${y}" r="3.4" fill="#e6d9b0"/>${rpG.glow(p,x,y+20,60,40,"#e6d9b0",.22)}`,
+  table:(p,x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="7" fill="url(#${p}o)"/><path d="M${x} ${y+7}l-2 5h${w+4}l-2 -5z" fill="url(#${p}o)" opacity=".75"/><rect x="${x+4}" y="${y+12}" width="3" height="${98-y-12}" fill="#3a2c22"/><rect x="${x+w-7}" y="${y+12}" width="3" height="${98-y-12}" fill="#3a2c22"/>`,
+  tea:(x,y)=>`<path d="M${x-4} ${y-13}h8l-.6 9h-6.8z" fill="#9a5a2e" opacity=".85"/><path d="M${x-4.6} ${y-5}h9.2l-.8 5h-7.6z" fill="#8d8a80"/><path d="M${x+4.4} ${y-4}q4 0 3 4" stroke="#8d8a80" stroke-width="1.2" fill="none"/><path d="M${x-4} ${y-13}h8" stroke="#e8e2d2" stroke-width=".7"/><path d="M${x-1} ${y-15}q1.5 -3 0 -6M${x+2} ${y-15}q1.5 -3 0 -6" stroke="#dcd8cc" stroke-width=".7" fill="none" opacity=".5"/>`,
+  cup:(x,y,c="#d6d2c6")=>`<path d="M${x-5} ${y}h10l1 -9h-12z" fill="${c}"/><path d="M${x+6} ${y-7}a3 3 0 0 1 0 5" stroke="${c}" stroke-width="1.4" fill="none"/><path d="M${x-2} ${y-12}q2 -3 0 -6M${x+2} ${y-12}q2 -3 0 -6" stroke="#dcd8cc" stroke-width=".8" fill="none" opacity=".5"/>`,
+  kettle:(x,y)=>`<path d="M${x-10} ${y}h20l-2 -14q-8 -5 -16 0z" fill="#b9b2a0"/><path d="M${x-3} ${y-17}h6v3h-6z" fill="#8d8a80"/><path d="M${x+9} ${y-10}l7 -5" stroke="#b9b2a0" stroke-width="2.4"/><path d="M${x-8} ${y-14}q8 -12 16 0" stroke="#6a6760" stroke-width="1.4" fill="none"/><path d="M${x-6} ${y-6}l3 3l3 -3" stroke="#a04a3a" stroke-width="1.2" fill="none"/>`,
+  cat:(x,y,k=1,c="#141416")=>`<g transform="translate(${x} ${y}) scale(${k})" fill="${c}"><path d="M-7 0q-2 -11 3 -15l1 -6l3 3.4h3l3 -3.4l1 6q5 4 3 15z"/><path d="M8 -1q9 1 7 -9" stroke="${c}" stroke-width="2" fill="none"/><circle cx="-1.5" cy="-13" r=".9" fill="#b8a460"/><circle cx="3.5" cy="-13" r=".9" fill="#b8a460"/></g>`,
+  pers:(x,y,k=1,c="#2b2d31",scarf="#7a3a32")=>`<g transform="translate(${x} ${y}) scale(${k})"><circle cx="0" cy="-34" r="5.5" fill="#c9b8a0"/><path d="M-5.6 -36q5.6 -9 11.2 0q-2 -4 -5.6 -4t-5.6 4z" fill="#2a2420"/><path d="M-9 0l2 -26q7 -4 14 0l2 26z" fill="${c}"/><rect x="-5" y="-29" width="10" height="3" fill="${scarf}"/></g>`,
+  facade:(x,y,w,h,seed=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#47484b"/><path d="M${x} ${y}q${w/4} -3 ${w/2} -1t${w/2} 0v2h-${w}z" fill="#cfccc2"/>${[...Array(Math.floor((h-8)/16))].map((_,r)=>[...Array(Math.floor((w-8)/18))].map((_,j)=>{const on=(r*7+j*3+seed)%3!==0;return `<rect x="${x+6+j*18}" y="${y+7+r*16}" width="11" height="9" fill="${on?["#cdb37c","#c99c64","#a3b3bf"][(r+j+seed)%3]:"#1b1c1f"}" opacity="${on?.9:1}"/>`}).join("")).join("")}`,
+  sign:(x,y,w,t,bg="#4e2c28",fg="#e2d6b4",sz=8)=>`<rect x="${x}" y="${y}" width="${w}" height="${sz+5}" fill="${bg}"/><text x="${x+w/2}" y="${y+sz+1.4}" text-anchor="middle" style="font:700 ${sz}px 'Onest',sans-serif;letter-spacing:1.5px" fill="${fg}">${t}</text>`,
+  postlamp:(p,x,top=30)=>`<path d="M${x} 104V${top+6}q0 -5 5 -5h8" stroke="#262729" stroke-width="2" fill="none"/><path d="M${x+10} ${top}h9l-1.4 3.6h-6.2z" fill="#cdb070"/>${rpG.glow(p,x+15,top+40,30,40,"#c9a66a",.2)}`,
+  carpet:(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#5a2f2a"/><rect x="${x+4}" y="${y+4}" width="${w-8}" height="${h-8}" fill="none" stroke="#8a5a3a" stroke-width="2"/><path d="M${x+w/2} ${y+10}l${w*.3} ${h/2-10}l-${w*.3} ${h/2-10}l-${w*.3} -${h/2-10}z" fill="#6e3d33" stroke="#9a6a44" stroke-width="1"/><path d="M${x+w/2} ${y+h/2-8}l8 8l-8 8l-8 -8z" fill="#9a6a44"/>`,
+  calendar:(x,y,n,m)=>`<rect x="${x}" y="${y}" width="34" height="40" fill="#d6d2c6"/><rect x="${x}" y="${y}" width="34" height="9" fill="#7a3a32"/><text x="${x+17}" y="${y+28}" text-anchor="middle" style="font:700 17px 'Onest',sans-serif" fill="#7a3a32">${n}</text><text x="${x+17}" y="${y+37}" text-anchor="middle" style="font:600 6px 'Onest',sans-serif" fill="#3a3b3e">${m}</text><path d="M${x+2} ${y+40}h30v2h-30z" fill="#bdb9ad"/>`,
+  books:(x,y)=>`<rect x="${x}" y="${y-5}" width="22" height="5" fill="#6a3a32"/><rect x="${x+2}" y="${y-10}" width="19" height="5" fill="#3f5a52"/><rect x="${x-1}" y="${y-14}" width="20" height="4" fill="#8a7a5a"/>`,
+  board:(x,y,w,h,t)=>`<rect x="${x-3}" y="${y-3}" width="${w+6}" height="${h+6}" fill="#5a4030"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#2c3a33"/><text x="${x+w/2}" y="${y+h/2+6}" text-anchor="middle" style="font:400 18px 'Oranienbaum',serif" fill="#d6d2c6">${t}</text>`,
+};
+const RP_PIC={
+  kot:["night",1,p=>`${rpG.carpet(20,14,90,64)}${rpG.win(p,214,16,62,48)}${rpG.lamp(p,160)}${rpG.table(p,120,66,110)}${rpG.floor()}${rpG.tea(150,66)}${rpG.cat(196,98,1.15)}<rect x="186" y="84" width="22" height="2" fill="#2a2522" opacity=".6"/>`],
+  amira:["dusk",0,p=>`${rpG.flakes(10,2)}${rpG.facade(10,16,150,84,2)}${rpG.facade(196,30,124,70,5)}${rpG.postlamp(p,176,26)}${rpG.ground()}${rpG.pers(120,106,1.15,"#3b4a5a","#a8925f")}${rpG.books(126,82)}`],
+  cafe:["night",0,p=>`${rpG.flakes(10,4)}<rect x="40" y="18" width="240" height="84" fill="#3e3f42"/>${rpG.sign(110,22,100,"КАФЕ","#3e2e26","#e2d6b4",9)}<rect x="56" y="42" width="208" height="56" fill="#d8c89e" opacity=".85"/>${rpG.glow(p,160,70,120,40,"#d8b880",.3)}
+    <path d="M56 42h208v56h-208z M160 42v56" stroke="#2c2d30" stroke-width="3" fill="none"/>${rpG.cup(100,92,"#f0ece2")}${rpG.cup(122,92,"#f0ece2")}<path d="M180 92h60" stroke="#6a5040" stroke-width="2"/>${rpG.pers(212,96,.9,"#2b2d31","#6a7a8a")}${rpG.ground(102)}`],
+  metro:["night",1,p=>`<rect width="320" height="120" fill="#3a3632"/>${[0,1,2,3].map(j=>`<path d="M${j*86-10} 120V40q43 -36 86 0v80z" fill="#4c4640"/><path d="M${j*86-4} 120V42q37 -30 74 0v78z" fill="#2c2926"/>`).join("")}
+    ${rpG.bulb(p,76,18)}${rpG.bulb(p,248,18)}<rect x="30" y="62" width="260" height="34" rx="6" fill="#4f6a8a"/><rect x="30" y="64" width="260" height="4" fill="#38506a"/>${[44,92,140,188,236].map(x=>`<rect x="${x}" y="70" width="34" height="13" rx="2" fill="#d8d3c2" opacity=".85"/>`).join("")}<rect x="0" y="96" width="320" height="24" fill="#6a6560"/><path d="M0 98h320" stroke="#cdb070" stroke-width="2"/>
+    ${rpG.sign(228,30,52,"ВЫХОД","#2f4660","#dcd8cc",7)}<path d="M286 36l5 4l-5 4" stroke="#dcd8cc" stroke-width="1.4" fill="none"/>`],
+  brat:["night",1,p=>`${rpG.win(p,214,16,62,48)}${rpG.bulb(p,120)}${rpG.table(p,40,64,180)}${rpG.floor()}<rect x="70" y="56" width="50" height="8" fill="#d6d2c6"/><text x="95" y="62.4" text-anchor="middle" style="font:700 6px 'Onest',sans-serif;letter-spacing:1px" fill="#2a2b2e">ГАЗЕТА</text><path d="M72 58h46" stroke="#8a8579" stroke-width=".5"/>
+    <g><rect x="150" y="40" width="6" height="12" rx="3" fill="#2b2c2f"/><path d="M147 47q6 9 12 0M153 56v8M147 64h12" stroke="#2b2c2f" stroke-width="1.6" fill="none"/></g>${rpG.tea(184,64)}`],
+  year:["night",1,p=>`${rpG.win(p,40,18,70,50)}${rpG.calendar(150,22,"31","декабря")}${rpG.lamp(p,250)}${rpG.table(p,190,70,110)}${rpG.floor()}
+    <path d="M150 98l14 -34l14 34z" fill="#2c3a2a"/><path d="M154 90l10 -22l10 22" fill="#33452f"/><g fill="#d9b25a"><circle cx="160" cy="82" r="1.4"/><circle cx="168" cy="88" r="1.4"/><circle cx="164" cy="74" r="1.4"/></g><path d="M164 64l1.4 -3l1.4 3l-1.4 -1z" fill="#c9a24a"/>${rpG.tea(240,70)}`],
+  family:["night",1,p=>`${rpG.carpet(70,8,180,64)}${[[86,26],[146,20],[206,26]].map(([x,y],j)=>`<rect x="${x}" y="${y}" width="28" height="34" fill="#8a7a5a"/><rect x="${x+3}" y="${y+3}" width="22" height="28" fill="#9e9a8c"/>${rpG.pers(x+14,y+31,.62,["#3a3b3e","#2b3a4a","#4a3a3a"][j],"#d6d2c6")}`).join("")}
+    <rect x="40" y="74" width="240" height="18" rx="6" fill="#4a3e34"/><rect x="40" y="70" width="240" height="8" rx="4" fill="#5c4a3c"/>${rpG.floor()}${rpG.bulb(p,160,4)}`],
+  grandma:["night",1,p=>`${rpG.carpet(14,12,80,70)}${rpG.win(p,140,14,100,62)}${rpG.cat(190,82,1.6,"#3a3836")}<path d="M148 82v-6h8v6z" fill="#7a4a34"/><path d="M152 76q-6 -8 -2 -14M152 76q6 -8 3 -12M152 76q-8 -3 -8 -8" stroke="#2c3a2a" stroke-width="2" fill="none"/>
+    ${rpG.pers(280,104,1.2,"#4a3a3a","#8a6a8a")}<path d="M274 66q6 -8 12 0" fill="#6a4a5a"/>${rpG.floor(104)}`],
+  kitchen:["night",1,p=>`${rpG.win(p,40,14,70,52)}<rect x="250" y="16" width="44" height="82" rx="5" fill="#cfccc2"/><path d="M250 44h44" stroke="#9e9a8c"/><rect x="286" y="24" width="3" height="12" fill="#8d8a80"/><text x="272" y="34" text-anchor="middle" style="font:700 5px 'Onest',sans-serif;letter-spacing:.5px" fill="#7a7466">ЗИЛ</text>
+    ${rpG.lamp(p,170)}${rpG.table(p,110,66,120)}${rpG.floor()}<ellipse cx="140" cy="66" rx="13" ry="3" fill="#d6d2c6"/><ellipse cx="140" cy="63" rx="10" ry="4" fill="#b98a4c"/><path d="M162 66l12 -8l3 8z" fill="#d8b85a"/><circle cx="196" cy="61" r="5" fill="#8a3a2e"/><path d="M196 56q1 -3 3 -3" stroke="#2c3a2a" stroke-width="1.2" fill="none"/>${rpG.tea(214,66)}`],
+  flat:["night",1,p=>`${rpG.win(p,120,14,80,56)}${rpG.bulb(p,60)}${rpG.floor()}<rect x="20" y="70" width="40" height="28" fill="#8a7458"/><path d="M20 78h40M40 70v8" stroke="#6a5640" stroke-width="1.4"/><rect x="38" y="52" width="30" height="18" fill="#9a8466"/><path d="M38 58h30" stroke="#6a5640"/>
+    <rect x="226" y="72" width="80" height="18" rx="5" fill="#4f5a62"/><rect x="226" y="64" width="80" height="12" rx="5" fill="#5e6a72"/><rect x="230" y="90" width="4" height="8" fill="#2a2522"/><rect x="298" y="90" width="4" height="8" fill="#2a2522"/>`],
+  keys:["night",1,p=>`<rect x="40" y="10" width="62" height="88" fill="#4a3a2e"/><rect x="44" y="14" width="54" height="84" fill="#5a4636"/><circle cx="90" cy="58" r="2.4" fill="#c9a24a"/>${rpG.bulb(p,160)}
+    <rect x="120" y="30" width="50" height="5" fill="#6a5040"/>${[130,146,160].map(x=>`<circle cx="${x}" cy="38" r="1.6" fill="#8d8a80"/>`).join("")}<path d="M146 40v8" stroke="#8d8a80"/><circle cx="146" cy="51" r="3" fill="none" stroke="#c9a24a" stroke-width="1.4"/><path d="M146 54v8l3 2M146 60h3" stroke="#c9a24a" stroke-width="1.4" fill="none"/>
+    ${rpG.table(p,190,68,110)}${rpG.floor()}<rect x="206" y="62" width="28" height="6" fill="#3f5a52"/><rect x="250" y="63" width="12" height="5" rx="1" fill="#1b1c1f"/><rect x="251" y="64" width="10" height="3" fill="#5d6f80"/>`],
+  walk:["dusk",0,p=>`${rpG.flakes(12,6)}${rpG.facade(0,30,96,70,1)}<rect x="104" y="40" width="88" height="60" fill="#5a5a56"/>${[112,134,156,178].map(x=>`<rect x="${x}" y="48" width="6" height="44" fill="#6e6e68"/>`).join("")}<path d="M100 40l48 -18l48 18z" fill="#4e4e4a"/>${rpG.sign(118,94-58,60,"МУЗЕЙ","#3a3b3e","#dcd8cc",6)}
+    <rect x="206" y="40" width="70" height="60" fill="#47484b"/>${rpG.sign(214,48,54,"АПТЕКА","#2f4a3a","#dcd8cc",6)}<rect x="226" y="66" width="30" height="34" fill="#d8d3c2" opacity=".8"/>
+    <g stroke="#1f2022" fill="none" stroke-width="2"><path d="M296 100V40M296 60l-12 -14M296 52l12 -16M296 74l14 -10"/></g>${rpG.ground()}${rpG.pers(160,112,.9,"#2b3a4a","#a8925f")}`],
+  pharmacy:["night",0,p=>`${rpG.flakes(8,7)}<rect x="60" y="14" width="200" height="88" fill="#47484b"/>${rpG.sign(100,22,120,"АПТЕКА","#2f4a3a","#dcd8cc",9)}<rect x="234" y="24" width="12" height="4" fill="#7fae8a"/><rect x="238" y="20" width="4" height="12" fill="#7fae8a"/>${rpG.glow(p,240,26,14,12,"#7fae8a",.4)}
+    <rect x="80" y="48" width="70" height="54" fill="#d8d3c2" opacity=".85"/><rect x="170" y="50" width="34" height="52" fill="#34403f"/>${rpG.glow(p,115,76,60,30,"#dcd8cc",.2)}${rpG.ground(102)}<path d="M240 70h30l-6 -6M270 70l-6 6" stroke="#dcd8cc" stroke-width="2" fill="none"/>`],
+  doctor:["night",1,p=>`<rect width="320" height="120" fill="#55585a"/><rect y="0" width="320" height="56" fill="#8a8a84"/>${rpG.bulb(p,160)}${rpG.table(p,150,64,110)}${rpG.floor()}<rect x="40" y="22" width="40" height="60" fill="#cfccc2"/>${[30,40,50,60,70].map((y,j)=>`<rect x="${50+j}" y="${y}" width="${20-2*j}" height="4" fill="#3a3b3e"/>`).join("")}
+    ${rpG.pers(220,64,1.2,"#e2ded2","#8aa0c4")}<rect x="160" y="54" width="34" height="10" fill="#d6d2c6"/>${rpG.pers(110,100,1.1,"#3b4a5a","#7a3a32")}<path d="M103 58l4 -4M117 58l-4 -4" stroke="#b36a6a" stroke-width="1.4"/>`],
+  bodyread:["night",1,p=>`<rect x="40" y="26" width="160" height="6" fill="#6a5040"/>${[60,110,160].map(x=>`<circle cx="${x}" cy="34" r="2" fill="#8d8a80"/>`).join("")}<path d="M48 40q12 -14 24 0z" fill="#7a3a32"/><rect x="46" y="38" width="28" height="5" fill="#5a2a24"/>
+    <path d="M104 38q-4 30 -10 46M114 38q4 30 12 46" stroke="#8a6a8a" stroke-width="6" fill="none"/><path d="M150 40q-4 0 -4 10v12q0 6 6 6h6q6 0 6 -6v-14q0 -8 -8 -8z" fill="#a8925f"/><path d="M168 46q-4 0 -4 10v12q0 6 6 6h6q6 0 6 -6v-14q0 -8 -8 -8z" fill="#a8925f" opacity=".85"/>
+    <ellipse cx="256" cy="54" rx="34" ry="44" fill="#bdb9ad"/><ellipse cx="256" cy="54" rx="29" ry="39" fill="#6a7278"/><circle cx="256" cy="50" r="12" fill="#c9b8a0"/><circle cx="252" cy="48" r="1.2" fill="#2a2420"/><circle cx="260" cy="48" r="1.2" fill="#2a2420"/><path d="M252 55q4 3 8 0" stroke="#7a4a3a" fill="none"/>${rpG.floor(102)}`],
+  commute:["grey",0,p=>`${rpG.flakes(14,8)}${rpG.facade(180,20,140,80,3)}<path d="M0 30h320M0 34h320" stroke="#2a2b2e" stroke-width=".7"/>
+    <g><path d="M30 100v-40q0 -8 8 -8h120q8 0 8 8v40z" fill="#5e6858"/><path d="M36 58h124v22h-124z" fill="#cfcdb8" opacity=".75"/><path d="M66 58v22M96 58v22M126 58v22" stroke="#5e6858" stroke-width="2"/><path d="M60 52l40 -18M76 52l40 -18" stroke="#2a2b2e" stroke-width="1.3"/><circle cx="54" cy="100" r="7" fill="#141517"/><circle cx="142" cy="100" r="7" fill="#141517"/></g>
+    ${rpG.ground(104)}${rpG.pers(196,112,1,"#3b4a5a","#a8925f")}${rpG.pers(222,112,.95,"#2b2d31","#7a3a32")}`],
+  airport:["dusk",0,p=>`${rpG.flakes(8,9)}<g transform="translate(210 30) rotate(-12)"><path d="M-40 0q0 -5 8 -5h60q10 0 14 5q-4 5 -14 5h-60q-8 0 -8 -5z" fill="#cfccc2"/><path d="M-6 -4l-14 -22h8l20 22zM-6 4l-14 22h8l20 -22z" fill="#a9a598"/><path d="M-38 -3l-6 -10h6l8 10z" fill="#a9a598"/></g>
+    <rect x="0" y="70" width="320" height="32" fill="#47484b"/><rect x="10" y="76" width="300" height="20" fill="#d8d3c2" opacity=".7"/>${[40,80,120,160,200,240,280].map(x=>`<path d="M${x} 76v20" stroke="#47484b" stroke-width="2"/>`).join("")}${rpG.sign(110,56,100,"АЭРОПОРТ","#2f4660","#dcd8cc",8)}${rpG.ground(102)}`],
+  taxi:["night",0,p=>`${rpG.flakes(10,10)}${rpG.facade(0,14,320,76,4)}${rpG.postlamp(p,40,30)}${rpG.ground(96)}
+    <g><path d="M90 104v-12q3 -11 16 -12l13 -12h52l14 12q16 1 18 12v12z" fill="#94824e"/><path d="M122 70h46l12 10h-70z" fill="#2a2b2e"/><path d="M90 94h113" stroke="#2a2b2e" stroke-width="3" stroke-dasharray="4 4"/><rect x="130" y="60" width="30" height="8" fill="#e2d6b4"/><text x="145" y="66.4" text-anchor="middle" style="font:700 5.5px 'Onest',sans-serif;letter-spacing:.5px" fill="#2a2b2e">ТАКСИ</text>${rpG.glow(p,145,64,22,10,"#e2d6b4",.35)}<circle cx="112" cy="104" r="8" fill="#141517"/><circle cx="180" cy="104" r="8" fill="#141517"/><rect x="198" y="94" width="6" height="4" fill="#e6d9b0"/></g>`],
+  week:["night",1,p=>`<rect x="30" y="12" width="170" height="86" fill="#d6d2c6"/><rect x="30" y="12" width="170" height="14" fill="#7a3a32"/><text x="115" y="22.6" text-anchor="middle" style="font:700 8px 'Onest',sans-serif;letter-spacing:2px" fill="#e2d6b4">НЕДЕЛЯ</text>
+    ${["ПН","ВТ","СР","ЧТ","ПТ","СБ","ВС"].map((d,j)=>`<text x="${42+j*24}" y="36" text-anchor="middle" style="font:700 6px 'Onest',sans-serif" fill="${j>4?"#7a3a32":"#3a3b3e"}">${d}</text>${[0,1,2].map(r=>`<rect x="${33+j*24}" y="${42+r*18}" width="18" height="14" fill="${(j+r*2)%5===1?"#a8925f":"#c4c0b4"}"/>`).join("")}`).join("")}
+    ${rpG.win(p,224,18,70,50)}${rpG.floor(102)}`],
+  day:["dusk",1,p=>`${rpG.win(p,30,14,90,60)}<circle cx="70" cy="40" r="9" fill="#d8b880" opacity=".9"/>${rpG.table(p,140,66,160)}${rpG.floor()}${rpG.cup(170,66)}<circle cx="230" cy="54" r="12" fill="#8a3a2e"/><circle cx="230" cy="54" r="9" fill="#e2ded2"/><path d="M230 54v-6M230 54l4 2" stroke="#2a2b2e" stroke-width="1.2"/><circle cx="222" cy="42" r="3" fill="#8a3a2e"/><circle cx="238" cy="42" r="3" fill="#8a3a2e"/><path d="M222 66l3 -4M238 66l-3 -4" stroke="#8a3a2e" stroke-width="1.4"/>
+    <circle cx="270" cy="30" r="14" fill="#d6d2c6"/><circle cx="270" cy="30" r="12" fill="#efeae0"/><path d="M270 30v-8M270 30h6" stroke="#2a2b2e" stroke-width="1.4"/>`],
+  seasons:["grey",0,p=>`${rpG.flakes(16,11)}${rpG.facade(180,26,140,74,6)}${rpG.ground(98)}<circle cx="90" cy="92" r="14" fill="#d6d2c6"/><circle cx="90" cy="70" r="10" fill="#d6d2c6"/><circle cx="90" cy="54" r="7" fill="#d6d2c6"/><path d="M90 54l7 2l-7 1z" fill="#b8643a"/><path d="M83 48h14l-2 -8h-10z" fill="#5a5a56"/><circle cx="88" cy="52" r=".9" fill="#2a2420"/><circle cx="93" cy="52" r=".9" fill="#2a2420"/>
+    <path d="M80 70l-14 -10M100 70l14 -12" stroke="#3a2c22" stroke-width="1.6"/><g stroke="#1f2022" fill="none" stroke-width="2.4"><path d="M150 104V30M150 56l-14 -18M150 46l12 -16M150 70l16 -12"/></g><path d="M136 37q6 -3 12 1M154 33q6 -3 10 0" stroke="#cfccc2" stroke-width="2" fill="none"/>`],
+  birthdays:["night",1,p=>`${rpG.lamp(p,160)}${rpG.table(p,60,70,200)}${rpG.floor()}<rect x="130" y="52" width="60" height="18" rx="3" fill="#d6d2c6"/><rect x="130" y="58" width="60" height="4" fill="#a8605a"/><path d="M130 52q30 -6 60 0" fill="#efeae0"/>
+    ${[142,154,166,178].map(x=>`<rect x="${x}" y="42" width="2" height="9" fill="#8aa0c4"/><path d="M${x+1} 41q-2 -3 0 -6q2 3 0 6z" fill="#e6c46a"/>${rpG.glow(p,x+1,38,6,6,"#e6c46a",.5)}`).join("")}${rpG.tea(90,70)}${rpG.tea(230,70)}${rpG.win(p,250,14,50,40)}`],
+  market:["grey",0,p=>`${rpG.flakes(10,12)}${rpG.sign(120,8,80,"РЫНОК","#3e2e26","#e2d6b4",9)}${[[20,"#7a3a32"],[120,"#3f5a52"],[220,"#5a4a7a"]].map(([x,c])=>`<path d="M${x} 36h80l-6 14h-68z" fill="${c}"/><path d="M${x+6} 50v50M${x+74} 50v50" stroke="#2b2c2f" stroke-width="2"/><rect x="${x+4}" y="74" width="72" height="26" fill="#5a4a3a"/>`).join("")}
+    <g fill="#8a9aa3">${[30,44,58].map(x=>`<path d="M${x} 72q8 -6 14 0q-6 4 -14 0z"/><path d="M${x+14} 72l3 -3v6z"/>`).join("")}</g><g fill="#b98a4c">${[134,150,166].map(x=>`<ellipse cx="${x}" cy="70" rx="7" ry="4"/>`).join("")}</g><g fill="#d8c070">${[236,252].map(x=>`<path d="M${x} 72h14l-7 -8z"/>`).join("")}</g>${rpG.ground(100)}${rpG.pers(280,112,.9,"#2b2d31","#a8925f")}`],
+  office:["night",1,p=>`${rpG.win(p,30,14,80,56)}${rpG.bulb(p,200,10)}${rpG.table(p,140,64,150)}${rpG.floor()}<rect x="190" y="34" width="50" height="30" rx="2" fill="#2a2b2e"/><rect x="193" y="37" width="44" height="23" fill="#8aa0b4" opacity=".75"/>${rpG.glow(p,215,48,40,24,"#a3b3bf",.25)}<rect x="210" y="64" width="10" height="2" fill="#2a2b2e"/>
+    <path d="M160 64v-6h10v6z" fill="#7a4a34"/><path d="M165 58q-6 -10 -2 -16M165 58q6 -8 4 -14M165 58q-8 -4 -9 -10" stroke="#2c3a2a" stroke-width="2" fill="none"/>${rpG.books(254,64)}`],
+  teacher:["night",1,p=>`${rpG.board(70,12,180,54,"А Б В Г Д")}<rect x="70" y="69" width="180" height="3" fill="#5a4030"/>${rpG.bulb(p,40,8)}${rpG.floor(100)}${[40,120,200].map(x=>`<rect x="${x}" y="84" width="70" height="5" fill="#6a5040"/><rect x="${x+4}" y="89" width="3" height="11" fill="#3a2c22"/><rect x="${x+63}" y="89" width="3" height="11" fill="#3a2c22"/>`).join("")}
+    ${rpG.pers(286,100,1.25,"#4a3a4a","#a8925f")}<path d="M276 62l-14 -8" stroke="#4a3a4a" stroke-width="3"/>`],
+  writer:["night",1,p=>`${rpG.win(p,40,14,70,50)}${rpG.lamp(p,210)}${rpG.table(p,130,68,170)}${rpG.floor()}<path d="M180 68l6 -16h50l6 16z" fill="#2b2c2f"/><rect x="186" y="56" width="50" height="4" fill="#3e3f42"/><rect x="196" y="34" width="30" height="22" fill="#e2ded2"/><path d="M200 40h22M200 45h22M200 50h14" stroke="#8a8579" stroke-width=".8"/>
+    ${[0,1,2,3,4,5].map(j=>`<circle cx="${190+j*8}" cy="64" r="1.6" fill="#8d8a80"/>`).join("")}${rpG.books(254,68)}${rpG.tea(150,68)}`],
+  razgovor:["night",1,p=>`${rpG.win(p,124,12,72,48)}${rpG.lamp(p,160,30)}${rpG.table(p,80,72,160)}${rpG.floor()}${rpG.tea(140,72)}${rpG.tea(184,72)}${rpG.pers(64,98,1.25,"#3b4a5a","#a8925f")}${rpG.pers(256,98,1.25,"#4a3a3a","#6a7a8a")}`],
+  neighbour:["night",1,p=>`<rect width="320" height="120" fill="#9c988e"/><rect y="56" width="320" height="64" fill="#334241"/><path d="M0 56h320" stroke="#2a3232" stroke-width="2"/><ellipse cx="300" cy="80" rx="16" ry="10" fill="#7b8380"/>${rpG.bulb(p,160,10)}
+    <rect x="40" y="24" width="54" height="76" fill="#5a4030"/><rect x="44" y="28" width="46" height="72" fill="#6a4c38"/><text x="67" y="40" text-anchor="middle" style="font:700 7px 'Onest',sans-serif" fill="#c9a24a">14</text>
+    <rect x="196" y="24" width="54" height="76" fill="#5a4030"/><path d="M200 28h46v72h-46z" fill="#d8c79a" opacity=".85"/><path d="M200 28l-14 6v70l14 -4z" fill="#6a4c38"/>${rpG.pers(224,100,1.2,"#2b3a4a","#3f5a52")}<text x="223" y="20" text-anchor="middle" style="font:700 7px 'Onest',sans-serif" fill="#2a2b2e">15</text>${rpG.floor(100)}`],
+  tourist:["dusk",0,p=>`${rpG.flakes(8,13)}<g fill="#2e2f33"><rect x="130" y="40" width="60" height="62"/><rect x="142" y="22" width="36" height="20"/><rect x="152" y="8" width="16" height="16"/><path d="M160 -6l3 14h-6z"/><rect x="100" y="60" width="30" height="42"/><rect x="190" y="60" width="30" height="42"/></g><path d="M160 -8l1.6 3.4l3.6 .4l-2.7 2.4l.8 3.6l-3.3 -1.9l-3.3 1.9l.8 -3.6l-2.7 -2.4l3.6 -.4z" fill="#a8605a" transform="translate(0 6) scale(1)"/>
+    ${[...Array(18)].map((_,i)=>`<rect x="${136+(i%6)*8.4}" y="${46+Math.floor(i/6)*12}" width="4" height="6" fill="${i%4?"#cdb37c":"#1b1c1f"}" opacity=".8"/>`).join("")}${rpG.facade(0,56,90,46,7)}${rpG.facade(232,50,88,52,8)}${rpG.ground(102)}${rpG.pers(80,114,1,"#3b5a4a","#a8925f")}<rect x="84" y="88" width="9" height="6" rx="1" fill="#1b1c1f"/><circle cx="88.5" cy="91" r="2" fill="#5d6f80"/>`],
+  discussion:["night",1,p=>`${rpG.carpet(110,6,100,48)}${rpG.lamp(p,160,36)}${rpG.table(p,70,72,180)}${rpG.floor()}${rpG.tea(120,72)}${rpG.tea(160,72)}${rpG.tea(200,72)}
+    <rect x="228" y="56" width="28" height="16" rx="3" fill="#5a4030"/><circle cx="238" cy="64" r="4" fill="#3a2c22"/><rect x="246" y="60" width="7" height="8" fill="#c9a24a" opacity=".7"/><path d="M234 56l-6 -10" stroke="#2b2c2f"/>${rpG.pers(50,98,1.2,"#4a3a3a","#8a6a8a")}${rpG.pers(274,98,1.2,"#2b3a4a","#a8925f")}`],
+  optimist:["night",1,p=>`${rpG.win(p,120,12,80,50)}${rpG.bulb(p,50)}${rpG.table(p,80,74,160)}${rpG.floor()}<path d="M152 74h16l3 -30h-22z" fill="#cfe0e6" opacity=".35"/><path d="M153 74h14l1.6 -15h-17.2z" fill="#8aa0b4" opacity=".7"/><path d="M149 44h22" stroke="#dcd8cc" stroke-width="1"/>
+    ${rpG.pers(60,100,1.2,"#3b4a5a","#a8925f")}<path d="M56 64q4 3 8 0" stroke="#7a4a3a" fill="none"/>${rpG.pers(262,100,1.2,"#3a3b3e","#5a5a56")}<path d="M258 66q4 -3 8 0" stroke="#7a4a3a" fill="none"/>`],
+  monopoly:["night",1,p=>`${rpG.lamp(p,160,22)}${rpG.table(p,40,80,240)}${rpG.floor()}${rpZ(160,70,1,`<path d="M90 80l20 -28h100l20 28z" fill="#cfccc2"/><path d="M100 76l14 -20h92l14 20z" fill="#8aa58a" opacity=".6"/>${[0,1,2,3,4,5,6].map(j=>`<rect x="${112+j*14}" y="53" width="10" height="3" fill="${["#7a3a32","#c9a24a","#3f5a52","#5a4a7a"][j%4]}"/>`).join("")}
+    <rect x="150" y="64" width="6" height="5" fill="#3f6a4a"/><path d="M149 64l4 -3l4 3z" fill="#3f6a4a"/><rect x="170" y="66" width="8" height="6" fill="#7a3a32"/><path d="M169 66l5 -4l5 4z" fill="#7a3a32"/>`)}
+    <rect x="236" y="70" width="10" height="10" rx="2" fill="#efeae0"/><circle cx="239" cy="73" r="1" fill="#2a2b2e"/><circle cx="243" cy="77" r="1" fill="#2a2b2e"/><circle cx="241" cy="75" r="1" fill="#2a2b2e"/><rect x="250" y="72" width="9" height="9" rx="2" fill="#efeae0"/><circle cx="252.5" cy="74.5" r=".9" fill="#2a2b2e"/><circle cx="256.5" cy="78.5" r=".9" fill="#2a2b2e"/>`],
+};
+const RP_TOPIC={hello:"amira",people:"family",food:"cafe",home:"kitchen",city:"walk",transport:"commute",body:"bodyread",days:"day",months:"seasons",shop:"market",work:"office",ideas:"tourist",monopoly:"monopoly"};
+function readPic(r,pre="rp",cls="rpic"){
+  const P=RP_PIC[r.id]||RP_PIC[RP_TOPIC[r.topic]]||RP_PIC.kitchen;
+  const [sk,indoor,draw]=P,p=pre+String(r.id).replace(/\W/g,"_"),c=RP_SKY[sk];
+  return `<figure class="${cls}" aria-hidden="true"><svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice">
+   <defs><linearGradient id="${p}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".6" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient>
+    <linearGradient id="${p}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3e3a35"/><stop offset="1" stop-color="#2b2825"/></linearGradient>
+    <pattern id="${p}o" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#b0a896"/><path d="M0 0h4v4h-4zM4 4h4v4h-4z" fill="#6e3e34" opacity=".55"/></pattern>
+    <filter id="${p}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+   ${indoor?rpG.wall(p):`<rect width="320" height="120" fill="url(#${p}s)"/>`}${draw(p)}</svg></figure>`;
+}
+document.addEventListener("scroll",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("pan-in")&&t.scrollLeft>12)t.parentNode.classList.add("moved")},true);
 const haCard=(attrs,ic,k,title,sub)=>`<button type="button" class="ha" ${attrs}><span class="ha-i">${ic}</span><span class="ha-t">${k?`<span class="ha-k">${k}</span>`:""}<b>${title}</b>${sub?`<small>${sub}</small>`:""}</span></button>`;
 const quietRow=()=>`<div class="switch"><span>${T("Silent mode: can't listen right now","الوضع الصامت: لا يمكن الاستماع الآن")}</span><div class="seg"><button type="button" data-act="quiet" data-v="1" aria-pressed="${quiet()}">${T("On","تشغيل")}</button><button type="button" data-act="quiet" data-v="0" aria-pressed="${!quiet()}">${T("Off","إيقاف")}</button></div></div>`;
 function tlRow(x,cur){
@@ -1748,16 +1985,21 @@ const playBtn=(attr,label)=>`<button type="button" class="pbtn" data-act="practi
 /* Wiki (1.22, after Jidr): topics and principles on one page, one search for both. #topics and #principles open it at their section. */
 function vWiki(){
   return `<h1>${T("Wiki","الموسوعة")}</h1><p class="lead">${T("Everything in Корень: topics, the words you need in a place, and principles, how Russian is built. Tap one to read it, ▶ to practise what you've learned in it. Any Russian word in the app leads here.","كل ما في Корень: المواضيع، أي الكلمات التي تحتاج⟦ين|⟧ها في مكان ما، والمبادئ، أي كيف تُبنى الروسية. ⟦اضغطي|اضغط⟧ على أحدها لتقرئ⟦ي|⟧ه، و▶ للتدرّب على ما تعلّمته فيه. أي كلمة روسية في التطبيق تقود إلى هنا.")}</p>${searchBox()}
-  <div class="seg wkjump"><button type="button" data-jump="wk-topics">${T("Topics","المواضيع")}</button><button type="button" data-jump="wk-principles">${T("Principles","المبادئ")}</button><button type="button" data-jump="wk-rank">${T("How it's going","كيف تسير الأمور")}</button></div>
+  <div class="seg wkjump"><button type="button" data-jump="wk-topics">${T("Topics","المواضيع")}</button><button type="button" data-jump="wk-principles">${T("Principles","المبادئ")}</button><button type="button" data-jump="wk-read">${T("Readings","القراءات")}</button><button type="button" data-jump="wk-rank">${T("How it's going","كيف تسير الأمور")}</button></div>
   <h2 class="wkh" id="wk-topics">${T("Topics","المواضيع")}</h2>${topicsBody()}
   <h2 class="wkh" id="wk-principles">${T("Principles","المبادئ")}</h2>${principlesBody()}
+  <h2 class="wkh" id="wk-read">${T("Readings","القراءات")}</h2>${readsBody()}
   <h2 class="wkh" id="wk-rank">${T("How it's going","كيف تسير الأمور")}</h2>${rankBody()}`;
 }
 function topicsBody(){
   return `
   <div class="card"><div class="list">${TOP.map(t=>{const ws=wordsOf(t.id),n=ws.filter(seenOrDrilled).length,pz=poolOf({topic:t.id}).size;
-    return `<div class="lirow"><a class="li" href="#topic/${esc(t.id)}"><div class="grow"><div class="t">${esc(L(t))}</div><div class="s">${n?`${lvPill(topicLv(t.id))} `+T(`${n} of ${ws.length} words met`,`قابلت⟦ِ|⟧ ${n} من ${ws.length} كلمة`):T(`${ws.length} words`,`${ws.length} كلمة`)}</div></div>${CHEV}</a>${pz?playBtn(`data-topic="${esc(t.id)}"`,T(`Practise ${L(t)}`,`تدرّب⟦ي|⟧: ${L(t)}`)):""}</div>`}).join("")}</div></div>
-  <div class="card"><span class="label">${T("Readings","القراءات")}</span><div class="list">${READS.map(r=>`<a class="li" href="#r/${esc(r.id)}"><div class="grow"><div class="t">${esc(L(r))}</div><div class="s">${esc(tname(r.topic))}</div></div>${S.read[r.id]?`<span class="pill good">✓</span>`:""}${CHEV}</a>`).join("")}</div></div>`;
+    return `<div class="lirow"><a class="li" href="#topic/${esc(t.id)}"><div class="grow"><div class="t">${esc(L(t))}</div><div class="s">${n?`${lvPill(topicLv(t.id))} `+T(`${n} of ${ws.length} words met`,`قابلت⟦ِ|⟧ ${n} من ${ws.length} كلمة`):T(`${ws.length} words`,`${ws.length} كلمة`)}</div></div>${CHEV}</a>${pz?playBtn(`data-topic="${esc(t.id)}"`,T(`Practise ${L(t)}`,`تدرّب⟦ي|⟧: ${L(t)}`)):""}</div>`}).join("")}</div></div>`;
+}
+/* the readings (1.28): short texts made of words from the topics, each with its picture */
+function readsBody(){
+  return `<p class="lead" style="font-size:14px">${T("Short texts made of words from your topics. Each comes on the path after its words; open one any time. The translation waits behind a tap.","نصوص قصيرة من كلمات مواضيعك. يأتي كل نص في المسار بعد كلماته، ويمكن فتحه في أي وقت. الترجمة تنتظر خلف ضغطة.")}</p>
+  <div class="card"><div class="list">${READS.map(r=>`<a class="li" href="#r/${esc(r.id)}">${readPic(r,"rt","rthumb")}<div class="grow"><div class="t">${esc(L(r))}</div><div class="s">${esc(tname(r.topic))}</div></div>${S.read[r.id]?`<span class="pill good">✓</span>`:""}${CHEV}</a>`).join("")}</div></div>`;
 }
 /* a topic page (1.23, after Jidr): how far you are and ▶, its steps on the path, then one table of its words and
    phrases grouped by step, meanings in view, not-yet-met in grey. Principles are reached from the words, not listed here. */
@@ -1819,13 +2061,9 @@ function vPrinciple(id){
   ${onward}
   ${fbBox("p:"+id,()=>({kind:"principle",src:`Principle “${p.en}” (id ${id}), explanations shown in ${S.lang==="ar"?"Arabic":"English"}`}))}`;
 }
-function vReads(){
-  return `<h1>${T("Read","القراءة")}</h1><p class="lead">${T("Short texts made of words from your topics. The translation waits behind a tap.","نصوص قصيرة من كلمات مواضيعك. الترجمة تنتظر خلف ضغطة.")}</p>
-  <div class="card"><div class="list">${READS.map(r=>`<a class="li" href="#r/${esc(r.id)}"><div class="grow"><div class="t">${esc(L(r))}</div><div class="s">${esc(tname(r.topic))}</div></div>${S.read[r.id]?`<span class="pill good">${T("Read","مقروء")}</span>`:""}${CHEV}</a>`).join("")}</div></div>`;
-}
 function vReading(id){
-  const r=READS.find(x=>x.id===id);if(!r)return vReads();
-  return `<a class="back" href="#read">← ${T("Read","القراءة")}</a><h1>${esc(L(r))}</h1>
+  const r=READS.find(x=>x.id===id);if(!r)return vWiki();
+  return `<a class="back" href="#read">← ${T("Readings","القراءات")}</a><h1>${esc(L(r))}</h1>${readPic(r)}
   <div class="card reading"><div class="row" style="justify-content:space-between"><span class="tap-hint">${T("Tap a line to hear it and check the meaning.","اضغط⟦ي|⟧ على السطر لتسمع⟦ي|⟧ه وتتأكد⟦ي|⟧ من معناه.")}</span>${canPlay("S:"+plain(r.lines[0][0]))?`<button type="button" class="btn small" data-act="playall" data-id="${esc(id)}">▶ ${T("Play all","تشغيل الكل")}</button>`:""}</div><div>${r.lines.map(l=>`<div class="line">${spk("S:"+plain(l[0]),l[0])}<button type="button" class="reveal" data-reveal><span class="rl ru">${RUt(l[0])}</span><span class="m" hidden>${esc(S.lang==="ar"?l[2]:l[1])}</span></button>${enSp(l[1])}</div>`).join("")}</div></div>
   <div class="card">${listenBtn("r",id,T("Listen and repeat, hands-free","استمع⟦ي|⟧ وردّد⟦ي|⟧ بلا يدين"))}<p class="count">${T("The whole text, then line by line with pauses to say it, then the whole text again.","النص كاملًا، ثم سطرًا سطرًا مع وقفات للترديد، ثم النص كاملًا مرة أخرى.")}</p>
    <button type="button" class="btn primary wide" data-act="rpractice" data-id="${esc(id)}">${T("Practise this text","تدرّب⟦ي|⟧ على هذا النص")}</button>
@@ -3037,7 +3275,7 @@ function renderQ(){
   let body="";
   const meaningOf=M;
   if(q.t==="text"){const r=READS.find(x=>x.id===q.rid);
-    body=`<p class="prompt">${T("New reading","قراءة جديدة")} · ${esc(tname(r.topic))}</p><h1 style="margin:0">${esc(L(r))}</h1>
+    body=`<p class="prompt">${T("New reading","قراءة جديدة")} · ${esc(tname(r.topic))}</p><h1 style="margin:0">${esc(L(r))}</h1>${readPic(r,"rq")}
      <div class="card reading" style="margin:0"><div class="row" style="justify-content:space-between"><span class="tap-hint">${T("Read it, tap a line to hear it and check the meaning.","⟦اقرئي|اقرأ⟧ النص، واضغط⟦ي|⟧ على السطر لتسمع⟦ي|⟧ه وتتأكد⟦ي|⟧ من معناه.")}</span>${canPlay("S:"+plain(r.lines[0][0]))?`<button type="button" class="btn small" data-act="playall" data-id="${esc(r.id)}">▶ ${T("Play all","تشغيل الكل")}</button>`:""}</div>
      <div>${r.lines.map(l=>`<div class="line">${spk("S:"+plain(l[0]),l[0])}<button type="button" class="reveal" data-reveal><span class="rl ru">${RUt(l[0])}</span><span class="m" hidden>${esc(S.lang==="ar"?l[2]:l[1])}</span></button>${enSp(l[1])}</div>`).join("")}</div></div>
      <button type="button" class="btn primary wide" data-act="next">${T("I've read it, let's practise","قرأته، لنتدرّب")}</button>`;
