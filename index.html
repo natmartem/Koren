@@ -45,8 +45,7 @@ html[data-look=winter] .brand{font-size:24px;color:var(--snow)}
 html[data-look=winter] .pl-h h2{font-size:22px}
 html[data-look=winter] .tl.done .tl-n{border-color:#5a5546;color:var(--accent);background:#2a2722}
 /* the courtyard on Home: one window lights up for each part of the path you finish */
-.dvor,.dv-cap,.dv-kv{display:none}
-html[data-look=winter] .dv-kv{display:inline}
+.dvor,.dv-cap{display:none}
 html[data-look=winter] .dvor{display:block;position:relative;margin:0 -16px;overflow:hidden;line-height:0;background:#141518}
 .dvor svg{display:block;width:100%;height:auto;max-height:340px}
 .dvor.pan{container-type:inline-size}
@@ -58,6 +57,9 @@ html[data-look=winter] .dvor{display:block;position:relative;margin:0 -16px;over
 .dvor.pan.moved .pan-hint{opacity:0}
 html[data-look=winter] .dv-cap{display:flex;flex-direction:column;gap:2px;margin:6px 0 4px;font-size:14px;color:var(--mute)}
 .dv-cap b{font-size:22px;line-height:1.15;color:var(--snow)}
+.dv-story{display:none}
+html[data-look=winter] .dv-story{display:flex;flex-direction:column;gap:2px;margin:0 0 8px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:14px;color:var(--mute)}
+.dv-story .ru{font-size:17px;color:var(--ink)}
 /* reading pictures (1.28): a small scene above every reading, and a thumbnail in the list */
 .rpic{margin:0 0 12px;border-radius:12px;overflow:hidden;line-height:0;background:#141518}
 .rpic svg{display:block;width:100%;height:auto;max-height:200px}
@@ -790,7 +792,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.28";
+const APP_VERSION="1.29";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -1727,16 +1729,104 @@ const DV_LIGHT=[["#cdb37c","#8d7449"],["#c99c64","#8a5e3a"],["#a3b3bf","#5d6f80"
 const DV_BAL={1:"rail",9:"glazed",17:"laundry",25:"rail",5:"glazed",13:"skis",21:"g",29:"rail"};
 const dvCount=done=>{const N=DV_WIN.length,n=STEPS.length?Math.min(N,Math.round(done/STEPS.length*N)):0;return done&&!n?1:n};
 const newYearNow=()=>{const d=new Date(),m=d.getMonth(),t=d.getDate();return (m===11&&t>=15)||(m===0&&t<=14)};
-function dvWin([x,y,t,e],on,tree){
-  const w=22,h=15,[c1,c2]=DV_LIGHT[t];
+/* ================= История подъезда 3 (1.29): a life behind every window =================
+   In the spirit of «История старой квартиры»: the хрущёвка has 20 flats (кв. 41–60, four to a floor, two windows each),
+   and each flat is a small story. A lit window shows its half of the story as a tiny scene (DV_VIG, drawn in the window's
+   own 22×15 box); Home tells the story of the flat whose window lit last, in simple Russian
+   with a translation; the next one comes when a finished block lights a new window.
+   DV_FLATS[n] = [Russian, English, Arabic, left window, right window] for кв. 41+n; flats go floor 1 → 5, left → right. */
+const DV_FLATS=[
+ ["Здесь живу́т ба́бушка Ве́ра и кот Ба́рсик. Ба́бушка вя́жет, кот спит.","Grandma Vera and Barsik the cat live here. Grandma knits, the cat sleeps.","هنا تعيش الجدّة فيرا والقطّ بارسيك. الجدّة تحيك، والقطّ نائم.","knit","catrad"],
+ ["Здесь живёт пиани́стка. Ка́ждый ве́чер она́ игра́ет.","A pianist lives here. She plays every evening.","هنا تعيش عازفة بيانو. تعزف كل مساء.","piano","shelf"],
+ ["Здесь молода́я семья́. У них ма́ленький сын.","A young family lives here. They have a little son.","هنا عائلة شابّة. لديهم ابن صغير.","crib","laund"],
+ ["Студе́нтка А́ня у́чит англи́йский.","Anya, a student, is learning English.","الطالبة آنيا تتعلّم الإنجليزية.","study","guitar"],
+ ["Де́душка Ми́ша чита́ет газе́ту. Ра́дио всегда́ рабо́тает.","Grandpa Misha reads the paper. The radio is always on.","الجدّ ميشا يقرأ الجريدة. الراديو يعمل دائمًا.","paper","radio"],
+ ["Здесь но́вые сосе́ди. Ещё коро́бки и ремо́нт.","New neighbours here: boxes everywhere, and a renovation.","هنا جيران جدد: صناديق في كل مكان، والتجديد جارٍ.","boxes","ladder"],
+ ["Здесь живёт худо́жница. В ко́мнате па́хнет кра́ской.","An artist lives here. The room smells of paint.","هنا تعيش رسّامة. الغرفة تفوح برائحة الطلاء.","easel","canvas"],
+ ["Семья́ у́жинает на ку́хне. Ча́йник уже́ кипи́т.","A family is having supper in the kitchen. The kettle's boiling.","العائلة تتعشّى في المطبخ. الإبريق يغلي.","dinner","kettle"],
+ ["Здесь сёстры-близнецы́. Одна́ танцу́ет, друга́я рису́ет.","Twin sisters: one dances, the other draws.","هنا أختان توأمان: واحدة ترقص والأخرى ترسم.","ballet","draw"],
+ ["Здесь живёт врач. Она́ прихо́дит по́здно, чай уже́ ждёт.","A doctor lives here. She comes home late; the tea is waiting.","هنا تعيش طبيبة. تعود متأخّرة، والشاي ينتظرها.","teawait","coat"],
+ ["Па́па и сын игра́ют в ша́хматы.","A dad and his son are playing chess.","الأب وابنه يلعبان الشطرنج.","chess","aquar"],
+ ["Ба́бушка и вну́чка смо́трят телеви́зор.","A grandma and her granddaughter are watching TV.","الجدّة وحفيدتها تشاهدان التلفاز.","tv","carpet"],
+ ["Учи́тельница проверя́ет тетра́ди.","A teacher is marking exercise books.","المعلّمة تصحّح الدفاتر.","mark","globe"],
+ ["Здесь игра́ют на бая́не. Сосе́ди слу́шают.","Someone plays the bayan here, and the neighbours listen.","هنا يعزف أحدهم على الأكورديون، والجيران يستمعون.","bayan","record"],
+ ["Здесь мно́го цвето́в. Весно́й на окне́ расса́да.","Lots of plants here. In spring the sill fills with seedlings.","هنا الكثير من النباتات. في الربيع تمتلئ حافّة النافذة بالشتلات.","plants","water"],
+ ["Пожилы́е муж и жена́ танцу́ют под пласти́нку.","An old couple dance to a record.","زوجان مسنّان يرقصان على أنغام أسطوانة.","dance","photos"],
+ ["Ма́льчик смо́трит на снег.","A boy is watching the snow.","صبيّ يشاهد الثلج.","child","toys"],
+ ["Программи́стка рабо́тает но́чью. Кот спит на столе́.","A programmer works at night. The cat sleeps on the desk.","مبرمجة تعمل ليلًا. القطّ نائم على المكتب.","coder","catdesk"],
+ ["Здесь ва́рят варе́нье и су́шат грибы́.","Here they make jam and dry mushrooms.","هنا يطبخون المربّى ويجفّفون الفطر.","jam","mush"],
+ ["Здесь жила́ ба́бушка Зи́на. Тепе́рь здесь живёт её вну́чка.","Grandma Zina used to live here. Now her granddaughter does.","هنا كانت تعيش الجدّة زينا. الآن تعيش هنا حفيدتها.","unpack","portrait"],
+];
+/* window i (row r from the top, column k) → flat: floor 5−r, two windows a flat */
+const dvFlat=i=>{const r=Math.floor(i/8),k=i%8;return (4-r)*4+Math.floor(k/2)};
+/* the scenes, in the window's 22×15 box: a person stands on y=15; S is the silhouette colour */
+const DV_S="#2b231e";
+const dvP=(cx,b=15,c=DV_S)=>`<circle cx="${cx}" cy="${b-10.4}" r="1.7" fill="${c}"/><path d="M${cx-2.3} ${b}l.7 -8.2q1.6 -1.3 3.2 0l.7 8.2z" fill="${c}"/>`;
+const dvSit=(cx,s,c=DV_S)=>`<circle cx="${cx}" cy="${s-7.6}" r="1.6" fill="${c}"/><path d="M${cx-2} ${s}l.5 -5.6q1.5 -1.2 3 0l.5 5.6z" fill="${c}"/>`;
+const dvShade=(x,c="#7a4a30")=>`<path d="M${x} 0v2.4" stroke="${DV_S}" stroke-width=".4"/><path d="M${x-3} 4.4q3 -3.4 6 0z" fill="${c}"/>`;
+const dvTable=(x,w,y=11)=>`<rect x="${x}" y="${y}" width="${w}" height="1.3" fill="#5a4234"/><path d="M${x+1} ${y+1.3}v${15-y}M${x+w-1} ${y+1.3}v${15-y}" stroke="#5a4234" stroke-width=".7"/>`;
+const DV_VIG={
+ knit:`<rect x="2" y="8" width="10" height="7" rx="1.4" fill="#5a3e30"/>${dvSit(7,12)}<circle cx="14.5" cy="13.6" r="1.3" fill="#a8605a"/><path d="M8.5 6.6l3 -2M9.4 7l2.4 -2.6" stroke="#8d8a80" stroke-width=".35"/>`,
+ catrad:`<rect x="2" y="10" width="13" height="4.4" fill="#8d8a80"/><path d="M4 10v4.4M6.5 10v4.4M9 10v4.4M11.5 10v4.4" stroke="#6a6760" stroke-width=".4"/><ellipse cx="8.5" cy="9.1" rx="3.4" ry="1.5" fill="${DV_S}"/><path d="M10.6 8.2l.5 -1.4l.7 1.2z" fill="${DV_S}"/>${[16.5,19].map(x=>`<rect x="${x}" y="12" width="2" height="3" rx=".4" fill="#8a4a34" opacity=".85"/>`).join("")}`,
+ piano:`<rect x="1.5" y="6.5" width="12" height="8.5" fill="#1f1a17"/><rect x="1.5" y="9.4" width="12" height="1.1" fill="#e8e2d2"/><rect x="5" y="4.6" width="4" height="2.4" fill="#e8e2d2"/>${dvSit(17,12.4)}<path d="M14.5 12.4h5" stroke="#5a4234" stroke-width=".8"/>`,
+ shelf:`${[2.5,6.5,10.5].map((y,r)=>`<rect x="3" y="${y+3}" width="16" height=".7" fill="#5a4234"/>${[0,1,2,3,4,5].map(j=>`<rect x="${3.4+j*2.5}" y="${y+.4}" width="1.8" height="2.6" fill="${["#7a3a32","#3f5a52","#8a7a5a","#4a4a6a","#a8925f","#6a4a3a"][(j+r)%6]}"/>`).join("")}`).join("")}`,
+ crib:`<rect x="10" y="9" width="10" height="6" fill="none" stroke="#e2ddd0" stroke-width=".5"/><path d="M12 9v6M14 9v6M16 9v6M18 9v6" stroke="#e2ddd0" stroke-width=".4"/><circle cx="15" cy="11.6" r="1" fill="#e2c8a8"/>${dvP(6)}<path d="M7.4 7.4l3 1.6" stroke="${DV_S}" stroke-width=".9"/>`,
+ laund:`<path d="M0 2.4h22" stroke="${DV_S}" stroke-width=".3"/><path d="M2 2.4h4l.6 5h-5.2z" fill="#cfccc2"/><path d="M8 2.4h3.4v6.4h-3.4z" fill="#8f9aa3"/><path d="M13 2.4h5l-.8 4h-3.4z" fill="#b36a6a"/><path d="M19 2.4h2.4v3.6h-2.4z" fill="#e2ddd0"/>`,
+ study:`${dvTable(3,15)}<path d="M15 11l-1.6 -4.2l2.6 -1.4" stroke="#2b2c2f" stroke-width=".6" fill="none"/><path d="M15 5.2l2.4 -.6l-.4 1.8z" fill="#a8925f"/><rect x="7" y="10" width="4" height="1" fill="#efeae0"/>${dvSit(8,11)}`,
+ guitar:`<rect x="2" y="2.5" width="5" height="6" fill="#8aa0b4" opacity=".8"/><rect x="8.5" y="3.5" width="4" height="5" fill="#b36a6a" opacity=".8"/><ellipse cx="17" cy="11.6" rx="2.6" ry="3" fill="#8a5a34"/><circle cx="17" cy="11.2" r=".8" fill="${DV_S}"/><path d="M17 8.6v-6" stroke="#5a3a24" stroke-width="1"/>`,
+ paper:`<rect x="3" y="8" width="11" height="7" rx="1.4" fill="#4a5a4a"/>${dvSit(8.5,12)}<rect x="5.4" y="3.2" width="6.4" height="5" fill="#d6d2c6"/><path d="M6.2 4.4h4.8M6.2 5.6h4.8M6.2 6.8h3" stroke="#8a8579" stroke-width=".3"/>`,
+ radio:`${dvTable(3,16)}<rect x="6" y="7.4" width="8" height="3.6" rx=".6" fill="#6a4a34"/><circle cx="8.2" cy="9.2" r="1.1" fill="#3a2c22"/><rect x="10.4" y="8.2" width="2.8" height="1.6" fill="#c9a24a" opacity=".8"/><circle cx="17.5" cy="3.6" r="2.2" fill="#e8e2d2"/><path d="M17.5 3.6v-1.4M17.5 3.6h1" stroke="${DV_S}" stroke-width=".35"/>`,
+ boxes:`<rect x="2" y="10" width="7" height="5" fill="#8a7458"/><rect x="3" y="5.6" width="5.4" height="4.4" fill="#9a8466"/><rect x="11" y="11" width="6" height="4" fill="#8a7458"/><path d="M2 12h7M11 13h6" stroke="#6a5640" stroke-width=".4"/><path d="M15 0v3" stroke="${DV_S}" stroke-width=".3"/><circle cx="15" cy="3.6" r=".9" fill="#fff4d0"/>`,
+ ladder:`<rect x="0" y="0" width="9" height="15" fill="#e8e2d2" opacity=".35"/><path d="M11 15l3 -11l3 11M11.8 12h4.4M12.6 9h2.8M13.4 6h1.2" stroke="#6a5640" stroke-width=".6" fill="none"/>${dvP(14,6.4)}<path d="M15.6 1.6l2 -1" stroke="${DV_S}" stroke-width=".8"/>`,
+ easel:`<path d="M7 15l2.6 -11l2.6 11M9.6 4v11" stroke="#6a5640" stroke-width=".6" fill="none"/><rect x="6" y="3.6" width="7.4" height="6" fill="#efeae0"/><circle cx="8.4" cy="6" r="1.2" fill="#b36a6a"/><path d="M10 8.4l2 -2.4" stroke="#3f5a52" stroke-width=".8"/>${dvP(17)}`,
+ canvas:`<rect x="2" y="7" width="6" height="8" fill="#7fa58a" transform="rotate(-6 5 11)"/><rect x="7" y="6" width="7" height="9" fill="#c9a24a" opacity=".85" transform="rotate(4 10 10)"/><rect x="14" y="8" width="6" height="7" fill="#8aa0c4" opacity=".85"/>`,
+ dinner:`${dvShade(11)}${dvTable(4,14,11.6)}${dvSit(6,12)}${dvSit(11,11.6)}${dvSit(16,12)}<rect x="9" y="10.4" width="4" height="1.2" fill="#efeae0"/>`,
+ kettle:`<rect x="3" y="10" width="13" height="5" fill="#d6d2c6"/><circle cx="6" cy="10.6" r=".8" fill="#2b2c2f"/><circle cx="12" cy="10.6" r=".8" fill="#2b2c2f"/><path d="M7 10h5l-.6 -3.4q-1.9 -1.2 -3.8 0z" fill="#b9b2a0"/><path d="M12 8.6l2 -1.6" stroke="#b9b2a0" stroke-width=".9"/><path d="M14.4 6q1 -1.6 0 -3M16.4 5q1 -1.6 0 -3" stroke="#efeae0" stroke-width=".5" fill="none" opacity=".8"/>`,
+ ballet:`<circle cx="11" cy="4.4" r="1.6" fill="${DV_S}"/><path d="M10 6.4h2l.6 3h-3.2z" fill="${DV_S}"/><path d="M7.4 9.4h7.2l-3.6 -1.6z" fill="#e8d6d2"/><path d="M10.4 9.6l-.8 5.4M11.6 9.6l2.4 4.6" stroke="${DV_S}" stroke-width=".8"/><path d="M10 6.8l-3 -3.6M12 6.8l3 -3.6" stroke="${DV_S}" stroke-width=".7"/>`,
+ draw:`${dvTable(2,15)}<rect x="9" y="10.2" width="5" height=".8" fill="#efeae0"/><path d="M10 10.4l2 -.4" stroke="#b36a6a" stroke-width=".4"/>${dvSit(6,11)}<rect x="15" y="3" width="4" height="4" fill="#c9a24a" opacity=".7"/>`,
+ teawait:`${dvShade(11,"#8a5a34")}${dvTable(5,13)}<path d="M10 11h2.4l-.3 -3h-1.8z" fill="#9a5a2e"/><path d="M9.8 11h2.8" stroke="#8d8a80" stroke-width=".8"/><rect x="15" y="7" width="3.6" height="8" fill="none" stroke="#5a4234" stroke-width=".6"/>`,
+ coat:`<rect x="12" y="1" width="8" height="14" fill="#1f1a17"/><path d="M2 3h6" stroke="#5a4234" stroke-width=".6"/><path d="M3 3.4l-1 7h5l-1 -7z" fill="#e2ddd0"/>${dvP(14)}`,
+ chess:`${dvTable(5,12,10)}<rect x="8.4" y="9.2" width="5" height=".8" fill="#e2ddd0"/><rect x="9.6" y="9.2" width="1.2" height=".8" fill="${DV_S}"/><rect x="12" y="9.2" width="1.2" height=".8" fill="${DV_S}"/>${dvSit(4,11)}${dvSit(18.4,11.6)}<path d="M10 9.2v-1.6M12.4 9.2v-1.2" stroke="#e2ddd0" stroke-width=".7"/>`,
+ aquar:`${dvTable(3,16,10)}<rect x="5" y="4" width="12" height="6" fill="#6f9a9a" opacity=".85"/><path d="M8 7.4l2 -1l0 2z M12 6l2 -1l0 2z" fill="#c9a24a"/><path d="M6.4 10q.6 -3 0 -5" stroke="#3f6a4a" stroke-width=".5" fill="none"/>`,
+ tv:`<rect x="1" y="6" width="6" height="5" rx=".6" fill="#2b2c2f"/><rect x="1.6" y="6.6" width="4.8" height="3.8" fill="#b8c8d6"/><path d="M2.6 11v1.4M5.6 11v1.4" stroke="#2b2c2f" stroke-width=".5"/><rect x="9" y="10" width="12" height="5" rx="1" fill="#5a4a3a"/>${dvSit(12,11)}${dvSit(17,11.4)}`,
+ carpet:`<rect x="3" y="1.6" width="16" height="9" fill="#6a2f2a"/><rect x="4" y="2.6" width="14" height="7" fill="none" stroke="#a86a44" stroke-width=".5"/><path d="M11 3.4l3.4 2.7l-3.4 2.7l-3.4 -2.7z" fill="#a86a44"/><rect x="2" y="11.4" width="18" height="3.6" rx="1" fill="#4a5a6a"/>`,
+ mark:`${dvTable(3,15)}${[0,1,2].map(j=>`<rect x="${11+j*.3}" y="${10.2-j*.8}" width="4" height=".8" fill="${["#8aa0c4","#7fa58a","#b36a6a"][j]}"/>`).join("")}${dvSit(7,11)}<path d="M8.6 7.6l2.2 1.6" stroke="#b36a6a" stroke-width=".5"/>`,
+ globe:`${dvTable(2,17)}<circle cx="8" cy="7" r="2.6" fill="#6f9a8a"/><path d="M6 6.4q2 -1 3 1M8 4.4v5.2" stroke="#c9a24a" stroke-width=".4" fill="none"/><path d="M8 9.6v1.4" stroke="#5a4234" stroke-width=".6"/>${[14,15.6,17.2].map((x,j)=>`<rect x="${x}" y="${7+j*.4}" width="1.3" height="${4-j*.4}" fill="${["#7a3a32","#3f5a52","#8a7a5a"][j]}"/>`).join("")}`,
+ bayan:`<rect x="3" y="9" width="9" height="6" rx="1.4" fill="#5a3e30"/>${dvSit(8,12)}<rect x="9.4" y="7" width="5" height="4" fill="#7a2e2a"/><path d="M10.4 7v4M11.6 7v4M12.8 7v4" stroke="#d6c2a0" stroke-width=".3"/><g fill="#d6d2c6" opacity=".7"><path d="M16 4.4h.8v2.4h-.8z"/><circle cx="15.8" cy="7" r=".7"/><path d="M18.6 2.4h.8v2.4h-.8z"/><circle cx="18.4" cy="5" r=".7"/></g>`,
+ record:`${dvTable(4,14)}<rect x="6" y="8.6" width="9" height="2.4" fill="#6a4a34"/><ellipse cx="10.4" cy="8.6" rx="3.4" ry=".9" fill="#1f1a17"/><path d="M14 8.2l-2.2 .6" stroke="#8d8a80" stroke-width=".4"/>${[[3,3],[15,2.6]].map(([x,y])=>`<rect x="${x}" y="${y}" width="3.4" height="4" fill="#8a7a5a" stroke="#5a4234" stroke-width=".3"/>`).join("")}`,
+ plants:`${[2,6,10,14,18].map((x,j)=>`<rect x="${x}" y="12.6" width="2.6" height="2.4" fill="#8a4a34"/><path d="M${x+1.3} 12.6q${j%2?-2:2} -3 0 ${-4-j%3}M${x+1.3} 12.6q${j%2?2:-2} -2 ${j%2?1:-1} -3" stroke="#3f6a3a" stroke-width=".8" fill="none"/>`).join("")}<path d="M3 3q2 2 0 5M19 2q-2 3 0 6" stroke="#3f6a3a" stroke-width=".7" fill="none"/>`,
+ water:`${dvP(8)}<path d="M10 8l3 1.2h3l1.4 -1.4" stroke="#7a8a8a" stroke-width="1" fill="none"/><path d="M17.6 8.4l1.6 1.8" stroke="#8aa0c4" stroke-width=".4" stroke-dasharray=".6 .6"/><rect x="16" y="12" width="3" height="3" fill="#8a4a34"/><path d="M17.5 12q-2 -3 0 -4q2 1 0 4" fill="#3f6a3a"/>`,
+ dance:`${dvP(9.4)}${dvP(13)}<path d="M11.2 15l-.4 -6l3.6 0z" fill="#7a3a4a"/><path d="M10.6 7l2 0" stroke="${DV_S}" stroke-width=".8"/>`,
+ photos:`${[[2,2.4,4,5],[7.4,3.4,3.4,4],[12,2,5,6],[18,3.6,3,4]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#9e9a8c" stroke="#5a4234" stroke-width=".5"/><circle cx="${x+w/2}" cy="${y+h*.45}" r="${Math.min(w,h)*.18}" fill="#5a4a3a"/>`).join("")}<rect x="4" y="11" width="14" height="4" fill="#5a4234"/>`,
+ child:`<circle cx="11" cy="8" r="2.6" fill="${DV_S}"/><path d="M6.4 15q0 -4.6 4.6 -4.8q4.6 .2 4.6 4.8z" fill="${DV_S}"/><path d="M7.4 11l-1.6 -4.4M14.6 11l1.6 -4.4" stroke="${DV_S}" stroke-width="1.1"/><circle cx="5.6" cy="6.2" r=".9" fill="${DV_S}"/><circle cx="16.4" cy="6.2" r=".9" fill="${DV_S}"/>`,
+ toys:`<path d="M5 15v-7l1.6 -3l1.6 3v7z" fill="#b36a6a"/><path d="M5 15l-1.4 1M8.2 15l1.4 1" stroke="#8a4a3a"/><circle cx="6.6" cy="8.6" r=".7" fill="#e2ddd0"/><circle cx="13" cy="13" r="2" fill="#8aa0c4"/><path d="M11 13h4" stroke="#e2ddd0" stroke-width=".4"/><circle cx="18" cy="11.4" r="1.6" fill="#8a6a4a"/><circle cx="18" cy="9" r="1.2" fill="#8a6a4a"/><circle cx="17" cy="8" r=".5" fill="#8a6a4a"/><circle cx="19" cy="8" r=".5" fill="#8a6a4a"/>`,
+ coder:`${dvTable(2,17)}<rect x="9" y="5.6" width="7" height="4.8" fill="#2b2c2f"/><rect x="9.6" y="6.2" width="5.8" height="3.6" fill="#a3b8c8"/><path d="M12.5 10.4v.6" stroke="#2b2c2f"/>${dvSit(5.6,11)}`,
+ catdesk:`${dvTable(2,17)}<ellipse cx="9" cy="10.1" rx="3.2" ry="1.2" fill="${DV_S}"/><path d="M11.2 9.4l.5 -1.2l.6 1z" fill="${DV_S}"/><path d="M15 11h2.4l-.2 -2.4h-2z" fill="#d6d2c6"/><path d="M15.6 8q.6 -1 0 -2" stroke="#efeae0" stroke-width=".4" fill="none"/>`,
+ jam:`<rect x="2" y="6.4" width="18" height=".7" fill="#5a4234"/>${[3,6,9,12,15].map((x,j)=>`<rect x="${x}" y="3.4" width="2.2" height="3" rx=".4" fill="${["#8a2e2a","#c9842a","#8a2e2a","#5a2a3a","#c9842a"][j]}" opacity=".9"/>`).join("")}<rect x="5" y="10" width="11" height="5" fill="#d6d2c6"/><path d="M7 10h7v-2.4h-7z" fill="#9a9a90"/><path d="M9 6.8q1 -1.4 0 -2.4M12 6.8q1 -1.4 0 -2.4" stroke="#efeae0" stroke-width=".4" fill="none" opacity=".6"/>`,
+ mush:`${[4,9,14,19].map((x,j)=>`<path d="M${x} 0v${9+j%2*2}" stroke="#6a5640" stroke-width=".3"/>${[2.4,4.8,7.2].map(y=>`<ellipse cx="${x}" cy="${y+j%2}" rx="1.2" ry=".8" fill="#7a5a3a"/>`).join("")}`).join("")}<rect x="2" y="12" width="18" height="3" fill="#5a4234"/>`,
+ unpack:`<path d="M9 0v2.6" stroke="${DV_S}" stroke-width=".3"/><circle cx="9" cy="3.2" r=".9" fill="#fff4d0"/><rect x="11" y="10" width="7" height="5" fill="#8a7458"/><path d="M11 10l-1.4 -1.6M18 10l1.4 -1.6" stroke="#8a7458" stroke-width=".8"/>${dvP(6)}`,
+ portrait:`<ellipse cx="8" cy="6.4" rx="3.6" ry="4.4" fill="#8a7a5a"/><ellipse cx="8" cy="6.4" rx="2.8" ry="3.6" fill="#b8ab90"/><circle cx="8" cy="5.4" r="1.2" fill="#5a4a3a"/><path d="M6 9.6q2 -2.4 4 0" fill="#5a4a3a"/><rect x="15" y="2" width="4" height="10" fill="#5a3e30"/><circle cx="17" cy="4.6" r="1.4" fill="#e8e2d2"/><path d="M17 7v3" stroke="#c9a24a" stroke-width=".5"/><circle cx="17" cy="10.4" r=".7" fill="#c9a24a"/>`,
+};
+/* the newest story: the flat whose window lit up last. Windows light as blocks of the path are finished, so a new story
+   arrives with them, not with the calendar. */
+function dvStory(k){
+  if(!k)return "";
+  const n=dvFlat(DV_ORDER[k-1]),[ru,en,ar]=DV_FLATS[n];
+  return `<p class="dv-story"><span class="ru">Кв. ${41+n}. ${ru}</span><span>${T(en,ar)}</span></p>`;
+}
+/* vi: the window's index on the courtyard house; its scene comes from its flat. The street's windows (no vi) keep
+   the simpler tulle, plant and cat. */
+function dvWin([x,y,t,e],on,tree,vi){
+  const w=22,h=15,[c1,c2]=DV_LIGHT[t],sc=on&&vi!=null?DV_VIG[DV_FLATS[dvFlat(vi)][3+vi%2]]:"";
   return `${on?`<rect x="${x-7}" y="${y-6}" width="${w+14}" height="${h+12}" fill="${c2}" opacity=".3" filter="url(#dv-blur)"/>`:""}
    <rect x="${x-1.5}" y="${y-1.5}" width="${w+3}" height="${h+3}" fill="#58595c"/>
    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${on?`url(#dv-l${t})`:"#1b1c1f"}"/>${on?"":`<path d="M${x+2} ${y+h-2}L${x+9} ${y+2}" stroke="#2a2c30" stroke-width="2.4"/>`}
-   ${on&&e===1?`<path d="M${x} ${y}h${w}v3.4q-2.75 2.2 -5.5 0t-5.5 0t-5.5 0t-5.5 0z" fill="#efe6cf" opacity=".42"/><path d="M${x} ${y}v${h}M${x+w} ${y}v${h}" stroke="#efe6cf" stroke-width="2.4" opacity=".28"/>`:""}
-   ${on&&e===2?`<rect x="${x+3}" y="${y+h-4}" width="4" height="4" fill="#4a3426"/><path d="M${x+5} ${y+h-4}q-3 -5 -1 -8M${x+5} ${y+h-4}q3 -4 2 -7M${x+5} ${y+h-4}q-5 -2 -4 -5" stroke="#26301f" stroke-width="1.4" fill="none"/>`:""}
-   ${on&&e===3?`<path d="M${x+13} ${y+h}q-1 -5 2 -6.5l.6 -2.6l1.6 1.8h1.6l1.6 -1.8l.6 2.6q2.6 1.6 1.6 6.5z" fill="#141416"/><path d="M${x+13.5} ${y+h}q-3 -1 -2 -4" stroke="#141416" stroke-width="1" fill="none"/>`:""}
+   ${on&&e===1?`<path d="M${x} ${y}h${w}v3.4q-2.75 2.2 -5.5 0t-5.5 0t-5.5 0t-5.5 0z" fill="#efe6cf" opacity="${sc?.3:.42}"/><path d="M${x} ${y}v${h}M${x+w} ${y}v${h}" stroke="#efe6cf" stroke-width="2.4" opacity=".28"/>`:""}
+   ${sc?`<g transform="translate(${x} ${y})" clip-path="url(#dv-wc)">${sc}</g>`:""}
+   ${on&&!sc&&e===2?`<rect x="${x+3}" y="${y+h-4}" width="4" height="4" fill="#4a3426"/><path d="M${x+5} ${y+h-4}q-3 -5 -1 -8M${x+5} ${y+h-4}q3 -4 2 -7M${x+5} ${y+h-4}q-5 -2 -4 -5" stroke="#26301f" stroke-width="1.4" fill="none"/>`:""}
+   ${on&&!sc&&e===3?`<path d="M${x+13} ${y+h}q-1 -5 2 -6.5l.6 -2.6l1.6 1.8h1.6l1.6 -1.8l.6 2.6q2.6 1.6 1.6 6.5z" fill="#141416"/><path d="M${x+13.5} ${y+h}q-3 -1 -2 -4" stroke="#141416" stroke-width="1" fill="none"/>`:""}
    ${on&&tree?`<path d="M${x+15} ${y+3}l-4 5h2l-3 4h2.5l-3 3h11l-3 -3h2.5l-3 -4h2z" fill="#2c3a2a"/><g fill="#d9b25a"><circle cx="${x+13}" cy="${y+9}" r=".8"/><circle cx="${x+17}" cy="${y+12}" r=".8"/><circle cx="${x+15}" cy="${y+6}" r=".8"/></g>`:""}
-   <path d="M${x+w*.56} ${y}v${h}M${x} ${y+5}h${w*.56}" stroke="#58595c" stroke-width="1.2"/>
+   <path d="M${x+w*.56} ${y}v${h}M${x} ${y+5}h${w*.56}" stroke="#58595c" stroke-width="${sc?.9:1.2}"/>
    <rect x="${x-2.5}" y="${y+h+1.5}" width="${w+5}" height="2" fill="#6a6b6d"/><rect x="${x-2.5}" y="${y+h+1.2}" width="${w+5}" height=".9" fill="#c9c6bc" opacity=".55"/>`;
 }
 function dvBal([x,y],kind,ny){
@@ -1763,7 +1853,7 @@ function dvor(done){
     <linearGradient id="dv-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d4e51"/><stop offset="1" stop-color="#404144"/></linearGradient>
     <linearGradient id="dv-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4c0b4"/><stop offset="1" stop-color="#8e8b82"/></linearGradient>
     ${DV_LIGHT.map(([a,b],i)=>`<radialGradient id="dv-l${i}" cx=".5" cy=".65" r=".8"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`).join("")}
-    <filter id="dv-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+    <clipPath id="dv-wc"><rect width="22" height="15"/></clipPath><filter id="dv-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>
    <rect width="${W}" height="200" fill="url(#dv-sky)"/>${flakes(0,400,14,3)}
    <path d="M64 41V16M56 20h16M58 25h12M60 30h8" stroke="#26272a" stroke-width="1.3"/><path d="M296 41V22M290 25h12M292 30h8" stroke="#26272a" stroke-width="1.2"/>
    <rect x="150" y="31" width="16" height="10" fill="#3c3d40"/><rect x="149" y="29.5" width="18" height="2.6" rx="1.2" fill="#c4c0b4"/><rect x="236" y="33" width="11" height="8" fill="#3c3d40"/><rect x="235" y="31.6" width="13" height="2.3" rx="1.1" fill="#c4c0b4"/>
@@ -1772,7 +1862,7 @@ function dvor(done){
    <path d="M0 40q20 -3 40 -1t40 -1t40 1t40 -1t40 0t40 1t40 -1t40 0t40 1t40 -1v2h-400z" fill="#c9c6bc" opacity=".9"/>
    <g stroke="#3d3e41" stroke-width=".7">${[71,96,121,146].map(y=>`<path d="M0 ${y}h400"/>`).join("")}${[42,84,126,168,210,252,294,336,378].map(x=>`<path d="M${x-7} 45v124"/>`).join("")}</g>
    ${[64,89,114,139].map(y=>`<rect x="184" y="${y}" width="18" height="9" fill="#77705c"/><rect x="180" y="${y-3}" width="26" height="15" fill="#c9bf98" opacity=".12" filter="url(#dv-blur)"/><path d="M193 ${y}v9" stroke="#58595c"/>`).join("")}
-   ${DV_WIN.map((wn,i)=>dvWin(wn,lit.has(i),ny&&i===10)).join("")}
+   ${DV_WIN.map((wn,i)=>dvWin(wn,lit.has(i),ny&&i===10,i)).join("")}
    ${Object.entries(DV_BAL).map(([i,kd])=>dvBal(DV_WIN[i],kd,ny)).join("")}
    ${ice(0,400,45)}
    <rect x="3" y="45" width="3" height="128" fill="#36373a"/><path d="M2 170h5l-1 6h-3z" fill="#36373a"/><path d="M3 176q1.5 3 3 0z" fill="#c9c6bc"/>
@@ -1792,7 +1882,7 @@ function dvor(done){
     <circle cx="297" cy="193" r="4.5" fill="#141517"/><circle cx="333" cy="193" r="4.5" fill="#141517"/><rect x="342" y="186" width="3" height="2" fill="#7a3a32"/></g>
    <g stroke="#1f2022" fill="none" stroke-linecap="round"><path d="M372 200C371 160 374 120 370 70" stroke-width="3.4"/><path d="M371 120l-18 -30M372 100l16 -26M370 82l-10 -24M371 140l22 -22M371 72l6 -20M360 102l-8 -4M384 80l8 -4" stroke-width="1.3"/></g>
    <g fill="#8a8579" opacity=".55">${[[214,188],[222,192],[230,189],[238,193]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".9"/><circle cx="${x+2}" cy="${y-1}" r=".6"/>`).join("")}</g>
-   ${full?dvMore(ny):""}</svg>${full?`</div><span class="pan-hint">›</span>`:""}</div>${cap}`;
+   ${full?dvMore(ny):""}</svg>${full?`</div><span class="pan-hint">›</span>`:""}</div>${cap}${dvStory(k)}`;
 }
 /* the rest of the street, shown once every window is lit: it scrolls sideways */
 function dvMore(ny){
@@ -1963,7 +2053,7 @@ function vPath(){
   const cur=curStep(),done=STEPS.filter(stepDone).length,P=poolOf(),lsnOn=AP.sess&&!AP.done,ic=i=>ICON[i].replace("<svg ",'<svg width="24" height="24" ');
   const from=cur?Math.max(0,cur.i-2):Math.max(0,STEPS.length-5),win=STEPS.slice(from,from+8);
   return `${dvor(done)}<section class="home">
-   ${cur?haCard(`data-act="step" data-id="${esc(cur.id)}"`,ic("path"),`${done?T("Continue","تابع⟦ي|⟧"):T("Start","⟦ابدئي|ابدأ⟧")} · ${T(`step ${cur.i+1} of ${STEPS.length}`,`الخطوة ${cur.i+1} من ${STEPS.length}`)}<span class="dv-kv ru"> · кв. ${cur.i+1}</span>`,esc(stepName(cur)),`${esc(stepKind(cur))} · ${esc(stepSub(cur))}`)
+   ${cur?haCard(`data-act="step" data-id="${esc(cur.id)}"`,ic("path"),`${done?T("Continue","تابع⟦ي|⟧"):T("Start","⟦ابدئي|ابدأ⟧")} · ${T(`step ${cur.i+1} of ${STEPS.length}`,`الخطوة ${cur.i+1} من ${STEPS.length}`)}`,esc(stepName(cur)),`${esc(stepKind(cur))} · ${esc(stepSub(cur))}`)
      :haCard('data-go="#topics"',ic("path"),"",T("You've finished the whole path","أنهيت المسار كله"),T("Everything is learned. Keep it fresh with practice.","تعلّمت كل شيء. حافظ⟦ي|⟧ عليه بالتدريب."))}
    ${haCard(P.size?'data-act="practice"':"disabled",ic("practice"),P.size?T(`${P.size} things to practise`,`${P.size} عنصرًا للتدريب`):"",T("Practice drill","تمرين مراجعة"),
      P.size?T("A short round from what you've learned: what's fading, and what you mix up. Nothing new. By topic or principle: ▶ in the Wiki.","جولة قصيرة ممّا تعلّمت⟦ِ|⟧: ما بدأ يضعف، وما ⟦تخلطين|تخلط⟧ بينه. لا شيء جديد. حسب الموضوع أو المبدأ: ▶ في الموسوعة."):T("Opens after your first step on the path.","يُفتح بعد خطوتك الأولى في المسار."))}
