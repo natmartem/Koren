@@ -94,6 +94,7 @@ const SCAN = () => {
     if (tops.size >= words && box.width < 140 && (words >= 3 || box.width < 60)) { seen.add(el); out.push({ k: "squeeze", sig: sig(el), ex: `“${t.replace(/\s+/g, " ")}” in ${Math.round(box.width)} px, ${tops.size} lines` }); }
   }
   if (document.documentElement.scrollWidth > W + 1) out.push({ k: "overflow", sig: "page", ex: `page is ${document.documentElement.scrollWidth} px wide` });
+  const dl = document.querySelector("#view .drill a[href^='#']"); if (dl) out.push({ k: "link", sig: "a wiki link in a drill", ex: desc(dl) }); /* her decision (1.38): only the words themselves can be tapped */
   if (sheet && sheet.scrollWidth > sheet.clientWidth + 1) out.push({ k: "overflow", sig: "sheet", ex: `a sheet is ${sheet.scrollWidth} px wide in ${sheet.clientWidth}` });
   const txt = document.body.innerText;
   const m = txt.match(/.{0,30}(\bundefined\b|\bNaN\b|\[object [A-Z]\w+\]|⟦|⟧).{0,30}/);

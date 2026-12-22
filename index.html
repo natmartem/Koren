@@ -100,9 +100,6 @@ header.top{position:sticky;top:0;z-index:10;background:var(--bg);padding:calc(10
 .top-in{max-width:680px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{font:700 18px var(--f-display);letter-spacing:.01em;display:flex;align-items:baseline;gap:8px}
 .brand small{font:500 13px var(--f-body);color:var(--mute)}
-.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
-.lang button{border:0;background:none;padding:6px 12px;font-size:14px;min-width:44px;min-height:36px}
-.lang button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
 nav.tabs button{flex:1;min-width:0;max-width:120px;border:0;background:none;padding:8px 1px;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}
 nav.tabs button svg{width:22px;height:22px}
@@ -196,6 +193,7 @@ html[dir=rtl] .chev{transform:scaleX(-1)}
 .pathlist{display:flex;flex-direction:column;gap:12px;margin-top:8px}
 .donefold summary,.factfold summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:6px}
 details.card.fold,details.card.factfold,#wk-read{display:block;padding:4px 16px}details.card.fold[open],details.card.factfold[open],#wk-read[open]{padding-bottom:14px}
+.drill .fb .lw,.drill .fb .lw.kn{border-bottom-color:transparent;text-decoration:none;box-shadow:none}
 .fold>summary,#wk-read>summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center;gap:6px;list-style:none}.fold>summary::-webkit-details-marker{display:none}
 .fold>summary::after,.factfold>summary::after,#wk-read>summary::after{content:"›";margin-inline-start:auto;color:var(--mute);font-size:20px;transform:rotate(90deg)}.fold[open]>summary::after,.factfold[open]>summary::after,#wk-read[open]>summary::after{transform:rotate(-90deg)}
 .fold>:not(summary){margin-top:10px}.fold .switch{margin-top:12px}
@@ -352,9 +350,6 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
 <body>
 <header class="top"><div class="top-in">
   <div class="brand"><span class="ru">Корень</span><small>root · جذر</small></div>
-  <div class="lang" role="group" aria-label="Explanation language">
-    <button type="button" data-lang="en">EN</button><button type="button" data-lang="ar" class="ar">ع</button>
-  </div>
 </div></header>
 <main class="wrap" id="view"></main>
 <nav class="tabs" id="tabs" aria-label="Sections"></nav>
@@ -383,6 +378,8 @@ const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5
 /* ================= state ================= */
 let S={v:1,lang:"en",gender:"f",srs:{},fx:{},seen:{},ps:{},done:{},stressAll:false,tts:true,auto:true,quiet:false,read:{},rows:{},mx:[]};
 let storageOK=true;
+/* the first time, the language of the phone; then Settings */
+try{if(/^ar/i.test(navigator.language||""))S.lang="ar"}catch(e){}
 try{const raw=localStorage.getItem("koren-state");if(raw){const o=JSON.parse(raw);if(o&&typeof o==="object")S=Object.assign(S,o)}}catch(e){}
 try{localStorage.setItem("koren-probe","1");localStorage.removeItem("koren-probe")}catch(e){storageOK=false}
 const save=()=>{try{localStorage.setItem("koren-state",JSON.stringify(S))}catch(e){storageOK=false}};
@@ -928,7 +925,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.37";
+const APP_VERSION="1.38";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -2070,7 +2067,6 @@ let Q0BACK=null,Q=null; /* the running practice: {list,i,answered,title,back,don
 /* moved: only the address changed, so a screen that is still under the sheet is left alone */
 function render(moved){
   document.documentElement.lang=S.lang==="ar"?"ar":"en";document.documentElement.dir=S.lang==="ar"?"rtl":"ltr";
-  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===S.lang)));
   let h=location.hash||"#home";
   /* old addresses: the skill rows (1.18–1.26) open their rule or topic, the readings are on the path */
   if(viewOf(h)==="sk"){const [k,id]=decodeURIComponent(h.slice(4)).split(":");h=k==="p"&&PRm[id]?"#p/"+id:k==="t"&&TOPm[id]?"#topic/"+id:"#wiki"}
@@ -2755,7 +2751,7 @@ function vMore(){
    <p class="count">${T(`${Object.keys(AUD).length} items have a real voice. ${Object.keys(SHT).length} words also have one from Shtooka, a free collection: it plays where there is no other (Ш).`,`${Object.keys(AUD).length} عنصرًا بصوت حقيقي. ولـ ${Object.keys(SHT).length} كلمة تسجيل من Shtooka، وهي مجموعة مجانية، يعمل حين لا يوجد غيره (Ш).`)}</p>
    <button type="button" class="btn small" data-act="shtsync" style="align-self:flex-start">${T("Look for more in Shtooka","البحث عن المزيد في Shtooka")}</button><p class="msg" id="shtmsg"></p></div>
   ${foldCard("m-set",T("Settings","الإعدادات"),`
-   <div class="switch"><span>${T("Explanations in","لغة الشرح")}</span><div class="seg"><button type="button" data-lang="en" aria-pressed="${S.lang==="en"}">English</button><button type="button" data-lang="ar" aria-pressed="${S.lang==="ar"}" class="ar">العربية</button></div></div>
+   <div class="switch"><span>Language · <span class="ar">اللغة</span></span><div class="seg"><button type="button" data-lang="en" aria-pressed="${S.lang==="en"}">English</button><button type="button" data-lang="ar" aria-pressed="${S.lang==="ar"}" class="ar">العربية</button></div></div>
    <div class="switch"><span>${T("Look","المظهر")}</span><div class="seg"><button type="button" data-act="look" data-v="winter" aria-pressed="${look()==="winter"}"><span class="ru">Зи́мний ве́чер</span></button><button type="button" data-act="look" data-v="classic" aria-pressed="${look()==="classic"}">${T("Classic","كلاسيكي")}</button></div></div>
    <div class="switch"><span>${T("Speak to me as","⟦خاطبيني|خاطبني⟧ بصيغة")}</span><div class="seg"><button type="button" data-gender="f" aria-pressed="${S.gender!=="m"}">${T("A woman","المؤنث")}</button><button type="button" data-gender="m" aria-pressed="${S.gender==="m"}">${T("A man","المذكّر")}</button></div></div>
    <div class="switch"><span>${T("Stress marks","علامات النبر")}</span><div class="seg"><button type="button" data-act="stress" data-v="0" aria-pressed="${!S.stressAll}">${T("Fade when known","تختفي عند المعرفة")}</button><button type="button" data-act="stress" data-v="1" aria-pressed="${S.stressAll}">${T("Always","دائمًا")}</button></div></div>
@@ -3919,7 +3915,7 @@ function renderQ(){
      <button type="button" class="btn primary wide" data-act="next">${T("Got it, let's practise","فهمت، لنتدرّب")}</button>`;
   }else if(q.t==="intro"){const it=q.it;S.seen[it.key]=1;save();
     body=`<p class="prompt">${T("New word","كلمة جديدة")} · ${esc(tname(it.topic))}</p><div class="big ru">${esc(it.ru)}</div><div class="center">${spk(it.akey||it.key,it.ru,true)}</div>
-     <p class="hint" style="font-size:22px;color:var(--ink)">${M(it)}</p>${pchips(it.ps)}
+     <p class="hint" style="font-size:22px;color:var(--ink)">${M(it)}</p>
      <button type="button" class="btn primary wide" data-act="next">${T("Next","التالي")}</button>`;
   }else{
     if(!q.t0)q.t0=Date.now(); /* answer time counts from the first time the question is on screen */
@@ -4017,18 +4013,17 @@ function answer(given){
   const fullText=["form","fty","lform","sread","swhich","fits","reply"].includes(q.t)?q.x.full:["gap","gty","tm","gw","build","miss","wrong","spell"].includes(q.t)?q.it.ru:right;
   const audioKey=q.x?(q.x.akey):(item.akey||item.key),audioText=fullText;
   const meaning=q.t==="reply"?`${esc(S.lang==="ar"?q.x.qar:q.x.qen)} ${M(item)}`:M(item);
-  const links=[...new Set([...(q.x?[q.x.pid]:item.ps),...(dg?dg.g:[]).filter(p=>PRm[p])])];
   let html="";
   if(ok){
     html=`<div class="fb lyr-l"><div class="row"><span class="yes">✓ ${["form","fty","gap","gty","tm","gw","build","lform","fits","miss","wrong","spell"].includes(q.t)?`<span class="ru rl">${wkWords(fullText)}</span>`:T("Yes","نعم")}</span>${spk(audioKey,audioText)}</div>`;
-    if(close){const w=EARWHY[close.why]||["",""];html+=`<p class="lead">${T("Spelled","تُكتب")} <span class="ru">${esc(right)}</span> · ${T(w[0],w[1])}${close.why==="vowel"&&PRm.stress?` <a href="#p/stress">${T("Stress card","بطاقة النبر")}</a>`:""}</p>`}
+    if(close){const w=EARWHY[close.why]||["",""];html+=`<p class="lead">${T("Spelled","تُكتب")} <span class="ru">${esc(right)}</span> · ${T(w[0],w[1])}</p>`}
     /* where the meaning wasn't on screen, show it now that she has answered */
     if(["lt","lp","lform","stress","spos","tap","wrong","pic","reply","say","lsign","form","fty","gap","gty","tm","gw","build"].includes(q.t)&&meaning)html+=`<p class="lead">${meaning}</p>`;
     const f=factFor(q);if(f){Q.factShown=1;(S.sf=S.sf||{})[factId(f)]=1;save();html+=factBox(f)}
     html+=`<div class="gloss" hidden></div></div>`;
   }else{
     html=`<div class="fb lyr-l"><div class="row" style="justify-content:space-between"><div><div class="label">${T("The answer","الإجابة")}</div><div style="font-size:22px" class="ru rl">${wkWords(fullText)}</div>${["fty","gty","tm","build","spell"].includes(q.t)?`<div class="lead">${T("You wrote","كتبت")}: <span${q.t==="tm"?"":' class="ru"'}>${esc(given)}</span></div>`:""}<div class="lead">${meaning}</div></div>${spk(audioKey,audioText)}</div>
-     ${diagHtml(dg,q.t==="tm"?"mean":TYPED.includes(q.t)?"typed":q.t==="pm"||q.t==="pmean"?"mean":"")}${links.length||item.kind==="w"?`<div class="chips">${links.map(p=>`<a class="pill root" href="#p/${esc(p)}">${T("Open the card:","افتح⟦ي|⟧ البطاقة:")} ${esc(pname(p))}</a>`).join("")}${item.kind==="w"?`<a class="pill" href="#w/${encodeURIComponent(item.key)}">${T("The word's page","صفحة الكلمة")}</a>`:""}</div>`:""}<div class="gloss" hidden></div></div>`;
+     ${diagHtml(dg,q.t==="tm"?"mean":TYPED.includes(q.t)?"typed":q.t==="pm"||q.t==="pmean"?"mean":"")}<div class="gloss" hidden></div></div>`;
   }
   if(q.t==="gw")html+=`<p class="lead" style="text-align:center">${bankParts(q.it.bank)}${q.it.bank.from?` · ${T("as in","كما في")} <span class="ru">${esc(q.it.bank.from)}</span>`:""}. ${T("Not on the path, but now it's yours: it will come back in Practice.","ليست في المسار، لكنها صارت لك: ستعود في التدريب.")}</p>`;
   /* after "Which one is it?" and "Listen and pick": every option with its meaning and sound, so the look-alikes become a lesson */
