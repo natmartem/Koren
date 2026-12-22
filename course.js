@@ -2119,7 +2119,15 @@ roots: [
   note:{en:"обе́д, the big meal of the day, is lunch. The root shrinks to е in ем, I eat.",ar:"обе́д هو الوجبة الكبيرة في اليوم: الغداء. ويقصر الجذر إلى е في ем (آكل)."},
   words:"[е]м [ед]а́ об[е́д] об[е́д]аю"}
 ],
+/* forms of words that are in no table: tapped, underlined and listed on the word's page, never drilled.
+   Order: of, to whom, object, with, about; many: nom, of, to, with, about. */
+forms: {
+"ка́шка":"ка́шки ка́шке ка́шку ка́шкой ка́шке ка́шки ка́шек ка́шкам ка́шками ка́шках",
+"ка́ша":"ка́ши ка́ше ка́шу ка́шей ка́ше ка́ши каш ка́шам ка́шами ка́шах"
+},
+
 syn: [
+["ка́ша","ка́шка","{ка́шка} is {ка́ша} said fondly, to or about a child.","{ка́шка} هي {ка́ша} بلطف، مع الأطفال أو عنهم."],
  ["хорошо́","хоро́ший","Both are “good”. хорошо́ says how something is or goes (Всё хорошо́. Ты хорошо́ говори́шь.); хоро́ший describes a thing or a person, and its ending changes with them (хоро́ший го́род, хоро́шая кни́га).",
   "كلتاهما «جيد». хорошо́ تصف كيف يكون الأمر أو يجري (Всё хорошо́.)؛ أمّا хоро́ший فتصف شيئًا أو شخصًا، وتتغيّر نهايتها معه (хоро́ший го́род، хоро́шая кни́га)."],
  ["и","а","и joins two things: and. а sets them side by side to contrast: and, while. Я студе́нтка, а он врач.","и تجمع شيئين: «و». أمّا а فتضعهما جنبًا إلى جنب للمقارنة: «أمّا، بينما». Я студе́нтка, а он врач."],

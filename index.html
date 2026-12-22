@@ -427,11 +427,11 @@ const wkey=ru=>"W:"+plain(ru).toLowerCase();
 const pkey=ru=>"P:"+plain(ru);
 function build(){
   ALTS=new Map();const BASE=GX(window.COURSE||{topics:[],principles:[],words:[],phrases:[],readings:[],facts:[]}),PACKS=GX(PACKSRAW());
-  const c={topics:[...BASE.topics],principles:[...BASE.principles],words:[...BASE.words],phrases:[...BASE.phrases],readings:[...(BASE.readings||[])],facts:[...(BASE.facts||[])],songs:[...(BASE.songs||[])],nouns:[...(BASE.nouns||[])],adjs:[...(BASE.adjs||[])],verbs:[...(BASE.verbs||[])],withForms:[BASE.withForms||""],arNouns:Object.assign({},BASE.arNouns),arAdjs:Object.assign({},BASE.arAdjs),arVerbs:Object.assign({},BASE.arVerbs)};
+  const c={topics:[...BASE.topics],principles:[...BASE.principles],words:[...BASE.words],phrases:[...BASE.phrases],readings:[...(BASE.readings||[])],facts:[...(BASE.facts||[])],songs:[...(BASE.songs||[])],nouns:[...(BASE.nouns||[])],adjs:[...(BASE.adjs||[])],verbs:[...(BASE.verbs||[])],forms:Object.assign({},BASE.forms),withForms:[BASE.withForms||""],arNouns:Object.assign({},BASE.arNouns),arAdjs:Object.assign({},BASE.arAdjs),arVerbs:Object.assign({},BASE.arVerbs)};
   PACKS.forEach(p=>{
     (p.topics||[]).forEach(t=>{const i=c.topics.findIndex(x=>x.id===t.id);if(i<0)c.topics.push(t);else c.topics[i]=Object.assign({},c.topics[i],t)});
     (p.principles||[]).forEach(t=>{const i=c.principles.findIndex(x=>x.id===t.id);if(i<0)c.principles.push(t);else c.principles[i]=Object.assign({},c.principles[i],t)});
-    ["words","phrases","readings","facts","nouns","adjs","verbs"].forEach(k=>{(p[k]||[]).forEach(x=>c[k].push(x))});if(p.withForms)c.withForms.push(p.withForms);["arNouns","arAdjs","arVerbs"].forEach(k=>Object.assign(c[k],p[k]||{}));
+    ["words","phrases","readings","facts","nouns","adjs","verbs"].forEach(k=>{(p[k]||[]).forEach(x=>c[k].push(x))});if(p.withForms)c.withForms.push(p.withForms);["arNouns","arAdjs","arVerbs"].forEach(k=>Object.assign(c[k],p[k]||{}));Object.assign(c.forms,p.forms||{});
     (p.songs||[]).forEach(x=>{const i=c.songs.findIndex(y=>y.id===x.id);if(i<0)c.songs.push(x);else c.songs[i]=x});
   });
   TOP=c.topics;PR=c.principles;READS=c.readings;FACTS=c.facts;RAWW={roots:BASE.roots||[],syn:BASE.syn||[],gloss:BASE.gloss||{},situ:BASE.situ||[],replies:BASE.replies||[],bank:BASE.bank||[],noType:new Set(BASE.noType||[]),cards:BASE.cards||[],affixes:BASE.affixes||[]};WD=null;TOPm={};PRm={};ITEMS={};PITEMS={};
@@ -461,10 +461,44 @@ function build(){
   PR.forEach(p=>{if(p.drill==="form")p.list.forEach(x=>{if(x.gen)return;const a=plain(x.ans).toLowerCase(),up=x.ans[0]!==x.ans[0].toLowerCase();
     const extra=/\s/.test(a.trim())?[]:(FORMIDX.get(a)||[]).map(f=>up?cap(f):f);
     x.cands=[...x.wrong,...extra].filter((f,i,arr)=>f&&plain(f).toLowerCase()!==a&&arr.findIndex(y=>plain(y).toLowerCase()===plain(f).toLowerCase())===i)})});
+  gateExceptions();
+  dropAlsoRight();
   buildLex();
   buildNeeds();
+  buildExtraForms(c.forms);
   buildPath();
   STRX=new Map((PRm.stress?PRm.stress.list:[]).map(x=>[x.akey,x]));
+}
+/* a sentence where «my», «this» or a describing word doesn't follow the noun's last letter (моё и́мя, мой па́па, мой день)
+   belongs to the card of tricky genders, which comes later. Keys don't change, so nothing is lost. */
+function gateExceptions(){
+  const byEnd=w=>/[ая]$/.test(w)?"f":/[ое]$/.test(w)?"n":/ь$/.test(w)?"?":/[бвгджзйклмнпрстфхцчшщ]$/.test(w)?"m":"-";
+  const byAns=a=>/^(моя|твоя|эта)$|(ая|яя)$/.test(a)?"f":/^(мое|твое|это|моё|твоё)$|(ое|ее)$/.test(a)?"n":/^(мой|твой|этот)$|(ый|ий|ой)$/.test(a)?"m":"";
+  ((PRm["moy-tvoy"]||{}).list||[]).forEach(x=>{
+    const t=plain(x.frame).replace(/[.?!,]/g,"").trim().split(/\s+/),i=t.indexOf("…");if(i<0)return;
+    const noun=(t[i+1]&&t[i+1]!=="очень"?t[i+1]:t[i-1]||"").toLowerCase(),g=byAns(plain(x.ans).toLowerCase());
+    if(!noun||noun==="это"||!g)return;
+    const e=byEnd(noun);if(e!==g){x.part="tricky";x.tag="moy-tvoy:tricky"}});
+}
+/* a wrong option must be wrong: after хочу́ or ви́жу the plural (телефо́ны, кни́ги) is just as good a sentence, and so is
+   «some of it» after wanting (хле́ба, воды́) */
+function dropAlsoRight(){
+  const MASSRU=new Set("вода́ чай сок молоко́ суп хлеб мя́со сыр вино́ рис са́хар соль ко́фе".split(" "));
+  ["acc-masc","acc-fem"].forEach(pid=>((PRm[pid]||{}).list||[]).forEach(x=>{
+    if(/мои́|твои́|э́ти|мно́го|ско́лько/i.test(x.frame))return;
+    const a=x.ans.toLowerCase(),n=N.find(n=>n.acc&&(n.acc.toLowerCase()===a||n.nom.toLowerCase()===a));if(!n)return;
+    const wants=/хочу́|хо́чешь|хоти́|хо́чет|купи́/i.test(x.frame),same=(o,f)=>!!f&&o.toLowerCase()===f.toLowerCase()&&o.toLowerCase()!==a;
+    const ok=o=>!same(o,n.pl)&&!(wants&&MASSRU.has(n.nom)&&same(o,n.gen));
+    x.wrong=x.wrong.filter(ok);if(x.cands)x.cands=x.cands.filter(ok)}));
+}
+/* forms of words that sit in no table (ка́шка → ка́шку, ка́шкой): for tapping, underlining and the word's page only,
+   never for drills. Six singular and five plural forms, in the order of CASES. */
+let EXTRA=new Map(),EXTRAOF={};
+function buildExtraForms(forms){
+  EXTRA=new Map();EXTRAOF={};
+  Object.entries(forms||{}).forEach(([w,list])=>{const k=wkey(w);if(!ITEMS[k])return;
+    const all=String(list).split(/\s+/).filter(Boolean);EXTRAOF[k]=all;
+    all.forEach(f=>{const n=norm(f);EXTRA.set(n,k);const a=LEX.get(n);if(!a)LEX.set(n,[k]);else if(!a.includes(k))a.push(k)})});
 }
 /* words from songs: their topic is off the path; they count once learned in a song */
 const isSongWord=it=>!!(it&&TOPm[it.topic]&&TOPm[it.topic].song);
@@ -599,7 +633,7 @@ function generate(c){
     "Я ви́жу …":["I see {}.","my"],"Я жду …":["I'm waiting for {}.","my"],"Я зна́ю …":["I know {}.","my"],"Ты ви́дишь …?":["Do you see {}?","your"],"Она́ лю́бит …":["She loves {}.","her","love"],
     "Мы ждём …":["We're waiting for {}.","our"],"Они́ зна́ют …":["They know {}.","their"],"Я хочу́ …":["I want {}.","my","want"],"Ты хо́чешь …?":["Do you want {}?","your","want"],
     "Она́ ви́дит …":["She sees {}.","her"],"Мы хоти́м …":["We want {}.","our","want"],"Мы ви́дим …":["We see {}.","our"]};
-  const objE=(n,poss,how)=>n.cat==="P"?who(n,poss):bare(n)?nb(n):how==="want"?aan(nb(n)):how==="love"&&n.cat==="F"?enPl(nb(n)):"the "+nb(n);
+  const objE=(n,poss,how)=>n.cat==="P"?who(n,poss):bare(n)?nb(n):how==="want"?aan(nb(n)):"the "+nb(n);
   const NUMX={"оди́н":"one","одна́":"one","одно́":"one","два":"two","две":"two","три":"three","четы́ре":"four","пять":"five","шесть":"six","де́сять":"ten","сто":"a hundred","семь":"seven","во́семь":"eight","де́вять":"nine","пятьсо́т":"five hundred","ты́сяча":"a thousand"};
   const numE=x=>x.split(" ").map(w=>w==="два́дцать"?"twenty":NUMX[w]).join("-");
   /* verbs: present simple, or -ing for what is going on now */
@@ -689,7 +723,6 @@ function generate(c){
   const objA=(n,suf,how)=>{const r=ar(n);if(!r)return "";
     if(n.cat==="P")return FAM.has(nb(n))?poss(r,suf,"acc"):aDef(r);
     if(how==="want")return accI(r);
-    if(how==="love"&&r.coll)return alW(r.coll);
     return aDef(r)};
   /* verbs: أنا أعرف, هل تعرفين…؟, ألا تعرفين…؟; a verb after мочь / хоте́ть takes أن + its short form (أن تنامي) */
   const PRO={"Я":["أنا",0,"ي"],"Ты":["أنتِ",1,"ك"],"Она́":["هي",2,"ها"],"Он":["هو",3,"ه"],"Мы":["نحن",4,"نا"],"Вы":["أنتم",5,"كم"],"Они́":["هم",6,"هم"],"2":["أنتما",7,"كما"]};
@@ -925,7 +958,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.39";
+const APP_VERSION="1.40";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -954,6 +987,11 @@ document.addEventListener("input",e=>{
   const ta=e.target;if(!ta||!ta.matches||!ta.matches("[data-fb]"))return;
   const ok=fbSet(ta.dataset.fb,ta.value)!==false;
   const s=ta.parentNode.querySelector(".fbk-s");if(s)s.textContent=ok?T("Saved on this phone","حُفظت على هذا الهاتف"):T("Could not save: storage is full or blocked","تعذّر الحفظ: التخزين ممتلئ أو محظور");
+});
+document.addEventListener("input",e=>{
+  const el=e.target;if(!el||el.id!=="typein")return;
+  requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),v=window.visualViewport,top=v?v.offsetTop:0,h=v?v.height:innerHeight;
+    if(r.top<top||r.bottom>top+h)el.scrollIntoView({block:"center"})});
 });
 const wordsOf=t=>WORDS.filter(w=>w.topic===t);
 const themeOf=t=>WORDS.filter(w=>w.theme===t); /* song words that belong to this topic too */
@@ -997,13 +1035,15 @@ const audOf=k=>ownOf(k)||shtOf(k);
 const voicesOf=k=>{const o=ownOf(k)||[],sh=SHT[shtName(k)];return [...[...o].sort((a,b)=>(a.sp||1)-(b.sp||1)),...(sh?[sh]:[])]};
 const voiceName=c=>c.sh?"Shtooka":T(`Voice ${c.sp===2?2:1}`,`الصوت ${c.sp===2?2:1}`);
 const hasA=k=>!!audOf(k);
-const canPlay=k=>hasA(k)||ttsOK();
-/* a listening drill needs a sound she will really hear: a recording, or a Russian voice that exists on this phone.
-   (The "phone voice" switch alone isn't enough: without a Russian voice the phone stays silent.) */
+/* some phone voices read мои́ / твои́ like мой / твой: a wrong sound is worse than none */
+const badTts=s=>/(^|[^а-яё])(мои|твои)(?![а-яё])/i.test(plain(String(s||"")));
+const canPlay=k=>hasA(k)||(ttsOK()&&!badTts(k));
+/* a listening drill needs a recording (her own voices or Shtooka). The phone voice never counts: a phone can list a
+   Russian voice and stay silent. */
 /* silent mode: for when she can't listen (a quiet carriage, no headphones). No listening drills, nothing plays on its own;
    the speaker buttons she taps on purpose still work. Silent-mode answers still count, and listening comes back when it's off. */
 const quiet=()=>!!S.quiet;
-const canHear=k=>!quiet()&&(hasA(k)||(ttsOK()&&!!ruVoice));
+const canHear=k=>!quiet()&&hasA(k);
 const hearBtn=(k,text)=>canPlay(k)&&!quiet()?`<button type="button" class="hear" data-play="${esc(k)}" data-text="${esc(plain(text))}">${SPK}${T("Hear it","استمع⟦ي|⟧")}</button>`:"";
 const spk1=(k,text,big)=>canPlay(k)?`<button type="button" class="spk${big?" big":""}" data-play="${esc(k)}" data-text="${esc(plain(text))}" aria-label="${T("Play","تشغيل")}">${SPK}</button>`:"";
 /* two or more recordings: the speaker plays as before, and small numbered buttons pick a voice */
@@ -1021,7 +1061,7 @@ function playEn(text,btn){
    keep a reference to the utterance, since some browsers drop one that nothing holds */
 let UTT=null;
 function speak(text,k){
-  if(!ttsOK()){silent(k);return}
+  if(!ttsOK()||badTts(text)){silent(k);return}
   try{const busy=speechSynthesis.speaking||speechSynthesis.pending;speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(plain(text));u.lang="ru-RU";u.rate=.85;if(ruVoice)u.voice=ruVoice;
     let started=false;u.onstart=()=>{started=true};u.onerror=e=>{if(!started&&!/interrupted|canceled/.test(e&&e.error||""))silent(k)};
@@ -1055,7 +1095,7 @@ function playSeq(list,btn){
   const lines=[...document.querySelectorAll(".reading .line")];let i=-1;
   const seq={btn,next(){if(SEQ!==seq)return;lines.forEach(l=>l.classList.remove("now"));i++;if(i>=list.length){stopSeq();return}
     if(lines[i])lines[i].classList.add("now");const {k,text}=list[i];
-    if(hasA(k)){play(k,text)}else if(ttsOK()){try{const u=new SpeechSynthesisUtterance(plain(text));u.lang="ru-RU";u.rate=.85;if(ruVoice)u.voice=ruVoice;u.onend=()=>setTimeout(()=>seq.next(),350);speechSynthesis.speak(u)}catch(e){seq.next()}}else seq.next()}};
+    if(hasA(k)){play(k,text)}else if(ttsOK()&&!badTts(text)){try{const u=new SpeechSynthesisUtterance(plain(text));u.lang="ru-RU";u.rate=.85;if(ruVoice)u.voice=ruVoice;u.onend=()=>setTimeout(()=>seq.next(),350);speechSynthesis.speak(u)}catch(e){seq.next()}}else seq.next()}};
   SEQ=seq;if(btn){btn.dataset.label=btn.dataset.label||btn.textContent;btn.textContent=T("Stop","إيقاف")}seq.next();
 }
 const autoOn=()=>S.auto!==false;
@@ -1718,7 +1758,7 @@ function usesWord(text,key){return tk(text).some(t=>{const n=tn(t);return (FWD.g
 /* FORMSOF (declared with FWD): word key → every spelling of it the course knows: the word, its table forms, its pronoun forms */
 function formsOf(key){
   if(!FORMSOF){FORMSOF=new Map();[FWD,FWT].forEach(m=>m.forEach((ks,t)=>ks.forEach(k=>{let s=FORMSOF.get(k);if(!s)FORMSOF.set(k,s=new Set());s.add(t)})))}
-  return FORMSOF.get(key)||new Set();
+  const s=new Set(FORMSOF.get(key)||[]);(EXTRAOF[key]||[]).forEach(f=>s.add(tn(plain(f))));return s;
 }
 /* does this text use the word (in any form)? a two-word item like всё равно́ must appear whole */
 function wordHit(key){
@@ -2000,6 +2040,8 @@ function vWord(key,form){
     if(n.gpl)rows.push([T("after 5","بعد 5"),n.gpl,"numbers","gpl"])}
   else if(a)[["m",T("he","مذكر")],["f",T("she","مؤنث")],["n",T("it","محايد")],["pl",T("many","جمع")]].forEach(([g,l])=>rows.push([l,a.f[g],g==="m"?"":"moy-tvoy:adj",g]));
   else if(v){rows.push([T("to …","المصدر"),v.inf,"","inf"]);["я","ты","она́ / он","мы","вы","они́"].forEach((pn,i)=>rows.push([pn,v.forms[i],"ya-form","p"+i]))}
+  else if(EXTRAOF[key]){const L=[["of","من"],["to whom","لِمَن"],["object","مفعول به"],["with","مع"],["about","عن"],["many","جمع"],["of many","جمع: من"],["to many","جمع: لِمَن"],["with many","جمع: مع"],["about many","جمع: عن"]];
+    rows.push([T("one","مفرد"),it.ru,"",""]);EXTRAOF[key].forEach((f,i)=>rows.push([T(...(L[i]||["form","صيغة"])),f,"",""]))}
   /* each taught form is its own memory (F:word|form), asked in sentences */
   const lemW=n?tn(plain(n.nom)):a?tn(plain(a.f.m)):v?tn(plain(v.inf)):"",fkOf=c=>lemW&&c?"F:"+lemW+"|"+c:"";
   const tags=rows.map(r=>r[2]).filter(Boolean),one=tags.length>1&&tags.every(x=>x===tags[0]);
@@ -2642,7 +2684,7 @@ async function showGloss(btn){
   btn.classList.add("on");box.dataset.w=n;box.hidden=false;
   if(autoSnd())play(wkey(w),w);
   /* 1. the course's own words */
-  const ks=[...new Set([...(FWD.get(n)||[]),...(FWT.get(n)||[])])].filter(k=>ITEMS[k]&&ITEMS[k].kind==="w");
+  const ks=[...new Set([...(FWD.get(n)||[]),...(FWT.get(n)||[]),...(EXTRA.has(n)?[EXTRA.get(n)]:[])])].filter(k=>ITEMS[k]&&ITEMS[k].kind==="w");
   if(ks.length){const tags=[...(FP.get(n)||[])].filter(t=>PRm[t.split(":")[0]]);
     box.innerHTML=ks.slice(0,2).map(k=>{const it=ITEMS[k],same=tn(plain(it.ru))===n;
       return `<div class="g1"><span class="ru gw">${esc(it.ru)}</span> <span>${M(it)}</span>${!same&&tags.length?` <a class="pill root" href="#p/${esc(tags[0].split(":")[0])}">${esc(pname(tags[0]))}</a>`:""} <a class="pill" href="#w/${encodeURIComponent(k)}${same?"":"/"+encodeURIComponent(w)}">${T("Word page","صفحة الكلمة")}</a></div>`}).join("");return}
@@ -3978,7 +4020,7 @@ function renderQ(){
     if(q.guess&&q.newWord)head+=`<p class="hint">${T("A word you haven't met yet:","كلمة لم ⟦تقابليها|تقابلها⟧ بعد:")} <span class="ru">${esc(q.newWord.ru)}</span> · ${M(q.newWord)}. ${T("Guess its form from the rule: this one doesn't count.","⟦خمّني|خمّن⟧ صيغتها من القاعدة: هذا السؤال لا يُحتسب.")}</p>${q.x.sen?`<p class="hint">${M(q.x)}</p>`:""}`;
     if(lkey(q)!=null&&!quiet())head+=`<p class="center"><button type="button" class="btn small" data-act="deaf">${T("No sound? Read it instead","لا صوت؟ ⟦اقرئي|اقرأ⟧ها بدلًا من ذلك")}</button></p>`;
     else if(q.deaf&&!quiet())head+=`<p class="lead center">${T("No sound for this one on this phone, so here it is to read.","لا صوت لهذه على هذا الهاتف، فإليك⟦ِ|⟧ها للقراءة.")}</p>`;
-    const typing=TYPES.has(q.t);hinted(q);const inAr=q.t==="tm"&&S.lang==="ar",hintD=typing&&q.hint?`<div class="hintd" aria-label="${T("How long it is","طولها")}">${esc(plain(String(ansOf(q)).replace(/[.,!?…]/g,"").trim()).replace(/[^\s-]/g,"•").replace(/\s+/g,"\u2003"))}</div>`:"";
+    const typing=TYPES.has(q.t);hinted(q);const inAr=q.t==="tm"&&S.lang==="ar",hintD=typing&&q.hint?`<div class="hintd" aria-label="${T("How long it is","طولها")}">${esc(plain(String(ansOf(q)).replace(/[.,!?…]|[\u0640\u064B-\u065F\u0670]/g,"").trim()).replace(/[^\s-]/g,"•").replace(/\s+/g,"\u2003"))}</div>`:"";
     body=head+(["build","match","spell","tap"].includes(q.t)?`<div id="fb"></div>`:typing?`<input class="typein${q.t==="tm"?"":" ru"}" id="typein" lang="${q.t==="tm"?inAr?"ar":"en":"ru"}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${q.t==="tm"?T("In English","بالعربية"):T("Russian keyboard","لوحة المفاتيح الروسية")}">${hintD}<button type="button" class="btn primary wide" data-act="check">${T("Check","تحقّق")}</button><div id="fb"></div>`:`<div class="opts">${opts}</div><div id="fb"></div>`);
   }
   view.innerHTML=`<div class="drill"><div class="dtop"><button type="button" class="x" data-act="quit" aria-label="${T("Close","إغلاق")}">×</button>${Q.endless?`<button type="button" class="btn small finish" data-act="finish">${T("Finish","إنهاء")}</button>`:`<div class="meter"><i style="width:${pct}%"></i></div>`}${quietBtn()}</div>${body}${fbBox("q:"+Q.qid+":"+Q.i,qCtx(Q.i))}</div>`;
@@ -4060,7 +4102,7 @@ function stopAudio(){PLAYING=null;try{player.pause();player.removeAttribute("src
 function nextQ(){
   stopAudio();comeBack();topUp();
   if(Q.i+1>=Q.list.length){Q.finished=true;renderQ();return}
-  Q.i++;Q.answered=false;renderQ();autoPlay();
+  Q.i++;Q.answered=false;renderQ();window.scrollTo(0,0);autoPlay();
 }
 function renderEnd(){
   /* a step counts once its drill is finished, right or wrong (1.30): what was missed comes back in practice */
