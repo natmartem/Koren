@@ -56,7 +56,7 @@ const SCAN = () => {
   const shown = el => el.checkVisibility ? el.checkVisibility({ checkVisibilityCSS: true }) : el.offsetParent !== null;
   const W = innerWidth, H = innerHeight;
   const sel = "button, a[href], summary, select, textarea, input:not([type=hidden]):not([hidden]), label.btn";
-  const els = [...document.querySelectorAll(sel)].filter(e => shown(e) && !(e.tagName === "INPUT" && e.type === "file") && !e.closest("#ap"));
+  const els = [...document.querySelectorAll(sel)].filter(e => shown(e) && !(e.tagName === "INPUT" && e.type === "file") && !e.closest("#ap") && !e.closest("[inert]"));
   for (const el of els) {
     let r = el.getBoundingClientRect();
     if (r.width < 1 || r.height < 1) continue;
@@ -79,7 +79,7 @@ const SCAN = () => {
     if (!ok) out.push({ k: "tap", sig: sig(el) + "  ←  " + (hit ? sig(hit) : "nothing"), ex: `${desc(el)} is under ${desc(hit)}` });
     if (Math.min(r.width, r.height) < 24) out.push({ k: "small", sig: sig(el), ex: `${desc(el)} ${Math.round(r.width)}×${Math.round(r.height)}` });
   }
-  const scope = document.querySelector("#view") || document.body;
+  const sheet = document.querySelector("#sheet .sh"), scope = sheet || document.querySelector("#view") || document.body;
   const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
   const seen = new Set();
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
@@ -94,10 +94,11 @@ const SCAN = () => {
     if (tops.size >= words && box.width < 140 && (words >= 3 || box.width < 60)) { seen.add(el); out.push({ k: "squeeze", sig: sig(el), ex: `“${t.replace(/\s+/g, " ")}” in ${Math.round(box.width)} px, ${tops.size} lines` }); }
   }
   if (document.documentElement.scrollWidth > W + 1) out.push({ k: "overflow", sig: "page", ex: `page is ${document.documentElement.scrollWidth} px wide` });
+  if (sheet && sheet.scrollWidth > sheet.clientWidth + 1) out.push({ k: "overflow", sig: "sheet", ex: `a sheet is ${sheet.scrollWidth} px wide in ${sheet.clientWidth}` });
   const txt = document.body.innerText;
   const m = txt.match(/.{0,30}(\bundefined\b|\bNaN\b|\[object [A-Z]\w+\]|⟦|⟧).{0,30}/);
   if (m) out.push({ k: "text", sig: m[1], ex: m[0].replace(/\s+/g, " ") });
-  scrollTo(0, 0);
+  scrollTo(0, 0); if (sheet) sheet.scrollTop = 0;
   return out;
 };
 
@@ -154,9 +155,9 @@ async function session(width, lang, gender, stepsDone) {
   const go = js => page.evaluate(js);
   const hash = async h => { await go(`(()=>{Q=null;location.hash=${JSON.stringify(h)};render()})()`); };
 
-  for (const tab of ["#home", "#path", "#practice", "#songs", "#topics", "#principles", "#facts", "#more"]) {
+  for (const tab of ["#home", "#path", "#practice", "#songs", "#wiki", "#facts", "#more"]) {
     await hash(tab); await scan(page, `${label} · ${tab}`);
-    await go(`document.querySelectorAll("#view details").forEach(d=>d.open=true)`);
+    await go(`document.querySelectorAll("#view details, #sheet details").forEach(d=>d.open=true)`);
     await scan(page, `${label} · ${tab}, folds open`);
   }
   for (const st of ["repeat", "easy"]) {
@@ -164,7 +165,7 @@ async function session(width, lang, gender, stepsDone) {
     await scan(page, `${label} · listen, ${st}`);
   }
   /* search, on the Topics tab */
-  for (const q of ["сестр", "книга", "house", "дом", "ход"]) {
+  for (const q of ["сестр", "книга", "house", "дом", "ход", "тель"]) {
     const ok = await go(`(()=>{Q=null;location.hash="#topics";render();const i=document.querySelector("[data-search]");if(!i)return false;i.value=${JSON.stringify(q)};i.dispatchEvent(new Event("input",{bubbles:true}));return true})()`);
     if (ok) await scan(page, `${label} · search “${q}”`);
   }
@@ -200,11 +201,9 @@ async function session(width, lang, gender, stepsDone) {
     /* Drill this ending: words not met yet, to guess from the rule */
     const g = await go(`(()=>{Q=null;const pid=PR.find(p=>isEnding(p.id)&&guessQs(p.id,1).length);if(!pid)return false;startQ(guessQs(pid.id,2),"principle","ui-check");return true})()`);
     if (g) { await scan(page, `${label} · a guess in Drill this ending`); await go(ANSWER); await scan(page, `${label} · a guess, answered`); }
-    /* a drill per way (What you can do) and per root */
-    for (const f of ["m", "sp", "x", "fo"]) {
-      const ok = await go(`(()=>{Q=null;const l=practiceQs({way:${JSON.stringify(f)}},6);if(!l.length)return false;startQ(l,"practice","ui-check");return true})()`);
-      if (ok) { await scan(page, `${label} · drill the way ${f}`); await go(ANSWER); await scan(page, `${label} · drill the way ${f}, answered`); }
-    }
+    /* a drill per word part and per root */
+    const af = await go(`(()=>{const a=wd().affixes.find(a=>poolOf({affix:a.id}).size);if(!a)return "";Q=null;const l=practiceQs({affix:a.id},6);if(!l.length)return "";startQ(l,"practice","ui-check");return a.id})()`);
+    if (af) { await scan(page, `${label} · drill the part ${af}`); await go(ANSWER); await scan(page, `${label} · drill the part, answered`); }
     const rid = await go(`(()=>{const r=wd().roots.find(r=>rootMet(r).length);if(!r)return "";Q=null;const l=practiceQs({root:r.id},6);if(!l.length)return "";startQ(l,"practice","ui-check");return r.id})()`);
     if (rid) { await scan(page, `${label} · drill the root ${rid}`); await go(ANSWER); await scan(page, `${label} · drill the root, answered`); }
     /* Review: every question, unanswered and answered (matching, fading memories, a mix-up side by side, an ear pair) */
@@ -219,7 +218,7 @@ async function session(width, lang, gender, stepsDone) {
   /* wiki pages */
   const keys = await go(`(()=>{const k=[];
     Object.values(ITEMS).filter(x=>x.kind==="w").forEach(x=>k.push("#w/"+encodeURIComponent(x.key)));
-    PR.forEach(p=>k.push("#p/"+p.id));TOP.forEach(t=>k.push("#topic/"+t.id));
+    PR.forEach(p=>k.push("#p/"+p.id));wd().cards.forEach(c=>k.push("#p/"+c.id));wd().affixes.forEach(a=>k.push("#a/"+encodeURIComponent(a.id)));TOP.forEach(t=>k.push("#topic/"+t.id));
     wd().roots.forEach(r=>k.push("#root/"+encodeURIComponent(r.id)));
     [...wd().gloss.values()].forEach(g=>k.push("#f/"+encodeURIComponent(g.ru)));
     N.slice(0,30).forEach(n=>[n.acc,n.gen,n.pl].filter(Boolean).forEach(f=>{const it=ITEMS[wkey(n.nom)];if(it)k.push("#w/"+encodeURIComponent(it.key)+"/"+encodeURIComponent(f))}));
@@ -232,8 +231,19 @@ async function session(width, lang, gender, stepsDone) {
   }
   /* words tapped inside running text: the gloss under a line */
   await hash("#p/acc-fem");
-  const lw = await go(`(async()=>{const b=document.querySelector("[data-lw]");if(!b)return false;b.click();await new Promise(r=>setTimeout(r,300));return true})()`);
+  const lw = await go(`(async()=>{const b=document.querySelector("#sheet [data-lw]");if(!b)return false;b.click();await new Promise(r=>setTimeout(r,300));return true})()`);
   if (lw) await scan(page, `${label} · a tapped word's gloss`);
+  /* the sheet: opened over a drill it leaves the question as it was; Back goes one page at a time; × closes it whole */
+  const sheetSays = await go(`(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),bad=[];Q=null;location.hash="#wiki";await w(60);
+    const l=withK(KT(WORDS.slice(0,40).map(w=>w.key),[]),()=>[wordQ(WORDS[6],"pm"),wordQ(WORDS[7],"pm")]);startQ(l,"practice","ui-check");await w(80);
+    answer(String(ansOf(Q.list[0])));const was=document.querySelector("#view").innerHTML,i=Q.i;
+    location.hash="#w/"+encodeURIComponent(WORDS[6].key);await w(80);if(document.querySelector("#sheet").hidden)bad.push("a word page did not open as a sheet");
+    location.hash="#p/acc-fem";await w(80);const back=document.querySelector("#sheet [data-hback]");if(!back)bad.push("no way back inside the sheet");else{back.click();await w(120);if(!location.hash.startsWith("#w/"))bad.push("Back went to "+location.hash)}
+    location.hash="#topic/food";await w(80);document.querySelector("#sheet [data-shclose]").click();await w(150);
+    if(!document.querySelector("#sheet").hidden)bad.push("× left the sheet open");if(location.hash!=="#drill")bad.push("closing went to "+location.hash);
+    if(Q.i!==i||document.querySelector("#view").innerHTML!==was)bad.push("the question under the sheet changed");
+    if(document.querySelector("#view").inert)bad.push("the screen stayed locked");Q=null;return bad})()`);
+  sheetSays.forEach(m => add(label, [{ k: "error", sig: "sheet: " + m, ex: m }]));
   await page.close();
 }
 

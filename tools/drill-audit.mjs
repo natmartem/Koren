@@ -39,7 +39,8 @@ export function drillAudit() {
           Q.res[i]=ok;comeBack();topUp()}}catch(e){P.err.push("Practice: "+e.message)}}
       Q=null;STEPS.slice(0,${stage}).forEach(x=>{try{lessonQs(x).forEach(note)}catch(e){P.err.push("step "+x.id+": "+e.message)}});
       TOP.forEach(t=>{try{practiceQs({topic:t.id},15).forEach(note)}catch(e){P.err.push("topic "+t.id+": "+e.message)}});
-      WAYS.forEach(f=>{for(let i=0;i<4;i++)try{practiceQs({way:f},15).forEach(note)}catch(e){P.err.push("way "+f+": "+e.message)}});
+      wd().affixes.forEach(a=>{for(let i=0;i<2;i++)try{practiceQs({affix:a.id},15).forEach(note)}catch(e){P.err.push("part "+a.id+": "+e.message)}});
+      for(let i=0;i<8;i++)try{practiceQs(null,15).forEach(note)}catch(e){P.err.push("Practice: "+e.message)}
       PR.filter(p=>unlocked(p.id)).forEach(p=>{for(let i=0;i<3;i++)try{principleQs(p.id,8).forEach(note)}catch(e){P.err.push("rule "+p.id+": "+e.message)}});
       return JSON.stringify({K,P})})()`);
     const { K, P } = JSON.parse(r), name = stage === 999 ? "the whole path" : `step ${stage}`;

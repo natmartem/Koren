@@ -145,8 +145,6 @@ html[dir=rtl] .chev{transform:scaleX(-1)}
 .ways .later{color:var(--mute)}
 .fc small .lv{display:block;margin-top:2px}
 .optm{margin-top:8px}
-.famh{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.lirow.later .t{color:var(--mute)}
 .t.hb{font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .word{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
@@ -209,11 +207,17 @@ html[dir=rtl] .chev{transform:scaleX(-1)}
 .tl-t{display:flex;flex-direction:column;gap:1px;min-width:0;padding-top:4px}
 .tl-t .t{font-size:15px}.tl-t small{font-size:12.5px;color:var(--mute)}
 .tl.cur .tl-t .t{font-weight:700}
-.lirow{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
-.lirow .li{border-top:0;flex:1;min-width:0}
-.pbtn{flex-shrink:0;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--accent);display:grid;place-items:center}
-.pbtn svg{width:16px;height:16px}
 .wkjump{margin-top:12px;align-self:flex-start;width:max-content}
+#sheet{position:fixed;inset:0;z-index:20;background:rgba(8,8,10,.62)}
+#sheet .sh{position:absolute;inset:calc(34px + env(safe-area-inset-top,0px)) 0 0;max-width:720px;margin:0 auto;background:var(--bg);border-radius:18px 18px 0 0;border:1px solid var(--line);border-bottom:0;overflow:hidden auto;overscroll-behavior:contain}
+.shbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 8px 6px 16px;background:var(--bg);border-bottom:1px solid var(--line);min-height:48px}
+[dir=rtl] .shbar{padding:6px 16px 6px 8px}
+.shbar .back{padding:8px 0;font:inherit;font-weight:600;cursor:pointer;min-width:0;text-align:start}
+.shin{padding:14px 16px calc(32px + env(safe-area-inset-bottom,0px))}.shin>.kind{margin:0}.shin>h1{margin-top:2px}.shin>.card:first-child{margin-top:0}
+.shon,.shon body{overflow:hidden}
+.wkr{min-height:44px}.wkr .lv5{flex:none}.pill.later{opacity:.55}
+.tb{width:100%;border-collapse:collapse;font-size:15px}.tb th{font-weight:500;font-size:13px;color:var(--mute);text-align:start}.tb td,.tb th{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}.tb tr:last-child td{border-bottom:0}.tb td:first-child{color:var(--mute);font-size:14px}
+.wt>.wtr:first-child{border-top:0}.wt.pt .wtw{flex:1 1 56%}.wt.pt .wtm{flex:1 1 44%}.wt.pt .wtw .ru{font-size:16px;overflow-wrap:normal}span.say{white-space:nowrap}
 .wkh{font-size:19px;margin:22px 0 0;scroll-margin-top:70px}
 .qt{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);color:var(--mute);border-radius:999px;padding:4px 10px;font-size:13px;min-height:36px;flex-shrink:0}
 .qt svg{width:16px;height:16px}
@@ -352,6 +356,7 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
 <audio id="player" preload="none"></audio>
 <audio id="aplayer" preload="auto" playsinline></audio>
 <div class="mini" id="mini" hidden></div>
+<div id="sheet" hidden></div>
 <script src="course.js"></script>
 <script src="lyrics.js"></script>
 <script>
@@ -427,7 +432,7 @@ function build(){
     ["words","phrases","readings","facts","nouns","adjs","verbs"].forEach(k=>{(p[k]||[]).forEach(x=>c[k].push(x))});if(p.withForms)c.withForms.push(p.withForms);["arNouns","arAdjs","arVerbs"].forEach(k=>Object.assign(c[k],p[k]||{}));
     (p.songs||[]).forEach(x=>{const i=c.songs.findIndex(y=>y.id===x.id);if(i<0)c.songs.push(x);else c.songs[i]=x});
   });
-  TOP=c.topics;PR=c.principles;READS=c.readings;FACTS=c.facts;RAWW={roots:BASE.roots||[],syn:BASE.syn||[],gloss:BASE.gloss||{},situ:BASE.situ||[],replies:BASE.replies||[],bank:BASE.bank||[],noType:new Set(BASE.noType||[])};WD=null;TOPm={};PRm={};ITEMS={};PITEMS={};
+  TOP=c.topics;PR=c.principles;READS=c.readings;FACTS=c.facts;RAWW={roots:BASE.roots||[],syn:BASE.syn||[],gloss:BASE.gloss||{},situ:BASE.situ||[],replies:BASE.replies||[],bank:BASE.bank||[],noType:new Set(BASE.noType||[]),cards:BASE.cards||[],affixes:BASE.affixes||[]};WD=null;TOPm={};PRm={};ITEMS={};PITEMS={};
   SONGS=c.songs.filter(x=>x&&x.id&&Array.isArray(x.lessons));SONGm={};SONGS.forEach(x=>SONGm[x.id]=x);
   TOP.forEach(t=>TOPm[t.id]=t);PR.forEach(p=>PRm[p.id]=p);
   const mk=(a,kind)=>{const key=kind==="w"?wkey(a[0]):pkey(a[0]);
@@ -918,7 +923,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.33";
+const APP_VERSION="1.34";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -1484,7 +1489,7 @@ function stepName(x){
   if(x.k==="p"){const pt=partOf(x.pid,x.part);return pt?L(pt):L(PRm[x.pid])}
   const r=READS.find(y=>y.id===x.rid);return L(r);
 }
-function stepKind(x){return x.k==="t"?T("New words","كلمات جديدة"):x.k==="p"?T("Principle","مبدأ"):T("Reading","قراءة")}
+function stepKind(x){return x.k==="t"?T("New words","كلمات جديدة"):x.k==="p"?T("Rule","قاعدة"):T("Reading","قراءة")}
 function stepSub(x){
   if(x.k==="t")return x.words.slice(0,4).map(w=>plain(w.ru)).join(", ")+(x.words.length>4?"…":"");
   if(x.k==="p"){const pt=partOf(x.pid,x.part);return pt?T(`More on: ${L(PRm[x.pid])}`,`المزيد عن: ${L(PRm[x.pid])}`):L(PRm[x.pid].can)}
@@ -1531,6 +1536,7 @@ function poolOf(f){
   if(f.pid){items=items.filter(x=>x.ps.includes(f.pid));lines=[];pr=pr.filter(x=>x.pid===f.pid)}
   if(f.song){const ks=new Set(SONGm[f.song]?songItems(SONGm[f.song]).map(x=>x.key):[]);items=items.filter(x=>ks.has(x.key));lines=[];pr=pr.filter(x=>x.base&&ks.has(wkey(x.base)))}
   if(f.root){const r=wd().rootm[f.root],ks=new Set(r?rootKeys(r):[]);items=items.filter(x=>ks.has(x.key));lines=[];pr=pr.filter(x=>ks.has(x.key)||x.pid&&PRm[x.pid].drill==="pattern"&&ks.has((ITEMS[wkey(x.ru)]||{}).key))}
+  if(f.affix){const a=wd().afm[f.affix],ks=new Set(a?afKeys(a):[]);items=items.filter(x=>ks.has(x.key));lines=[];pr=pr.filter(x=>ks.has(x.key)||x.pid&&PRm[x.pid].drill==="pattern"&&ks.has((ITEMS[wkey(x.ru)]||{}).key))}
   if(f.topic){const al=new Set(alsoOf(f.topic).map(x=>x.key)),inT=x=>x&&(x.topic===f.topic||x.theme===f.topic||al.has(x.key));items=items.filter(inT);lines=lines.filter(x=>x.topic===f.topic);pr=pr.filter(x=>x.base&&inT(ITEMS[wkey(x.base)]))}
   return {items,lines,pr,size:items.length+lines.length+pr.length};
 }
@@ -1558,18 +1564,16 @@ function practiceQs0(f,n){
   const run=!f&&Q&&Q.endless&&!Q.finished?Q.list:[],near=new Set(run.slice(-12).flatMap(keysOf));kindsFrom(run.slice(-30));
   n=n||14;const U=units(f);if(!U.length)return [];
   /* a mix: forms at most about 40% of a round, stress at most two */
-  const way=f&&f.way,inWay=(u,r)=>u.o.find(o=>rowOf(u.k,o)===r),q=[],used=new Set(near),cap=way?{F:n,x:n}:{F:Math.ceil(n*.4),x:2},cnt={F:0,x:0};
+  const inWay=(u,r)=>u.o.find(o=>rowOf(u.k,o)===r),q=[],used=new Set(near),cap={F:Math.ceil(n*.4),x:2},cnt={F:0,x:0};
   const take=(u,fw)=>{if(!u||used.has(u.k))return false;const f2=fw||u.w.f,isF=u.k.startsWith("F:");if(isF&&cnt.F>=cap.F||f2==="x"&&cnt.x>=cap.x)return false;
     let z=u.ask(fw);
     /* a kind already asked three times this round waits: another way of the same word, or another word */
-    const full=z=>q.filter(y=>y.t===z.t).length>=(z.t==="pm"?2:3);if(z&&!way&&full(z)&&!fw)z=u.o.filter(o=>o!==u.w.f).map(o=>u.ask(o)).find(y=>y&&!full(y))||null;
+    const full=z=>q.filter(y=>y.t===z.t).length>=(z.t==="pm"?2:3);if(z&&full(z)&&!fw)z=u.o.filter(o=>o!==u.w.f).map(o=>u.ask(o)).find(y=>y&&!full(y))||null;
     if(!z||(!f&&full(z)))return false;used.add(u.k);KUSE[z.t]=(KUSE[z.t]||0)+1;q.push(z);if(isF)cnt.F++;if(f2==="x")cnt.x++;return true};
-  /* weakest first: in a way's own drill, weakest in that way */
-  const wr=u=>{if(!way)return u.w.s;const c=clGet(u.k,way);return c?c[0]+(c[3].endsWith("0")?-.5:0):-1};
-  const byWeak=shuffle(U).sort((a,b)=>wr(a)-wr(b));
+  const byWeak=shuffle(U).sort((a,b)=>a.w.s-b.w.s);
   const mr=u=>{const r=fxRec(u.k,"m");return r==null?0:r};
   const words=U.filter(u=>u.it&&u.it.kind==="w").sort((a,b)=>mr(a)-mr(b));
-  const mq=words.length>=4&&(!way||way==="m")&&!KUSE.match?matchQ(shuffle(words.slice(0,6)).slice(0,4).map(u=>u.it)):null;
+  const mq=words.length>=4&&!KUSE.match?matchQ(shuffle(words.slice(0,6)).slice(0,4).map(u=>u.it)):null;
   if(mq)mq.items.forEach(it=>used.add(it.key));
   const extra=[],forms=()=>[...q,...extra].filter(z=>z.t==="form").length;
   if(!f){
@@ -1601,11 +1605,10 @@ function practiceQs0(f,n){
       const a=two[0]();if(a)extra.push(a);if(two[1]&&(!a||recentRate()>PACE_HARDER)){const b=two[1]();if(b)extra.push(b)}}
   }else{
     /* a topic, a principle or a song: weakest first; on a topic, about half the questions ask what holds it back */
-    const hb=f.way||(f.topic?heldBack(topicWays(f.topic)):"");
-    if(hb)byWeak.filter(u=>inWay(u,hb)).slice(0,f.way?n:Math.floor(n/2)).forEach(u=>take(u,inWay(u,hb)));
-    if(!f.way)byWeak.forEach(u=>{if(q.length<n-(mq?1:0))take(u)});
+    const hb=f.topic?heldBack(topicWays(f.topic)):"";
+    if(hb)byWeak.filter(u=>inWay(u,hb)).slice(0,Math.floor(n/2)).forEach(u=>take(u,inWay(u,hb)));
+    byWeak.forEach(u=>{if(q.length<n-(mq?1:0))take(u)});
     if(f.pid)extra.push(...mixQs(1,f.pid));
-    if(f.way==="h"){const e=earQ();if(e)extra.push(e)}
   }
   const rest=q.slice(0,Math.max(0,n-extra.length-(mq?1:0)));
   return spread([...(mq?[mq]:[]),...shuffle([...rest,...extra])],run.length?run[run.length-1].t:"");
@@ -1673,12 +1676,17 @@ const nextPrinciple=()=>{const x=STEPS.find(y=>y.k==="p"&&!stepDone(y));return x
 /* ================= text helpers ================= */
 const SAYICON=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
 const md=s=>String(s||"").replace(/\{([^}]+)\}/g,(m,x)=>/^-|-$|^[^а-яё]*$/i.test(plain(x).trim())?`<span class="say">${esc(x)}</span>`:`<button type="button" class="say" data-say="${esc(plain(x))}" aria-label="${T("Play","تشغيل")}">${esc(x)}${SAYICON}</button>`).replace(/<ar>/g,'<span class="ar">').replace(/<\/ar>/g,"</span>");
-const L=o=>o?(S.lang==="ar"?o.ar:o.en):"";
+/* in an Arabic line a word part keeps its hyphen on its own side: -ист, в- */
+const partHy=s=>typeof s==="string"&&s.includes("-")?s.replace(/(^|[^A-Za-zА-Яа-яЁё\u0301{])-(?=[A-Za-zА-Яа-яЁё])/g,"$1\u200e-").replace(/([A-Za-zА-Яа-яЁё\u0301])-(?![A-Za-zА-Яа-яЁё}])/g,"$1-\u200e"):s;
+const L=o=>o?(S.lang==="ar"?partHy(o.ar):o.en):"";
 const tname=id=>TOPm[id]?L(TOPm[id]):id;
-const pname=id=>{const [p,pt]=id.split(":");if(!PRm[p])return id;const x=partOf(p,pt);return x?L(x):L(PRm[p])};
+/* a rule's card: its own, or the one it shares (the two object rules) */
+const cardId=p=>{const c=wd().cardm[p];return c?c.id:p};
+const cardPids=id=>{const c=wd().cardm[id];return c?c.of:PRm[id]?[id]:[]};
+const pname=id=>{const [p,pt]=id.split(":");if(!PRm[p])return id;const x=partOf(p,pt);return x?L(x):L(wd().cardm[p]||PRm[p])};
 const kindName=k=>k==="grammar"?T("Grammar","القواعد"):k==="words"?T("Word building","بناء الكلمات"):T("Sound and script","الأصوات والكتابة");
 const CHEV=`<svg class="chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const pchips=ps=>ps.length?`<div class="chips">${ps.map(p=>`<a class="pill root" href="#p/${esc(p.split(":")[0])}">${esc(pname(p))}</a>`).join("")}</div>`:"";
+const pchips=ps=>{const xs=[...new Map(ps.map(p=>[pname(p),p])).values()];return xs.length?`<div class="chips">${xs.map(p=>`<a class="pill root" href="#p/${esc(cardId(p.split(":")[0]))}">${esc(pname(p))}</a>`).join("")}</div>`:""};
 function wordRow(it){ /* words not met yet are grey: everything opens, nothing is locked */
   return `<div class="word${seenOrDrilled(it)?"":" later"}">${spk(it.key,it.ru)}<button type="button" class="reveal" data-reveal><span class="w ru">${RUw(it)}</span><span class="m" hidden>${M(it)}</span></button>${enSp(it.en)}${it.kind==="w"?`<a class="wlink" href="#w/${encodeURIComponent(it.key)}" aria-label="${T("Word page","صفحة الكلمة")}">${CHEV}</a>`:""}</div>`;
 }
@@ -1703,7 +1711,7 @@ function wordHit(key){
   const fs=formsOf(key);return text=>tk(text).some(t=>fs.has(tn(t)));
 }
 const pshort=tag=>pname(tag).split(/:\s/)[0];
-const cardLink=tag=>`<a class="clink" href="#p/${esc(tag.split(":")[0])}">${esc(pshort(tag))} ›</a>`;
+const cardLink=tag=>`<a class="clink" href="#p/${esc(cardId(tag.split(":")[0]))}">${esc(pshort(tag))} ›</a>`;
 /* running Russian, each word tappable (meaning + its page), the line's meaning behind a tap */
 function wkWords(ru,hit){return String(ru).split(/(\s+)/).map(tok=>!tok.trim()||!/[А-Яа-яЁё]/.test(tok)?esc(tok):`<button type="button" class="lw${knownTok(tok)?" kn":""}${hit&&hit(tok)?" hit":""}" data-lw="${esc(tok)}">${esc(tok)}</button>`).join("")}
 function wkLine(ru,mean,pk,hit){
@@ -1733,7 +1741,7 @@ const topicFacts=id=>{const ws=[...wordsOf(id),...alsoOf(id)],on=new Set(ws.map(
   return [...factsBy(f=>wList(f.t).includes(id)),...factsBy(f=>!wList(f.t).includes(id)&&wList(f.w).some(w=>factKeys(w).some(k=>on.has(k))))]};
 function factLinks(f){
   const out=[];wList(f.w).forEach(w=>{const k=factKeys(w)[0];out.push([k&&k.startsWith("W:")?"#w/"+encodeURIComponent(k):"#f/"+encodeURIComponent(plain(w)),`<span class="ru">${esc(w)}</span>`])});
-  wList(f.p).forEach(p=>{const id=p.split(":")[0];if(PRm[id])out.push(["#p/"+id,esc(pshort(p))])});
+  wList(f.p).forEach(p=>{const id=p.split(":")[0];if(PRm[id]&&!out.some(x=>x[0]==="#p/"+cardId(id)))out.push(["#p/"+cardId(id),esc(pshort(p))])});
   wList(f.t).forEach(t=>{if(TOPm[t])out.push(["#topic/"+t,esc(tname(t))])});
   wList(f.r).forEach(r=>{const x=READS.find(y=>y.id===r);if(x)out.push(["#r/"+r,esc(L(x))])});
   wList(f.s).forEach(id=>{if(SONGm[id])out.push(["#song/"+id,esc(SONGm[id].ru)])});
@@ -1741,7 +1749,7 @@ function factLinks(f){
 }
 function vFacts(){
   const open=FACTS.filter(factOpen);
-  return `${wkBack("#topics",T("Wiki","الموسوعة"))}<h1>${T("Fun facts","حقائق ممتعة")}</h1>
+  return `<h1>${T("Fun facts","حقائق ممتعة")}</h1>
   ${open.length?Object.keys(FACTK).map(k=>{const fs=open.filter(f=>f.k===k);return fs.length?`<details class="card factfold"><summary>${FACTK[k][0]} ${T(FACTK[k][1][0],FACTK[k][1][1])}</summary>${fs.map(f=>factBox(f,1)).join("")}</details>`:""}).join("")
     :`<p class="lead">${T("Facts open along the path, with the words and rules they belong to.","تنفتح الحقائق على طول المسار، مع الكلمات والقواعد التي تخصّها.")}</p>`}`;
 }
@@ -1764,13 +1772,22 @@ function songsCard(hits,label,hit){
 }
 const factsCard=fs=>fs.length?`<div class="card"><span class="label">${T("Did you know","هل تعرف⟦ين|⟧")}</span>${fs.slice(0,3).map(f=>factBox(f)).join("")}${fs.length>3?`<details class="fb-list"><summary>${T("More facts","حقائق أخرى")}</summary>${fs.slice(3).map(f=>factBox(f)).join("")}</details>`:""}</div>`:"";
 /* ---------- the trail: Back goes to the page you came from ---------- */
-let TRAIL=[location.hash||"#home"];
-const WIKIV=new Set(["w","p","song","topic","r","root","f","facts"]);
-function trailPush(){const h=location.hash||"#home";if(TRAIL.length>1&&TRAIL[TRAIL.length-2]===h)TRAIL.pop();else if(TRAIL[TRAIL.length-1]!==h)TRAIL.push(h);if(TRAIL.length>60)TRAIL.shift()}
+/* Every entry of the browser's history carries its number (history.state.n), so TRAIL is exactly what Back will walk through. */
+let HS={},HN=(history.state&&history.state.n)||0,TRAIL=[];
+const SHEETV=new Set(["w","p","topic","root","a","f","facts"]);
+const viewOf=h=>String(h||"").replace(/^#/,"").split("/")[0];
+try{history.replaceState({n:HN},"")}catch(e){}
+HS[HN]=location.hash||"#home";TRAIL=[HS[HN]];
+function trailPush(){
+  const st=history.state,h=location.hash||"#home";
+  if(st&&st.n!=null)HN=st.n;else{HN++;try{history.replaceState({n:HN},"")}catch(e){}Object.keys(HS).forEach(k=>{if(+k>HN)delete HS[k]})}
+  HS[HN]=h;TRAIL=[h];for(let k=HN-1;k>=0&&HS[k]!=null&&TRAIL.length<60;k--)TRAIL.unshift(HS[k]);
+}
 function trailName(h){
   const [v,a]=h.slice(1).split("/"),arg=decodeURIComponent(a||"");
   if(v==="w"&&ITEMS[arg])return plain(ITEMS[arg].ru);
-  if(v==="p"&&PRm[arg])return pshort(arg);
+  if(v==="p"&&cardPids(arg).length)return pshort(cardPids(arg)[0]);
+  if(v==="a"&&wd().afm[arg])return arg;
   if(v==="song"&&SONGm[arg])return plain(SONGm[arg].ru);
   if(v==="topic"&&TOPm[arg])return tname(arg);
   if(v==="root"&&wd().rootm[arg])return arg;
@@ -1779,11 +1796,43 @@ function trailName(h){
   if(v==="r"){const r=READS.find(x=>x.id===arg);if(r)return L(r)}
   return T("Back","رجوع");
 }
+/* pages that are screens of their own (a song): back to the wiki page it was opened from, else to its tab */
 function wkBack(href,label){
-  const prev=TRAIL.length>1?TRAIL[TRAIL.length-2]:"",v=prev.slice(1).split("/")[0];
-  if(prev&&WIKIV.has(v))return `<a class="back" href="${esc(prev)}" data-hback>← ${esc(trailName(prev))}</a>`;
+  const prev=TRAIL.length>1?TRAIL[TRAIL.length-2]:"";
+  if(prev&&SHEETV.has(viewOf(prev)))return `<a class="back" href="${esc(prev)}" data-hback>← <bdi>${esc(trailName(prev))}</bdi></a>`;
   return `<a class="back" href="${esc(href)}">← ${esc(label)}</a>`;
 }
+/* ================= the sheet (1.34, after Jidr) =================
+   Every wiki page opens as a sheet over whatever screen she is on: a drill, a song, the path. The screen under it stays as it was,
+   question and answer included. The sheet has its own way back, one page at a time, and × closes it whole. Addresses are as before. */
+let LASTB="#home",VIEWH=null,VIEWQ=null,SHPOS={};
+const sheetOn=()=>!$("#sheet").hidden;
+function sheetHtml(h){
+  const [v,a,sub]=h.slice(1).split("/"),arg=decodeURIComponent(a||"");
+  if(v==="w"&&ITEMS[arg])return vWord(arg,sub?decodeURIComponent(sub):"");
+  if(v==="p"&&cardPids(arg).length)return vPrinciple(arg);
+  if(v==="topic"&&TOPm[arg])return vTopic(arg);
+  if(v==="root"&&wd().rootm[arg])return vRoot(arg);
+  if(v==="a"&&wd().afm[arg])return vAffix(arg);
+  if(v==="f"&&arg)return vForm(arg);
+  if(v==="facts")return vFacts();
+  return "";
+}
+function drawSheet(html){
+  const el=$("#sheet"),on=!!html;el.hidden=!on;document.documentElement.classList.toggle("shon",on);
+  ["header.top","#view","#tabs","#mini"].forEach(x=>{const n=$(x);if(n)n.inert=on});
+  if(!on){el.innerHTML="";return}
+  const prev=TRAIL.length>1?TRAIL[TRAIL.length-2]:"",up=prev&&SHEETV.has(viewOf(prev));
+  el.innerHTML=`<div class="sh" role="dialog" aria-modal="true"><div class="shbar">${up?`<button type="button" class="back" data-hback>← <bdi>${esc(trailName(prev))}</bdi></button>`:"<span></span>"}<button type="button" class="x" data-shclose aria-label="${T("Close","إغلاق")}">×</button></div><div class="shin">${html}</div></div>`;
+  el.firstChild.scrollTop=SHPOS[HN]||0;
+}
+function closeSheet(){
+  let k=HN;while(HS[k]!=null&&SHEETV.has(viewOf(HS[k])))k--;
+  if(HS[k]!=null&&k>=0)history.go(k-HN);else location.hash=Q&&VIEWH==="#drill"?"#drill":LASTB;
+}
+document.addEventListener("scroll",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("sh"))SHPOS[HN]=t.scrollTop},true);
+document.addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.closest("[data-shclose]"))closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheetOn())closeSheet()});
 /* ---------- word pages ---------- */
 /* ---------- wiki helpers: roots, little words, close meanings, twins, mix-ups, search ---------- */
 function wd(){
@@ -1798,7 +1847,11 @@ function wd(){
   /* gender twins from the meanings: “friend (woman)” and “friend (man)” */
   const twins=new Map(),PAIR={woman:"man",girl:"boy",female:"male"},bt=w=>{const m=/^(.*?) \((woman|man|girl|boy|female|male)\b/.exec(w.en||"");return m?[m[1],m[2]]:null};
   WORDS.forEach(a=>{const x=bt(a);if(!x||!PAIR[x[1]])return;const b=WORDS.find(y=>{const z=bt(y);return z&&z[0]===x[0]&&z[1]===PAIR[x[1]]});if(b){twins.set(a.key,{w:b,fem:false});twins.set(b.key,{w:a,fem:true})}});
-  WD={roots,rootm:Object.fromEntries(roots.map(r=>[r.id,r])),rootOf,gloss,syn,twins,patItems,lookup};return WD;
+    /* rules that share a card; prefixes and suffixes with their words */
+  const cards=(RAWW.cards||[]).filter(c=>c.of.every(p=>PRm[p])),cardm={};cards.forEach(c=>{cardm[c.id]=c;c.of.forEach(p=>cardm[p]=c)});
+  const affixes=(RAWW.affixes||[]).map(a=>Object.assign({},a,{list:wList(a.words).map(ru=>Object.assign({ru,en:"",ar:""},lookup(ru)||{}))})),afm=Object.fromEntries(affixes.map(a=>[a.id,a])),afOf=new Map();
+  affixes.forEach(a=>a.list.forEach(x=>{const k=tn(plain(x.ru));if(!afOf.has(k))afOf.set(k,[]);afOf.get(k).push(a)}));
+  WD={cards,cardm,affixes,afm,afOf,roots,rootm:Object.fromEntries(roots.map(r=>[r.id,r])),rootOf,gloss,syn,twins,patItems,lookup};return WD;
 }
 const rootOfWord=ru=>wd().rootOf.get(tn(plain(ru)))||null;
 const rootPill=r=>r?`<a class="pill root" href="#root/${encodeURIComponent(r.id)}">${T("Root","الجذر")} <span class="ru">${esc(r.id)}</span></a>`:"";
@@ -1834,7 +1887,8 @@ function searchHtml(q){
   const n=sNorm(q).trim();if(!n||(n.length<2&&!/[а-яё]/.test(n)))return "";
   const has=v=>sNorm(v).includes(n),W=wd(),row=(href,t,sub,ru)=>`<a class="li" href="${href}"><div class="grow"><div class="t${ru?" ru":""}">${t}</div>${sub?`<div class="s">${sub}</div>`:""}</div>${CHEV}</a>`;
   const out=[];
-  PR.filter(p=>has(p.en)||has(p.ar)||has(L(p.can))).slice(0,5).forEach(p=>out.push(row("#p/"+esc(p.id),esc(L(p)),T("Principle","مبدأ"))));
+  [...new Set(PR.filter(p=>has(p.en)||has(p.ar)||has(L(p.can))||has(pname(p.id))).map(p=>cardId(p.id)))].slice(0,5).forEach(c=>out.push(row("#p/"+esc(c),esc(pname(cardPids(c)[0])),T("Rule","قاعدة"))));
+  W.affixes.filter(a=>has(a.id.replace(/-/g,""))&&n.length<=a.id.length+1||has(a.en)||has(a.ar)).slice(0,4).forEach(a=>out.push(row("#a/"+encodeURIComponent(a.id),`<span class="ru">${esc(a.id)}</span>`,esc(L(a)))));
   TOP.filter(t=>has(t.en)||has(t.ar)).slice(0,4).forEach(t=>out.push(row("#topic/"+esc(t.id),esc(L(t)),T("Topic","موضوع"))));
   W.roots.filter(r=>has(r.id)||has(r.en)||has(r.ar)).slice(0,4).forEach(r=>out.push(row("#root/"+encodeURIComponent(r.id),`<span class="ru rt">${esc(r.id)}</span>`,T("Root","جذر")+" · "+esc(L(r)))));
   WORDS.filter(w=>has(w.ru)||has(w.en)||has(w.ar)).sort((a,b)=>(sNorm(a.ru).startsWith(n)?0:1)-(sNorm(b.ru).startsWith(n)?0:1)).slice(0,12).forEach(w=>out.push(row("#w/"+encodeURIComponent(w.key),RUw(w),M(w)+(w.topic?" · "+esc(tname(w.topic)):""),true)));
@@ -1848,21 +1902,40 @@ const searchBox=()=>`<input type="search" class="search" data-search placeholder
 /* ---------- a root's page: every real word it makes, prefix, root and ending in colour; its level comes from the
    memories of the words learnt so far, and "Drill this root" asks just those ---------- */
 function vRoot(id){
-  const W=wd(),r=W.rootm[id];if(!r)return vPrinciples();
+  const W=wd(),r=W.rootm[id];if(!r)return "";
   const pids=[...new Set(r.list.flatMap(x=>x.it?x.it.ps.map(p=>p.split(":")[0]):x.pid?[x.pid]:[]))].filter(p=>PRm[p]&&PRm[p].kind==="words");
-  const known=x=>x.it?!!seenOrDrilled(x.it):!!(x.pid&&unlocked(x.pid));
-  const row=x=>`<div class="word${known(x)?"":" later"}">${spk(x.it?x.it.key:x.akey||wkey(x.ru),x.ru)}<button type="button" class="reveal" data-reveal><span class="w ru">${segHtml(x)}</span><span class="m" hidden>${esc(S.lang==="ar"?x.ar:x.en)}</span></button>${x.it?`<a class="wlink" href="#w/${encodeURIComponent(x.it.key)}" aria-label="${T("Word page","صفحة الكلمة")}">${CHEV}</a>`:""}</div>`;
   const groups=[];r.list.forEach(x=>{let g=groups.find(y=>y.pre===tn(plain(x.pre)));if(!g)groups.push(g={pre:tn(plain(x.pre)),xs:[]});g.xs.push(x)});
   groups.sort((a,b)=>(a.pre?1:0)-(b.pre?1:0));
-  return `${wkBack("#principles",T("Wiki","الموسوعة"))}
-  <p class="kind" style="margin-top:10px">${T("Root","جذر")}</p><h1 style="margin-top:2px"><span class="ru rt">${esc(r.id)}</span> · ${esc(L(r))}</h1>
+  const parts=[...new Set(r.list.flatMap(x=>wd().afOf.get(tn(plain(x.ru)))||[]))].sort((a,b)=>b.id.endsWith("-")-a.id.endsWith("-"));
+  return `<p class="kind">${T("Root","جذر")}</p><h1 style="margin-top:2px"><span class="ru rt">${esc(r.id)}</span> · ${esc(L(r))}</h1>
   ${(()=>{const met=rootMet(r).length,lv=rootLv(r);return `<div class="card"><p class="count" style="margin:0">${lv!=null?lvPill(lv)+" · ":""}${T(`${met} of ${r.list.length} words learnt`,`تعلّمت⟦ِ|⟧ ${met} من ${r.list.length} كلمة`)}</p>${met?`<button type="button" class="btn primary wide" data-act="practice" data-root="${esc(r.id)}">${PLAYI.replace('width="30" height="30"','width="16" height="16"')} ${T("Drill this root","تدرّب⟦ي|⟧ على هذا الجذر")}</button>`:""}</div>`})()}
-  <p class="count">${T("Prefix","السابقة")} <bdi class="pre ru" dir="ltr">в-</bdi> · ${T("root","الجذر")} <bdi class="rt ru" dir="ltr">${esc(r.id)}</bdi> · ${T("ending","النهاية")} <bdi class="end ru" dir="ltr">-ить</bdi></p>
   ${r.note?`<div class="card body"><p>${md(L(r.note))}</p></div>`:""}
-  <div class="card"><span class="label">${T(`Words from this root: ${r.list.length}`,`كلمات من هذا الجذر: ${r.list.length}`)}</span><span class="tap-hint">${T("Tap a word for its meaning; words you haven't met yet are grey.","اضغط⟦ي|⟧ على كلمة لتر⟦ي|ى⟧ معناها؛ الكلمات التي لم ⟦تقابليها|تقابلها⟧ بعد رمادية.")}</span>${groups.map(g=>`${g.pre&&groups.length>1?`<span class="label" style="margin-top:6px"><bdi class="pre ru" dir="ltr">${esc(g.pre)}-</bdi></span>`:""}<div>${g.xs.map(row).join("")}</div>`).join("")}</div>
+  <div class="card"><div class="wt pt">${groups.map(g=>`${g.pre&&groups.length>1?`<div class="wtg"><bdi class="pre ru" dir="ltr">${esc(g.pre)}-</bdi></div>`:""}${g.xs.map(x=>afRow(x,segHtml(x))).join("")}`).join("")}</div></div>
+  ${parts.length?`<div class="card"><span class="label">${T("Its parts","أجزاؤه")}</span><div class="chips">${parts.map(a=>`<a class="pill" href="#a/${encodeURIComponent(a.id)}"><bdi class="ru ${a.id.endsWith("-")?"pre":"end"}" dir="ltr">${esc(a.id)}</bdi> ${esc(L(a))}</a>`).join("")}</div></div>`:""}
   ${pids.length?`<div class="card"><span class="label">${T("Cards that explain it","البطاقات التي تشرحه")}</span>${pchips(pids)}</div>`:""}
   <div class="card"><span class="label">${T("Other roots","جذور أخرى")}</span><div class="chips">${W.roots.filter(x=>x!==r).map(rootPill).join("")}</div></div>
   ${fbBox("root:"+id,()=>({kind:"root",src:`Root page “${id}”`}))}`;
+}
+/* a word in a table of parts: its parts in colour, the meaning in view, its own page behind it; grey until met */
+const afMet=x=>x.it?!!seenOrDrilled(x.it):!!(x.pid&&unlocked(x.pid));
+const afRow=(x,html)=>`<div class="wtr${afMet(x)?"":" later"}"><span class="wtw">${spk1(x.it?x.it.key:x.akey||wkey(x.ru),x.ru)}<a class="ru" href="${x.it?"#w/"+encodeURIComponent(x.it.key):"#f/"+encodeURIComponent(x.ru)}">${html}</a></span><span class="wtm">${esc(S.lang==="ar"?x.ar:x.en)}</span></div>`;
+/* a prefix or a suffix: what it does to a word, and every word that has it */
+function afSplit(ru,a){
+  const n=[a.id,a.also].filter(Boolean).map(x=>x.replace(/-/g,"")).sort((x,y)=>y.length-x.length),ch=[...ru],pre=a.id.endsWith("-");
+  const k=n.find(x=>pre?plain(ru).toLowerCase().startsWith(x):plain(ru).toLowerCase().endsWith(x));if(!k)return esc(ru);
+  let i=pre?0:ch.length,c=0;while(c<k.length){if(pre){if(ch[i]!=="́")c++;i++}else{i--;if(ch[i]!=="́")c++}}
+  if(pre&&ch[i]==="́")i++;
+  return pre?`<span class="pre">${esc(ch.slice(0,i).join(""))}</span>${esc(ch.slice(i).join(""))}`:`${esc(ch.slice(0,i).join(""))}<span class="end">${esc(ch.slice(i).join(""))}</span>`;
+}
+const afKeys=a=>a.list.map(x=>x.it?x.it.key:x.pid?((PRm[x.pid].list.find(y=>tn(plain(y.ru))===tn(plain(x.ru)))||{}).key||""):"").filter(Boolean);
+function vAffix(id){
+  const a=wd().afm[id],pre=id.endsWith("-"),lv=groupLv(afKeys(a).map(keyLv)),can=poolOf({affix:id}).size,xs=[...a.list.filter(afMet),...a.list.filter(x=>!afMet(x))];
+  const rts=wd().roots.filter(r=>r.list.some(x=>a.list.some(y=>tn(plain(y.ru))===tn(plain(x.ru)))));
+  return `<p class="kind">${pre?T("Prefix","سابقة"):T("Suffix","لاحقة")}</p><h1><bdi class="ru ${pre?"pre":"end"}" dir="ltr">${esc(id)}</bdi>${a.also?` <bdi class="ru end" dir="ltr">${esc(a.also)}</bdi>`:""} · ${esc(L(a))}</h1>
+  <div class="card body"><p>${md(L(a.note))}</p>${lv!=null?`<div class="row">${lvPill(lv)}</div>`:""}${can?`<button type="button" class="btn primary wide" data-act="practice" data-affix="${esc(id)}">${T("Practise these words","تدرّب⟦ي|⟧ على هذه الكلمات")}</button>`:""}</div>
+  <div class="card"><div class="wt pt">${xs.map(x=>afRow(x,afSplit(x.ru,a))).join("")}</div></div>
+  ${a.ps||rts.length?`<div class="card"><div class="chips">${a.ps?`<a class="pill root" href="#p/${esc(cardId(a.ps))}">${esc(pname(a.ps))}</a>`:""}${rts.map(rootPill).join("")}</div></div>`:""}
+  ${fbBox("a:"+id,()=>({kind:"root",src:`Word part “${id}”`}))}`;
 }
 /* ---------- a page for a word met only inside phrases, readings or card examples (в, мой, зову́т…), so no word is a dead end ---------- */
 function vForm(raw){
@@ -1876,11 +1949,10 @@ function vForm(raw){
   const hit=text=>tk(text).some(t=>tn(t)===n),tokHit=tok=>tn(plain(tok).replace(/^[^а-яё]+|[^а-яё-]+$/gi,""))===n;
   const phr=PHRASES.filter(x=>!isSongWord(x)&&hit(x.ru)),reads=READS.map(r=>({r,l:r.lines.find(l=>hit(l[0]))})).filter(x=>x.l),songs=songHits(hit);
   const facts=factsBy(f=>wList(f.w).some(w=>tn(plain(w))===n));
-  return `${wkBack("#topics",T("Wiki","الموسوعة"))}
-  <div class="card"><div class="word" style="border-top:0">${spk(wkey(ru),ru)}<button type="button" class="reveal" data-reveal><span class="w ru" style="font-size:30px">${esc(ru)}</span><span class="m" hidden>${esc(mean)||T("Not in the course's word lists.","ليست في قوائم كلمات الدورة.")}</span></button></div>
+  return `<div class="card"><div class="word" style="border-top:0">${spk(wkey(ru),ru)}<button type="button" class="reveal" data-reveal><span class="w ru" style="font-size:30px">${esc(ru)}</span><span class="m" hidden>${esc(mean)||T("Not in the course's word lists.","ليست في قوائم كلمات الدورة.")}</span></button></div>
    <span class="tap-hint">${T("Tap the word to see its meaning.","اضغط⟦ي|⟧ على الكلمة لتر⟦ي|ى⟧ معناها.")}</span>
    <p class="count">${T("A little word you meet inside phrases and sentences.","كلمة صغيرة ⟦تقابلينها|تقابلها⟧ داخل العبارات والجمل.")}</p>
-   ${cards.length||rootOfWord(ru)?`<div class="chips">${cards.map(t=>`<a class="pill root" href="#p/${esc(t.split(":")[0])}">${esc(pname(t))}</a>`).join("")}${rootPill(rootOfWord(ru))}</div>`:""}</div>
+   ${cards.length||rootOfWord(ru)?`<div class="chips">${cards.map(t=>`<a class="pill root" href="#p/${esc(cardId(t.split(":")[0]))}">${esc(pname(t))}</a>`).join("")}${rootPill(rootOfWord(ru))}${(W.afOf.get(n)||[]).map(afPill).join("")}</div>`:""}</div>
   ${songsCard(songs,T("In songs and poems","في الأغاني والقصائد"),tokHit)}
   ${factsCard(facts)}
   ${phr.length?`<div class="card"><span class="label">${T("In phrases","في عبارات")}</span><div class="reading">${phr.slice(0,6).map(x=>wkLine(x.ru,M(x),x.key,tokHit)).join("")}</div></div>`:""}
@@ -1918,14 +1990,14 @@ function vWord(key,form){
   const fn=form?tn(plain(form)):"",fEq=f=>{const x=tn(plain(f));return x===fn||x.split(/\s+/).pop()===fn},tapped=fn&&fn!==pl?rows.find(r=>r[1]&&fEq(r[1])):null;
   /* 1.23, after Jidr: forms in a compact grid (tap one to hear it), the tapped form outlined; the cards that explain
      the endings are listed once, by their full names, under How it works, not as a chip on every row */
-  const formRow=([lab,f,,c])=>{if(!f)return "";const me=!!tapped&&tapped[1]===f,own=ITEMS[wkey(f)],link=own&&own.key!==key&&own.kind==="w",fk=fkOf(c),fl=fk?wayLv(fk,"fo"):null;
-    return `<div class="fc${me?" me":""}"><button type="button" class="fcp ru" data-play="${esc(wkey(f))}" data-text="${esc(plain(f))}">${endHtml(f,rows[0][1])}</button><small>${esc(lab)}${link?` · <a href="#w/${encodeURIComponent(own.key)}">${T("its page","صفحتها")} ›</a>`:""}${fl!=null?lvPill(fl):""}</small></div>`};
+  /* the name of a form leads to the rule that makes it */
+  const formRow=([lab,f,tag,c])=>{if(!f)return "";const me=!!tapped&&tapped[1]===f,own=ITEMS[wkey(f)],link=own&&own.key!==key&&own.kind==="w",fk=fkOf(c),fl=fk?wayLv(fk,"fo"):null;
+    return `<div class="fc${me?" me":""}"><button type="button" class="fcp ru" data-play="${esc(wkey(f))}" data-text="${esc(plain(f))}">${endHtml(f,rows[0][1])}</button><small>${tag?`<a href="#p/${esc(cardId(tag.split(":")[0]))}">${esc(lab)}</a>`:esc(lab)}${link?` · <a href="#w/${encodeURIComponent(own.key)}">${T("its page","صفحتها")} ›</a>`:""}${fl!=null?lvPill(fl):""}</small></div>`};
   const forms=rows.length>1?rows.map(formRow).join(""):"";
   const linked=new Set(tags.map(t=>t.split(":")[0]));
   /* the word it is a form of (хо́чешь → хочу́), and words that are forms of it */
   const lemmas=/\s/.test(pl)?[]:[...(FWT.get(pl)||[])].filter(k=>k!==key&&ITEMS[k]&&ITEMS[k].kind==="w");
   /* grammar, songs, facts, root family, uses */
-  const how=[...new Set([...tags,...(it.ps||[]),...(v?["ya-form"]:[]),...(a?["moy-tvoy:adj"]:[])].map(x=>x.split(":")[0]))].filter(x=>PRm[x]);
   const all=BASEIDX[key]||[],sents=all.filter(x=>itemFits(x,KL)),later=all.length-sents.length;
   const phr=PHRASES.filter(x=>hit(x.ru));
   const reads=READS.map(r=>({r,l:r.lines.find(l=>hit(l[0]))})).filter(x=>x.l);
@@ -1934,26 +2006,25 @@ function vWord(key,form){
   const patList=PR.filter(p=>p.drill==="pattern").flatMap(p=>p.list);
   const pat=patList.find(x=>x.root&&tn(plain(x.ru))===pl),fam=pat?patList.filter(x=>x.root===pat.root&&x!==pat):[];
   const topics=[it.topic,it.theme].filter(t=>t&&TOPm[t]&&t!=="songs");
-  const home=it.theme||it.topic;
   const famRow=x=>{const o=ITEMS[wkey(x.ru)];return `<div class="word">${spk(x.akey,x.ru)}<button type="button" class="reveal" data-reveal><span class="w ru">${esc(x.ru)}</span><span class="m" hidden>${esc(S.lang==="ar"?x.ar:x.en)}</span></button>${enSp(x.en)}${o&&o.key!==key?`<a class="wlink" href="#w/${encodeURIComponent(o.key)}" aria-label="${T("Word page","صفحة الكلمة")}">${CHEV}</a>`:""}</div>`};
   const lines=[...phr.map(x=>({ru:x.ru,m:M(x),k:x.key})),...sents.map(x=>({ru:x.full,m:M(x),k:x.akey}))].slice(0,6);
-  return `${wkBack("#topic/"+home,tname(home))}
-  <div class="card wkhead">
+  const afs=wd().afOf.get(pl)||[],rules=[...new Set([...(it.ps||[]),...afs.map(a=>a.ps)].filter(Boolean).map(x=>x.split(":")[0]).filter(x=>PRm[x]).map(cardId))];
+  return `<div class="card wkhead">
    <div class="wkbig ru">${RUw(it)}</div><p class="wkmean">${M(it)}</p>
    <div class="row" style="justify-content:center">${spk(key,it.ru,true)}${enSp(it.en).replace(" hidden","")}</div>
    ${tapped?`<p class="lead tapped">${T(`You tapped <span class="ru">${esc(form)}</span>: its “${tapped[0]}” form.`,`⟦ضغطتِ|ضغطت⟧ على <span class="ru">${esc(form)}</span>: صيغة «${tapped[0]}».`)}</p>`:fn&&fn!==pl?`<p class="lead tapped">${T(`You tapped <span class="ru">${esc(form)}</span>, a form of this word.`,`⟦ضغطتِ|ضغطت⟧ على <span class="ru">${esc(form)}</span>، وهي صيغة من هذه الكلمة.`)}</p>`:""}
    ${lemmas.length?`<p class="lead">${T("A form of","صيغة من")} ${lemmas.map(k=>`<a class="ru" href="#w/${encodeURIComponent(k)}">${esc(ITEMS[k].ru)} ›</a>`).join(", ")}</p>`:""}
    ${twinChip(key)}
    <p class="count">${status==="known"?lvPill(itemLv(it)??0):status==="seen"?T("You've seen this word. It joins practice once its lesson has asked it.","رأيت هذه الكلمة. تدخل التدريب بعد أن يسأل عنها درسها."):it.bank?T("It isn't on the path: a real word you can work out from its parts.","ليست في المسار: كلمة حقيقية يمكنك فهمها من أجزائها."):st?T(`It comes on the path at step ${st.i+1}.`,`تأتي في المسار في الخطوة ${st.i+1}.`):songs.length?T("It's taught in a song or poem.","تُعلَّم في أغنية أو قصيدة."):""}</p>
-   ${topics.length||rootOfWord(it.ru)?`<div class="chips" style="justify-content:center">${topics.map(t=>`<a class="pill" href="#topic/${esc(t)}">${esc(tname(t))}</a>`).join("")}${rootPill(rootOfWord(it.ru))}</div>`:""}</div>
+   </div>
   ${knowCard(it)}
+  ${topics.length||rules.length||afs.length||rootOfWord(it.ru)?`<div class="card"><div class="chips">${topics.map(t=>`<a class="pill" href="#topic/${esc(t)}">${esc(tname(t))}</a>`).join("")}${rootPill(rootOfWord(it.ru))}${afs.map(afPill).join("")}${rules.map(x=>`<a class="pill root" href="#p/${esc(x)}">${esc(pshort(cardPids(x)[0]))}</a>`).join("")}</div></div>`:""}
   ${forms?`<div class="card"><span class="label">${T("Its forms","صيغها")}</span><span class="tap-hint">${T("Tap a form to hear it. The coloured part is the ending.","⟦اضغطي|اضغط⟧ على صيغة لتسمع⟦ي|⟧ها. الجزء الملوّن هو النهاية.")}</span><div class="fgrid">${forms}</div></div>`:""}
   ${songsCard(songs,T("In songs and poems","في الأغاني والقصائد"),tokHit)}
   ${synCard(key)}
   ${fam.length?`<div class="card"><span class="label">${T(`Same root: ${pat.root}`,`الجذر نفسه: ${pat.root}`)}</span>${fam.map(famRow).join("")}</div>`:""}
   ${lines.length||later?`<div class="card"><span class="label">${T("In sentences","في جمل")}</span><div class="reading">${lines.map(x=>wkLine(x.ru,x.m,x.k,tokHit)).join("")}</div>${later?`<p class="count">${T(`${later} more sentences open up as you learn more.`,`${later} جملة أخرى تنفتح كلما تعلّمت أكثر.`)}</p>`:""}</div>`:""}
   ${reads.length?`<div class="card"><span class="label">${T("In readings","في القراءات")}</span><div class="sgs">${reads.slice(0,4).map(({r,l})=>`<div class="sg"><a class="li" href="#r/${esc(r.id)}"><div class="grow"><div class="t">${esc(L(r))}</div></div>${CHEV}</a><div class="reading">${wkLine(l[0],esc(S.lang==="ar"?l[2]:l[1]),"S:"+plain(l[0]),tokHit)}</div></div>`).join("")}</div>${reads.length>4?`<p class="count">${T(`And ${reads.length-4} more readings: ${reads.slice(4).map(x=>L(x.r)).join(", ")}.`,`و${reads.length-4} قراءات أخرى: ${reads.slice(4).map(x=>L(x.r)).join("، ")}.`)}</p>`:""}</div>`:""}
-  ${how.length?`<div class="card"><span class="label">${T("How it works","كيف تعمل")}</span><span class="tap-hint">${T("The rules behind this word and its endings.","القواعد وراء هذه الكلمة ونهاياتها.")}</span><div class="hwl">${how.map(x=>`<a href="#p/${esc(x)}">${esc(L(PRm[x]))} ›</a>`).join("")}</div></div>`:""}
   ${factsCard(facts)}`;
 }
 
@@ -1976,41 +2047,42 @@ ICON.wiki=ICON.read;
 ICON.home='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>';
 /* ================= views ================= */
 let Q0BACK=null,Q=null; /* the running practice: {list,i,answered,title,back,done:[]} */
-function render(){
+/* moved: only the address changed, so a screen that is still under the sheet is left alone */
+function render(moved){
   document.documentElement.lang=S.lang==="ar"?"ar":"en";document.documentElement.dir=S.lang==="ar"?"rtl":"ltr";
   document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===S.lang)));
-  const h=(location.hash||"#home").slice(1),[v,arg,sub]=h.split("/");
+  let h=location.hash||"#home";
+  /* old addresses: the skill rows (1.18–1.26) open their rule or topic, the readings are on the path */
+  if(viewOf(h)==="sk"){const [k,id]=decodeURIComponent(h.slice(4)).split(":");h=k==="p"&&PRm[id]?"#p/"+id:k==="t"&&TOPm[id]?"#topic/"+id:"#wiki"}
+  const sh=SHEETV.has(viewOf(h))?sheetHtml(h):"";if(!sh&&SHEETV.has(viewOf(h)))h="#wiki";
+  const base=sh?(VIEWH==="#drill"&&Q?"#drill":LASTB):h;
+  if(!sh&&!(viewOf(h)==="drill"&&Q))LASTB=viewOf(h)==="drill"?"#home":h;
+  if(moved!==true||VIEWH!==base||VIEWQ!==Q){VIEWH=base;VIEWQ=Q;renderView(base);if(moved===true)window.scrollTo(0,0)}
+  drawSheet(sh);
+}
+function renderView(h){
+  const [v,arg,sub]=h.slice(1).split("/");
   $("#tabs").hidden=(v==="drill"&&!!Q);
   if(v==="drill"&&Q){
-    if(Q.answered&&!Q.finished){Q.answered=false;Q.i++;if(Q.i>=Q.list.length)Q.finished=true} /* back from a card: carry on with the next one */
+    if(Q.answered&&!Q.finished){Q.answered=false;Q.i++;if(Q.i>=Q.list.length)Q.finished=true} /* drawn again after an answer (another language, say): carry on with the next one */
     apUI();return renderQ()}
-  const tab={w:"wiki",f:"wiki",root:"wiki",topic:"wiki",p:"wiki",r:"wiki",read:"wiki",topics:"wiki",principles:"wiki",today:"home",song:"songs",listen:"home",sk:"wiki",practice:"home",facts:"wiki"}[v]||v;renderTabs(tab);
+  const tab={r:"path",read:"path",topics:"wiki",principles:"wiki",today:"home",song:"songs",listen:"home",practice:"home"}[v]||v;renderTabs(tab);
   const view=$("#view");
   const back=Q&&!Q.finished?`<button type="button" class="back" data-go="#drill">← ${T("Back to practice","العودة إلى التدريب")}</button>`:"";
   let html="";
-  if(v==="wiki"||v==="topics")html=vWiki();
-  else if(v==="topic"&&TOPm[arg])html=vTopic(arg);
-  else if(v==="w"&&ITEMS[decodeURIComponent(arg||"")])html=vWord(decodeURIComponent(arg),sub?decodeURIComponent(sub):"");
-  else if(v==="f"&&arg)html=vForm(decodeURIComponent(arg));
-  else if(v==="root"&&wd().rootm[decodeURIComponent(arg||"")])html=vRoot(decodeURIComponent(arg));
-  else if(v==="principles")html=vWiki();
-  else if(v==="p"&&PRm[arg])html=vPrinciple(arg);
-  else if(v==="read")html=vWiki();
-  else if(v==="sk"&&arg){const id=decodeURIComponent(arg); /* the old "How it's going" rows (1.18–1.26) open their new home */
-    html=id.startsWith("p:")&&PRm[id.slice(2)]?vPrinciple(id.slice(2)):id.startsWith("t:")&&TOPm[id.slice(2)]?vTopic(id.slice(2)):vWiki();
-    if(!id.startsWith("p:")&&!id.startsWith("t:"))setTimeout(()=>{const el=document.getElementById("wk-rank");if(el)el.scrollIntoView({block:"start"})},0)}
-  else if(v==="facts")html=vFacts();
+  if(v==="wiki"||v==="topics"||v==="principles")html=vWiki();
   else if(v==="r")html=vReading(arg);
   else if(v==="more")html=vMore();
   else if(v==="songs")html=vSongs();
   else if(v==="song"&&SONGm[arg])html=vSong(arg);
   else if(v==="listen")html=arg==="play"?vListenPlay():vListen();
-  else if(v==="path")html=vPath();
+  else if(v==="path"||v==="read")html=vPath();
   else html=vHome();
   if(AP.yt){try{AP.yt.destroy()}catch(e){}AP.yt=null;AP.on=false} /* the video lives on the player screen */
   view.innerHTML=(back?`<div>${back}</div>`:"")+html;
   apShown=-1;apUI();if(v==="listen"&&arg==="play"&&AP.mode==="yt")setTimeout(()=>ytMount(),0);
-  if(v==="principles"||v==="topics"||v==="read")setTimeout(()=>{const el=document.getElementById("wk-"+v);if(el)el.scrollIntoView({block:"start"})},40);
+  if(v==="principles"||v==="topics")setTimeout(()=>{const el=document.getElementById("wk-"+v);if(el)el.scrollIntoView({block:"start"})},40);
+  if(v==="read")setTimeout(()=>{const el=document.getElementById("wk-read");if(el){el.open=true;el.scrollIntoView({block:"start"})}},40);
   if(sub==="lyrics")setTimeout(()=>{const el=$("#lyrics");if(el)el.scrollIntoView({block:"start"})},60);
 }
 /* the caption is set in Oranienbaum, which has no stress mark, so it goes without one */
@@ -2348,10 +2420,6 @@ function readPic(r,pre="rp",cls="rpic"){
 }
 document.addEventListener("scroll",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("pan-in")&&t.scrollLeft>12)t.parentNode.classList.add("moved")},true);
 const haCard=(attrs,ic,title)=>`<button type="button" class="ha" ${attrs}><span class="ha-i">${ic}</span><b>${title}</b></button>`;
-function tlRow(x,cur){
-  const d=stepDone(x),isCur=cur&&cur.id===x.id;
-  return `<button type="button" class="tl${d?" done":""}${isCur?" cur":""}" data-act="step" data-id="${esc(x.id)}"><span class="tl-n">${d?"✓":x.i+1}</span><span class="tl-t"><span class="t">${esc(stepName(x))}</span><small>${esc(stepKind(x))} · ${!d&&stepPassed(x)&&addedLater(x)?T("new phrases added","أُضيفت عبارات جديدة"):esc(stepSub(x))}</small></span></button>`;
-}
 /* does practice really need to come first? (1.30, the rule of Jidr's Home) Yes when at least 8 things, or a tenth of all she
    has learnt, have slipped below an 80% chance of recall, or a rule with 10 or more answers is under 60% right.
    A lesson just done is new, not behind, so it never causes this by itself. */
@@ -2382,86 +2450,82 @@ function pathRow(x,cur){
 }
 function vPath(){
   const cur=curStep(),cut=cur?cur.i:STEPS.length,before=STEPS.slice(0,cut),rest=STEPS.slice(cut),list=xs=>`<div class="tls">${xs.map(x=>pathRow(x,cur)).join("")}</div>`;
-  return `<h1>${T("Path","المسار")}</h1><section class="pathlist">${before.length?`<details class="donefold"><summary>✓ ${T("Finished steps","الخطوات المنتهية")}</summary>${list(before)}</details>`:""}${list(rest)}</section>${noStore()}`;
+  return `<h1>${T("Path","المسار")}</h1><section class="pathlist">${before.length?`<details class="donefold"><summary>✓ ${T("Finished steps","الخطوات المنتهية")}</summary>${list(before)}</details>`:""}${list(rest)}</section>${readsFold()}${noStore()}`;
 }
-/* practice progress, merged into Topics and Principles: a ▶ on each row drills just that; the answer lines fold away below */
-const playBtn=(attr,label)=>`<button type="button" class="pbtn" data-act="practice" ${attr} aria-label="${esc(label)}" title="${esc(label)}">${PLAYI}</button>`;
-/* Wiki (1.22, after Jidr): topics and principles on one page, one search for both. #topics and #principles open it at their section. */
+/* The wiki is a tree (1.34, after Jidr): search, roots and word parts, topics, rules in four groups, fun facts. One line a row; its level is
+   its dots, the words are on the card. #topics and #principles still open it at their section. */
+const RULEG=[["change",["Change a word","تغيير الكلمة"],["moy-tvoy","v-prep","acc-masc","u-menya","nravitsya","with","numbers","ya-form"]],
+  ["make",["Make new words","صنع كلمات جديدة"],["roots","hod","doer","ism-ist","tion","logy"]],
+  ["sent",["Whole sentences","جمل كاملة"],["no-is","ty-vy","idu-edu","chunks"]],
+  ["sound",["Sound and script","الصوت والكتابة"],["stress","lookalike"]]];
+/* a rule added by a lesson pack joins the group of its kind */
+const ruleGroups=()=>{const placed=new Set(RULEG.flatMap(g=>g[2]).flatMap(cardPids)),to=p=>p.kind==="words"?"make":p.kind==="sound"?"sound":"change";
+  return RULEG.map(([id,t,ps])=>[t,[...ps.filter(p=>PRm[p]),...PR.filter(p=>!placed.has(p.id)&&to(p)===id).map(p=>p.id)]])};
+const ruleGroup=pid=>(ruleGroups().find(g=>g[1].some(p=>cardPids(p).includes(pid)))||[["",""]])[0];
+const lvDot=l=>l==null?"":`<span class="lv5" role="img" aria-label="${esc(lvName(l))}"><span class="dots">${LV5.map((_,i)=>`<i${i<=l?' class="on"':""}></i>`).join("")}</span></span>`;
+const wkRow=(href,title,lv,met)=>`<a class="li wkr${met?"":" later"}" href="${esc(href)}"><div class="grow"><div class="t">${title}</div></div>${lvDot(lv)}${CHEV}</a>`;
+const ruleLv=id=>groupLv(cardPids(id).flatMap(p=>skillLvs("p:"+p)));
+const afPill=a=>`<a class="pill${a.list.some(x=>afMet(x))?"":" later"}" href="#a/${encodeURIComponent(a.id)}"><bdi class="ru ${a.id.endsWith("-")?"pre":"end"}" dir="ltr">${esc(a.id)}</bdi></a>`;
 function vWiki(){
-  return `<h1>${T("Wiki","الموسوعة")}</h1><p class="lead">${T("Everything in Корень: topics, the words you need in a place, and principles, how Russian is built. Tap one to read it, ▶ to practise what you've learned in it. Any Russian word in the app leads here.","كل ما في Корень: المواضيع، أي الكلمات التي تحتاج⟦ين|⟧ها في مكان ما، والمبادئ، أي كيف تُبنى الروسية. ⟦اضغطي|اضغط⟧ على أحدها لتقرئ⟦ي|⟧ه، و▶ للتدرّب على ما تعلّمته فيه. أي كلمة روسية في التطبيق تقود إلى هنا.")}</p>${searchBox()}
-  <div class="seg wkjump"><button type="button" data-jump="wk-topics">${T("Topics","المواضيع")}</button><button type="button" data-jump="wk-principles">${T("Principles","المبادئ")}</button><button type="button" data-jump="wk-read">${T("Readings","القراءات")}</button><button type="button" data-jump="wk-rank">${T("How it's going","كيف تسير الأمور")}</button></div>
-  <h2 class="wkh" id="wk-topics">${T("Topics","المواضيع")}</h2>${topicsBody()}
-  <h2 class="wkh" id="wk-principles">${T("Principles","المبادئ")}</h2>${principlesBody()}
-  <h2 class="wkh" id="wk-read">${T("Readings","القراءات")}</h2>${readsBody()}
-  <div class="card"><div class="list"><a class="li" href="#facts"><div class="grow"><div class="t">${T("Fun facts","حقائق ممتعة")}</div></div>${CHEV}</a></div></div>
-  <h2 class="wkh" id="wk-rank">${T("How it's going","كيف تسير الأمور")}</h2>${rankBody()}`;
+  const W=wd(),jump=(id,t)=>`<button type="button" data-jump="wk-${id}">${t}</button>`,h=(id,t)=>`<h2 class="wkh" id="wk-${id}">${t}</h2>`,sub=t=>`<span class="label">${t}</span>`;
+  const met=r=>rootMet(r).length>0,rs=[...W.roots.filter(met),...W.roots.filter(r=>!met(r))];
+  return `<h1>${T("Wiki","الموسوعة")}</h1>${searchBox()}
+  <div class="seg wkjump">${jump("roots",T("Roots","الجذور"))}${jump("topics",T("Topics","المواضيع"))}${jump("principles",T("Rules","القواعد"))}</div>
+  ${W.roots.length?h("roots",T("Roots and word parts","الجذور وأجزاء الكلمات"))+`<div class="card">${sub(T("Roots","الجذور"))}<div class="chips">${rs.map(r=>`<a class="pill${met(r)?"":" later"}" href="#root/${encodeURIComponent(r.id)}"><bdi class="ru rt" dir="ltr">${esc(r.id)}</bdi></a>`).join("")}</div>
+   ${[["-$",T("At the front","في البداية")],["^-",T("At the end","في النهاية")]].map(([re,t])=>{const xs=W.affixes.filter(a=>new RegExp(re).test(a.id));return xs.length?sub(t)+`<div class="chips">${xs.map(afPill).join("")}</div>`:""}).join("")}</div>`:""}
+  ${h("topics",T("Topics","المواضيع"))}<div class="card"><div class="list">${TOP.map(t=>{const lv=topicLv(t.id);return wkRow("#topic/"+t.id,esc(L(t)),lv,topicItems(t.id).length)}).join("")}</div></div>
+  ${h("principles",T("Rules","القواعد"))}${ruleGroups().map(([t,ps])=>ps.length?`<div class="card">${sub(T(t[0],t[1]))}<div class="list">${ps.map(p=>wkRow("#p/"+cardId(p),esc(pname(p)),ruleLv(p),cardPids(p).some(unlocked))).join("")}</div></div>`:"").join("")}
+  <div class="card"><div class="list">${wkRow("#facts",T("Fun facts","حقائق ممتعة"),null,true)}</div></div>`;
 }
-function topicsBody(){
-  return `
-  <div class="card"><div class="list">${TOP.map(t=>{const ws=wordsOf(t.id),n=ws.filter(seenOrDrilled).length,pz=poolOf({topic:t.id}).size;
-    return `<div class="lirow"><a class="li" href="#topic/${esc(t.id)}"><div class="grow"><div class="t">${esc(L(t))}</div><div class="s">${n?`${lvPill(topicLv(t.id))} · `+T(`${n} of ${ws.length} words met`,`قابلت⟦ِ|⟧ ${n} من ${ws.length} كلمة`):T(`${ws.length} words`,`${ws.length} كلمة`)}</div></div>${CHEV}</a>${pz?playBtn(`data-topic="${esc(t.id)}"`,T(`Practise ${L(t)}`,`تدرّب⟦ي|⟧: ${L(t)}`)):""}</div>`}).join("")}</div></div>`;
+/* the readings, each with its picture: a fold at the end of the path */
+function readsFold(){
+  return `<details class="card" id="wk-read"><summary>${T("Readings","القراءات")}</summary><div class="list">${READS.map(r=>`<a class="li" href="#r/${esc(r.id)}">${readPic(r,"rt","rthumb")}<div class="grow"><div class="t">${esc(L(r))}</div></div>${S.read[r.id]?`<span class="pill good">✓</span>`:""}${CHEV}</a>`).join("")}</div></details>`;
 }
-/* the readings (1.28): short texts made of words from the topics, each with its picture */
-function readsBody(){
-  return `<p class="lead" style="font-size:14px">${T("Short texts made of words from your topics. Each comes on the path after its words; open one any time. The translation waits behind a tap.","نصوص قصيرة من كلمات مواضيعك. يأتي كل نص في المسار بعد كلماته، ويمكن فتحه في أي وقت. الترجمة تنتظر خلف ضغطة.")}</p>
-  <div class="card"><div class="list">${READS.map(r=>`<a class="li" href="#r/${esc(r.id)}">${readPic(r,"rt","rthumb")}<div class="grow"><div class="t">${esc(L(r))}</div><div class="s">${esc(tname(r.topic))}</div></div>${S.read[r.id]?`<span class="pill good">✓</span>`:""}${CHEV}</a>`).join("")}</div></div>`;
-}
-/* a topic page (1.23, after Jidr): how far you are and ▶, its steps on the path, then one table of its words and
-   phrases grouped by step, meanings in view, not-yet-met in grey. Principles are reached from the words, not listed here. */
+/* a topic card: its level, what holds it back and ▶, then one table of its words and phrases with the meanings in view, not yet met
+   in grey, then its facts */
 const wtRow=it=>`<div class="wtr${it.kind==="w"?"":" ph"}${seenOrDrilled(it)?"":" later"}"><span class="wtw">${spk1(it.akey||it.key,it.ru)}${it.kind==="w"?`<a class="ru" href="#w/${encodeURIComponent(it.key)}">${RUw(it)}</a>`:`<span class="ru">${RUt(it.ru)}</span>`}</span><span class="wtm">${M(it)}</span></div>`;
-const wtGroup=(label,its)=>its.length?`<div class="wtg">${label}</div>${its.map(wtRow).join("")}`:"";
+const wtGroup=(label,its)=>its.length?`${label?`<div class="wtg">${label}</div>`:""}${its.map(wtRow).join("")}`:"";
 function vTopic(id){
   const t=TOPm[id],ws=wordsOf(id),ph=phrasesOf(id),n=ws.filter(seenOrDrilled).length,pz=poolOf({topic:id}).size,ways=topicWays(id),hb=heldBack(ways);
-  const steps=STEPS.filter(x=>x.k==="t"&&x.topic===id),cur=curStep();
-  const inStep=new Set(steps.flatMap(x=>x.words.map(w=>w.key)));
-  const groups=steps.map(x=>wtGroup(`${T("Step","الخطوة")} ${x.i+1}${x.parts>1?` · ${x.part}/${x.parts}`:""}`,x.words)).join("")
-    +wtGroup(T("More words","كلمات أخرى"),ws.filter(w=>!inStep.has(w.key)))
-    +wtGroup(T("From other topics","من مواضيع أخرى"),alsoOf(id))
-    +wtGroup(T("From songs and poems","من الأغاني والقصائد"),themeOf(id));
-  const rs=READS.filter(r=>r.topic===id);
-  return `<a class="back" href="#topics">← ${T("Wiki","الموسوعة")}</a><h1>${esc(L(t))}</h1>
+  const inPath=STEPS.filter(x=>x.k==="t"&&x.topic===id).flatMap(x=>x.words),order=[...inPath,...ws.filter(w=>!inPath.includes(w))],grouped=ph.length+alsoOf(id).length+themeOf(id).length>0;
+  const groups=wtGroup(grouped?T("Words","الكلمات"):"",order)+wtGroup(T("Phrases","العبارات"),ph)+wtGroup(T("From other topics","من مواضيع أخرى"),alsoOf(id))+wtGroup(T("From songs and poems","من الأغاني والقصائد"),themeOf(id));
+  return `<p class="kind">${T("Topic","موضوع")}</p><h1>${esc(L(t))}</h1>
   <div class="card">
    ${ws.length?`<p class="count" style="margin:0">${n?`${lvPill(topicLv(id))} · `:""}${T(`${n} of ${ws.length} words met`,`قابلت⟦ِ|⟧ ${n} من ${ws.length} كلمة`)}</p>`:""}
    ${ways.length?`<div class="ways">${ways.map(r=>`<span class="wn${r.f===hb?" hb":""}">${T(WAYN[r.f][0],WAYN[r.f][1])}${r.f===hb?` · ${T("what holds it back","ما يؤخّره")}`:""}</span><span class="wv">${lvPill(r.lv)}</span>`).join("")}</div>`:""}
    ${pz?`<button type="button" class="btn primary wide" data-act="practice" data-topic="${esc(id)}">${PLAYI.replace('width="30" height="30"','width="16" height="16"')} ${T("Practise what you've learned here","تدرّب⟦ي|⟧ على ما تعلّمته هنا")}</button>`:t.song?`<a class="btn wide" href="#songs">${T("Taught in Culture: open it","تُعلَّم في قسم الثقافة: ⟦افتحيه|افتحه⟧")}</a>`:`<p class="lead" style="margin:0">${T("Words here are taught on the path.","تُعلَّم كلمات هذا الموضوع في المسار.")}</p>`}
-   ${steps.length?`<div class="tls">${steps.map(x=>tlRow(x,cur)).join("")}</div>`:""}</div>
-  ${groups?`<div class="card"><span class="label">${T("Words","الكلمات")}</span><span class="tap-hint">${T("Grey: not met yet. Tap a word for its page.","الرمادي: لم تقابل⟦يه|ه⟧ بعد. ⟦اضغطي|اضغط⟧ على كلمة لصفحتها.")}</span><div class="wt">${groups}</div></div>`:""}
-  ${ph.length?`<div class="card"><span class="label">${T("Phrases","العبارات")}</span><div class="wt">${ph.map(wtRow).join("")}</div></div>`:""}
-  ${rs.length?`<div class="card"><span class="label">${T("Readings","القراءات")}</span><div class="list">${rs.map(r=>`<a class="li" href="#r/${esc(r.id)}"><div class="grow"><div class="t">${esc(L(r))}</div></div>${S.read[r.id]?`<span class="pill good">✓</span>`:""}${CHEV}</a>`).join("")}</div></div>`:""}
+</div>
+  ${groups?`<div class="card"><div class="wt">${groups}</div></div>`:""}
   ${mixCard(m=>mxWords(m).some(x=>x.topic===id||x.theme===id))}
   ${factsCard(topicFacts(id))}
   ${fbBox("t:"+id,()=>({kind:"topic",src:`Topic “${t.en}” (id ${id})`}))}`;
 }
 
-function principlesBody(){
-  const groups=["grammar","words","sound"];
-  return `
-  ${groups.map(g=>{const ps=PR.filter(p=>p.kind===g);if(!ps.length)return "";
-   return `<div class="card"><span class="label">${kindName(g)}</span><div class="list">${ps.map(p=>`<div class="lirow"><a class="li" href="#p/${esc(p.id)}"><div class="grow"><div class="t">${esc(L(p))}</div><div class="s">${esc(L(p.can))}</div>${skillLv("p:"+p.id)!=null?`<div class="row" style="margin-top:4px">${lvPill(skillLv("p:"+p.id))}</div>`:""}</div>${CHEV}</a>${unlocked(p.id)&&poolOf({pid:p.id}).size?playBtn(`data-pid="${esc(p.id)}"`,T(`Practise ${L(p)}`,`تدرّب⟦ي|⟧: ${L(p)}`)):""}</div>`).join("")}</div></div>`}).join("")}
-  ${wd().roots.length?`<div class="card"><span class="label">${T("Roots","الجذور")}</span><span class="tap-hint">${T("One root, a family of words: each page shows them all.","جذر واحد وعائلة من الكلمات: كل صفحة تعرضها كلها.")}</span><div class="chips">${wd().roots.map(rootPill).join("")}</div></div>`:""}`;
-}
 function vPrinciple(id){
-  const p=PRm[id],tg=taggedWith(id),pat=p.drill==="pattern"||p.drill==="read";
+  /* a card may stand for several rules (the two object rules): their parts, examples, sentences, words, songs and facts together */
+  const pids=cardPids(id),shared=wd().cardm[id],p0=PRm[pids[0]],mine=t=>pids.includes(String(t).split(":")[0]),all=k=>pids.flatMap(x=>PRm[x][k]||[]);
+  const p=shared?Object.assign({},p0,shared,{parts:all("parts"),ex:all("ex"),list:all("list"),items:all("items")}):p0;id=shared?shared.id:id;
+  const tg=[...new Set(pids.flatMap(taggedWith))],lv=ruleLv(id),pat=p.drill==="pattern"||p.drill==="read";
   const byTopic={};tg.forEach(w=>(byTopic[w.topic]=byTopic[w.topic]||[]).push(w));
   /* onward: songs and poems that show it off (a line that uses it), facts, its neighbours on the path */
-  const useTok=tok=>{const c=tn(plain(tok).replace(/^[^а-яё]+|[^а-яё-]+$/gi,"")),q=FP.get(c);return !!q&&[...q].some(x=>x.split(":")[0]===id)};
+  const useTok=tok=>{const c=tn(plain(tok).replace(/^[^а-яё]+|[^а-яё-]+$/gi,"")),q=FP.get(c);return !!q&&[...q].some(mine)};
   const useLine=text=>tk(text).some(useTok);
-  const sg=SONGS.filter(x=>(x.ps||[]).some(t=>t.split(":")[0]===id)).map(x=>{
+  const sg=SONGS.filter(x=>(x.ps||[]).some(mine)).map(x=>{
     const own=lyrParse(lyrOf(x.id)).filter(l=>l.ru).find(l=>useLine(l.ru));if(own)return {s:x,line:{ru:own.ru,m:own.tr?esc(own.tr):""}};
-    const ph=songPhrases(x),z=ph.find(y=>y.ps.some(t=>t.split(":")[0]===id))||ph.find(y=>useLine(y.ru));return {s:x,line:z?{ru:z.ru,m:M(z),k:z.key}:null}});
-  const facts=factsBy(f=>wList(f.p).some(x=>x.split(":")[0]===id));
-  const pst=[...new Set(STEPS.filter(x=>x.k==="p").map(x=>x.pid))],pi=pst.indexOf(id),prevP=pi>0?pst[pi-1]:"",nextP=pi>=0&&pi<pst.length-1?pst[pi+1]:"";
-  const nb=(lab,x)=>x&&PRm[x]?`<a class="li" href="#p/${esc(x)}"><div class="grow"><div class="s">${lab}</div><div class="t">${esc(L(PRm[x]))}</div></div>${CHEV}</a>`:"";
-  const rts=wd().roots.filter(r=>r.list.some(x=>x.pid===id||(x.it&&x.it.ps.some(t=>t.split(":")[0]===id))));
-  const onward=`${rts.length&&p.kind==="words"?`<div class="card"><span class="label">${T("Root pages","صفحات الجذور")}</span><div class="chips">${rts.map(rootPill).join("")}</div></div>`:""}${mixCard(m=>(m.g||[]).some(t=>t.split(":")[0]===id))}${songsCard(sg,T("In songs and poems","في الأغاني والقصائد"),useTok)}${factsCard(facts)}${prevP||nextP?`<div class="card"><span class="label">${T("On the path","في المسار")}</span><div class="list">${nb(T("Before this","قبل هذا"),prevP)}${nb(T("Next","التالي"),nextP)}</div></div>`:""}`;
-  return `${wkBack("#principles",T("Wiki","الموسوعة"))}
-  <p class="kind" style="margin-top:10px">${kindName(p.kind)}</p><h1 style="margin-top:2px">${esc(L(p))}</h1>
+    const ph=songPhrases(x),z=ph.find(y=>y.ps.some(mine))||ph.find(y=>useLine(y.ru));return {s:x,line:z?{ru:z.ru,m:M(z),k:z.key}:null}});
+  const facts=factsBy(f=>wList(f.p).some(mine));
+  const pst=[...new Set(STEPS.filter(x=>x.k==="p").map(x=>cardId(x.pid)))],pi=pst.indexOf(id),prevP=pi>0?pst[pi-1]:"",nextP=pi>=0&&pi<pst.length-1?pst[pi+1]:"";
+  const nb=(lab,x)=>x?`<a class="li" href="#p/${esc(x)}"><div class="grow"><div class="s">${lab}</div><div class="t">${esc(pname(cardPids(x)[0]))}</div></div>${CHEV}</a>`:"";
+  const rts=wd().roots.filter(r=>r.list.some(x=>mine(x.pid)||(x.it&&x.it.ps.some(mine))));
+  const afs=wd().affixes.filter(a=>mine(a.ps));
+  const onward=`${p.kind==="words"&&(rts.length||afs.length)?`<div class="card"><span class="label">${T("Roots and word parts","الجذور وأجزاء الكلمات")}</span><div class="chips">${rts.map(rootPill).join("")}${afs.map(afPill).join("")}</div></div>`:""}${mixCard(m=>(m.g||[]).some(mine))}${songsCard(sg,T("In songs and poems","في الأغاني والقصائد"),useTok)}${factsCard(facts)}${prevP||nextP?`<div class="card"><span class="label">${T("On the path","في المسار")}</span><div class="list">${nb(T("Before this","قبل هذا"),prevP)}${nb(T("Next","التالي"),nextP)}</div></div>`:""}`;
+  return `<p class="kind">${T("Rule","قاعدة")} · ${esc(T(...ruleGroup(pids[0])))}</p><h1 style="margin-top:2px">${esc(L(p))}</h1>
   <p class="lead">${esc(L(p.can))}</p>
   <div class="card body">${md(L(p.body))}</div>
   ${(p.parts||[]).map(pt=>`<div class="card body"><span class="label">${esc(L(pt))}</span>${md(L(pt.body))}</div>`).join("")}
   ${p.bridge?`<div class="card bridge body"><span class="label">${T("From what you already know","ممّا تعرف⟦ين|⟧ه أصلًا")}</span><p>${md(L(p.bridge))}</p></div>`:""}
   ${p.ex&&p.ex.length?`<div class="card"><span class="label">${T("Examples","أمثلة")}</span><span class="tap-hint">${T("Tap a word to follow it.","اضغط⟦ي|⟧ على كلمة لتتبّعها.")}</span><div class="reading">${p.ex.map(x=>{const it={key:wkey(x[0]),ru:x[0],en:x[1],ar:x[2]};const k=x[0].includes(" ")?"S:"+plain(x[0]):it.key;return wkLine(x[0],M(it),k)}).join("")}</div></div>`:""}
-  ${p.list&&p.list.length?`<div class="card"><button type="button" class="btn primary wide" data-act="ppractice" data-id="${esc(id)}">${isEnding(id)?T("Drill this ending","تدرّب⟦ي|⟧ على هذه النهاية"):T("Practise this principle","تدرّب⟦ي|⟧ على هذا المبدأ")}</button><p class="count">${p.drill==="form"?T(`${p.list.length} sentences to practise, built from your topics.`,`${p.list.length} جملة للتدريب، مبنية من مواضيعك.`):T(`${p.list.length} words to practise.`,`${p.list.length} كلمة للتدريب.`)}</p>${skillLv("p:"+id)!=null?`<div class="row"><a href="#sk/${encodeURIComponent("p:"+id)}">${lvPill(skillLv("p:"+id))}</a></div>`:""}</div>`:""}
+  ${p.list&&p.list.length?`<div class="card"><button type="button" class="btn primary wide" data-act="ppractice" data-id="${esc(pids.join(" "))}">${isEnding(pids[0])?T("Drill this ending","تدرّب⟦ي|⟧ على هذه النهاية"):T("Practise this rule","تدرّب⟦ي|⟧ على هذه القاعدة")}</button><p class="count">${p.drill==="form"?T(`${p.list.length} sentences to practise, built from your topics.`,`${p.list.length} جملة للتدريب، مبنية من مواضيعك.`):T(`${p.list.length} words to practise.`,`${p.list.length} كلمة للتدريب.`)}</p>${lv!=null?`<div class="row" style="justify-content:center">${lvPill(lv)}</div>`:""}</div>`:""}
   ${pat?`<div class="card"><span class="label">${T(`Words this rule gives you: ${p.list.length}`,`كلمات تمنحك إياها هذه القاعدة: ${p.list.length}`)}</span><div>${p.list.map(x=>`<div class="word">${spk(x.akey,x.ru)}<button type="button" class="reveal" data-reveal><span class="w ru">${esc(x.ru)}</span><span class="m" hidden>${esc(x.en)} · <span class="ar">${esc(x.ar)}</span></span></button></div>`).join("")}</div></div>`:""}
   ${tg.length?`<div class="card"><span class="label">${T("In your topics","في مواضيعك")}</span>${Object.keys(byTopic).map(t=>`<a class="pill" href="#topic/${esc(t)}" style="align-self:flex-start">${esc(tname(t))}</a><div>${byTopic[t].map(wordRow).join("")}</div>`).join("")}</div>`:""}
   ${onward}
@@ -2469,7 +2533,7 @@ function vPrinciple(id){
 }
 function vReading(id){
   const r=READS.find(x=>x.id===id);if(!r)return vWiki();
-  return `<a class="back" href="#read">← ${T("Readings","القراءات")}</a><h1>${esc(L(r))}</h1>${readPic(r)}
+  return `${wkBack("#read",T("Readings","القراءات"))}<h1>${esc(L(r))}</h1>${readPic(r)}
   <div class="card reading"><div class="row" style="justify-content:space-between"><span class="tap-hint">${T("Tap a line to hear it and check the meaning.","اضغط⟦ي|⟧ على السطر لتسمع⟦ي|⟧ه وتتأكد⟦ي|⟧ من معناه.")}</span>${canPlay("S:"+plain(r.lines[0][0]))?`<button type="button" class="btn small" data-act="playall" data-id="${esc(id)}">▶ ${T("Play all","تشغيل الكل")}</button>`:""}</div><div>${r.lines.map(l=>`<div class="line">${spk("S:"+plain(l[0]),l[0])}<button type="button" class="reveal" data-reveal><span class="rl ru">${RUt(l[0])}</span><span class="m" hidden>${esc(S.lang==="ar"?l[2]:l[1])}</span></button>${enSp(l[1])}</div>`).join("")}</div></div>
   <div class="card">${listenBtn("r",id,T("Listen and repeat, hands-free","استمع⟦ي|⟧ وردّد⟦ي|⟧ بلا يدين"))}<p class="count">${T("The whole text, then line by line with pauses to say it, then the whole text again.","النص كاملًا، ثم سطرًا سطرًا مع وقفات للترديد، ثم النص كاملًا مرة أخرى.")}</p>
    <button type="button" class="btn primary wide" data-act="rpractice" data-id="${esc(id)}">${T("Practise this text","تدرّب⟦ي|⟧ على هذا النص")}</button>
@@ -3757,14 +3821,6 @@ const diagHtml=(d,how)=>d&&d.n?`<p class="dg">🔎 ${how==="typed"?T("You wrote"
 function rootKeys(r){return r.list.map(x=>x.it?x.it.key:x.pid?((PRm[x.pid].list.find(y=>tn(plain(y.ru))===tn(plain(x.ru)))||{}).key||""):"").filter(Boolean)}
 const rootMet=r=>rootKeys(r).filter(k=>ITEMS[k]?learnt(k):!!fxOf(k));
 const rootLv=r=>groupLv(rootMet(r).map(keyLv));
-/* the ways, each read across everything learnt: one not asked yet counts as New */
-const WAYS=["m","sp","x","h","fo"];
-function wayKeys(f){
-  if(f==="fo")return Object.keys(S.cl||{}).filter(k=>k.startsWith("F:"));
-  return [...WORDS,...BANK,...PHRASES].filter(w=>learnt(w.key)&&rowsOf(w.key).includes(f)).map(w=>w.key);
-}
-const wayLvs=f=>wayKeys(f).map(k=>wayLv(k,f)??0);
-const WAYW={m:["Knowing what it means","معرفة المعنى"],sp:["Finding and spelling it","إيجادها وكتابتها"],x:["Stress","النبر"],h:["Understanding by ear","الفهم بالسمع"],fo:["Using it in sentences","استعمالها في جمل"]};
 /* how often a rule has been right lately (it only ranks what Practice asks) */
 const skW=id=>id==="sounds"||RULEP.has(id.slice(2))?20:10;
 function skillScore(id){const r=(S.rows||{})[id];if(!r||!r.r||!r.r.length)return null;const last=r.r.slice(-skW(id));return last.reduce((a,b)=>a+b,0)/last.length}
@@ -3777,43 +3833,6 @@ function skillLvs(id){
   if(p.drill==="form"){if(!isEnding(p.id))return own;ks=PFORM[p.id]||(PFORM[p.id]=[...new Set(p.list.map(formOf).filter(Boolean))])}
   else ks=p.list.map(x=>{const w=p.drill==="pattern"?ITEMS[wkey(x.ru)]:null;return w&&w.kind==="w"?w.key:x.key});
   return own.concat(ks.filter(k=>(S.cl||{})[k]).map(keyLv));
-}
-const skillLv=id=>groupLv(skillLvs(id));
-/* the families, in a fixed order so things are easy to find; each is the average of its started parts */
-const FAMS=[
- ["script",["Script","الكتابة"],["p:lookalike"]],
- ["sound",["Sounds and stress","الأصوات والنبر"],["p:stress","sounds"]],
- ["build",["Word building","بناء الكلمات"],["roots","p:tion","p:ism-ist","p:logy","p:roots","p:hod","p:doer"]],
- ["cases",["Cases and endings","الحالات والنهايات"],["p:v-prep","p:acc-masc","p:acc-fem","p:moy-tvoy","p:nravitsya","p:u-menya","p:numbers","p:with"]],
- ["verbs",["Verbs and sentences","الأفعال والجمل"],["p:ya-form","p:ty-vy","p:idu-edu","p:no-is","p:chunks"]],
- ["vocab",["Vocabulary","المفردات"],null]];
-/* a part: name, link, score, what has been done */
-function partOf2(id){
-  if(id.startsWith("t:")){const t=TOPm[id.slice(2)];if(!t)return null;const st=STEPS.filter(x=>x.k==="t"&&x.topic===t.id),d=st.filter(stepDone).length,ws=wordsOf(t.id),n=ws.filter(seenOrDrilled).length;
-    return {id,name:L(t),href:"#topic/"+t.id,sc:avgLv(topicLvs(t.id)),lv:topicLv(t.id),done:st.length?T(`${d} of ${st.length} steps`,`${d} من ${st.length} خطوات`):T(`${n} of ${ws.length} words`,`${n} من ${ws.length} كلمة`),drill:poolOf({topic:t.id}).size?`data-topic="${esc(t.id)}"`:""}}
-  if(id.startsWith("p:")){const p=PRm[id.slice(2)];if(!p)return null;const st=STEPS.filter(x=>x.k==="p"&&x.pid===p.id),d=st.filter(stepDone).length;
-    return {id,name:L(p),href:"#p/"+p.id,sc:avgLv(skillLvs(id)),lv:skillLv(id),done:st.length>1?T(`${d} of ${st.length} steps`,`${d} من ${st.length} خطوات`):d?T("Card done","أُنجزت البطاقة"):T("Card not done yet","لم تُنجز البطاقة بعد"),drill:unlocked(p.id)&&poolOf({pid:p.id}).size?`data-pid="${esc(p.id)}"`:""}}
-  if(id==="roots"){const rs=wd().roots,met=rs.filter(r=>rootMet(r).length),ls=met.map(rootLv),sc=avgLv(ls);
-    return {id,name:T("Roots","الجذور"),href:"#principles",sc,lv:groupLv(ls),done:T(`${met.length} of ${rs.length} roots met`,`${met.length} من ${rs.length} جذور`),drill:"",roots:rs}}
-  if(id==="sounds"){const r=(S.rows||{}).sounds;return {id,name:T("Hearing sound pairs","تمييز الأصوات المتقاربة"),href:"",sc:avgLv(skillLvs("sounds")),lv:skillLv("sounds"),done:r?T(`${Math.min(r.r.length,20)} recent answers`,`${Math.min(r.r.length,20)} إجابة أخيرة`):T("Asked in Practice once recordings are in","يُسأل في التدريب حين تتوفّر التسجيلات"),drill:""}}
-  return null;
-}
-function famInfo(f){
-  const ids=f[2]||TOP.filter(t=>wordsOf(t.id).length||phrasesOf(t.id).length).map(t=>"t:"+t.id);
-  const parts=ids.map(partOf2).filter(Boolean),on=parts.filter(x=>x.sc!=null);
-  return {f,parts,on,lv:groupLv(on.map(x=>x.lv))};
-}
-const partRow=x=>`<div class="lirow${x.sc==null?" later":""}">${x.href?`<a class="li" href="${x.href}">`:`<div class="li">`}<div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${x.sc!=null?lvPill(x.lv)+" · ":""}${esc(x.done)}</div></div>${x.href?CHEV+"</a>":"</div>"}${x.drill?playBtn(x.drill,T(`Practise ${x.name}`,`تدرّب⟦ي|⟧: ${x.name}`)):""}</div>`;
-/* the ranking, at the end of the Wiki: what you can do, then the families, each with its parts weakest first */
-function rankBody(){
-  const ways=WAYS.map(f=>{const l=wayLvs(f);return {f,sc:avgLv(l),lv:groupLv(l)}}).filter(w=>w.f!=="h"||wayKeys("h").length),on=ways.filter(w=>w.sc!=null);
-  const weak=on.length>1?on.slice().sort((a,b)=>a.sc-b.sc)[0].f:"";
-  const fams=FAMS.map(famInfo);
-  return `<div class="card"><span class="label">${T("What you can do","ما ⟦تستطيعين|تستطيع⟧ فعله")}</span><span class="tap-hint">${T("Everything you've learnt so far. The weakest is in bold; ▶ drills just that.","كل ما تعلّمته حتى الآن. الأضعف بخط عريض؛ ▶ للتدرّب عليه وحده.")}</span>
-   <div class="list">${ways.map(w=>`<div class="lirow${w.sc==null?" later":""}"><div class="li"><div class="grow"><div class="t${w.f===weak?" hb":""}">${T(WAYW[w.f][0],WAYW[w.f][1])}</div><div class="s">${w.sc==null?esc(lvName(null)):lvPill(w.lv)}</div></div></div>${w.sc!=null&&(w.f!=="h"||!quiet())?playBtn(`data-way="${w.f}"`,T(WAYW[w.f][0],WAYW[w.f][1])):""}</div>`).join("")}</div></div>
-  ${fams.map(F=>{const on2=F.on.slice().sort((a,b)=>a.sc-b.sc),off=F.parts.filter(x=>x.sc==null);
-   return `<div class="card"><div class="famh"><span class="label">${T(F.f[1][0],F.f[1][1])}</span>${F.lv!=null?lvPill(F.lv):`<span class="s later">${esc(lvName(null))}</span>`}</div><div class="list">${[...on2,...off].map(partRow).join("")}</div></div>`}).join("")}
-  <p class="tap-hint">${T("A group has the level that most of what you've met in it reaches. Only drills change it.","مستوى المجموعة هو ما بلغه معظم ما قابلته فيها. التمارين وحدها تغيّره.")}</p>`;
 }
 /* listening drills: the key of the sound she should hear */
 const lkey=q=>q.t==="lp"||q.t==="lt"?(q.it.akey||q.it.key):q.t==="lform"||q.t==="lsign"||(q.t==="stress"&&!q.mem)?q.x.akey:null;
@@ -3841,11 +3860,11 @@ function renderQ(){
      <div>${r.lines.map(l=>`<div class="line">${spk("S:"+plain(l[0]),l[0])}<button type="button" class="reveal" data-reveal><span class="rl ru">${RUt(l[0])}</span><span class="m" hidden>${esc(S.lang==="ar"?l[2]:l[1])}</span></button>${enSp(l[1])}</div>`).join("")}</div></div>
      <button type="button" class="btn primary wide" data-act="next">${T("I've read it, let's practise","قرأته، لنتدرّب")}</button>`;
   }else if(q.t==="card"&&q.part){const p=PRm[q.pid],pt=partOf(q.pid,q.part);
-    body=`<p class="prompt">${T("More on a principle","المزيد عن مبدأ")} · ${esc(L(p))}</p><h1 style="margin:0">${esc(L(pt))}</h1>
+    body=`<p class="prompt">${T("More on a rule","المزيد عن قاعدة")} · ${esc(L(p))}</p><h1 style="margin:0">${esc(L(pt))}</h1>
      <div class="card body" style="margin:0">${md(L(pt.body))}</div>
      <button type="button" class="btn primary wide" data-act="next">${T("Got it, let's practise","فهمت، لنتدرّب")}</button>`;
   }else if(q.t==="card"){const p=PRm[q.pid];
-    body=`<p class="prompt">${T("New principle","مبدأ جديد")} · ${kindName(p.kind)}</p><h1 style="margin:0">${esc(L(p))}</h1><p class="lead">${esc(L(p.can))}</p>
+    body=`<p class="prompt">${T("New rule","قاعدة جديدة")} · ${kindName(p.kind)}</p><h1 style="margin:0">${esc(L(p))}</h1><p class="lead">${esc(L(p.can))}</p>
      <div class="card body" style="margin:0">${md(L(p.body))}</div>${p.bridge?`<div class="card bridge body" style="margin:0"><span class="label">${T("From what you already know","ممّا تعرف⟦ين|⟧ه أصلًا")}</span><p>${md(L(p.bridge))}</p></div>`:""}
      <button type="button" class="btn primary wide" data-act="next">${T("Got it, let's practise","فهمت، لنتدرّب")}</button>`;
   }else if(q.t==="snote"){const s=SONGm[q.sid],l=s.lessons[q.li];
@@ -4065,10 +4084,11 @@ document.addEventListener("click",e=>{
     if(v.trim())lyrSet(id,v);else{delete LYR[id];saveLyr();LYRMSG=null}
     render();const c=$("#lyrics");if(c)c.scrollIntoView({block:"start"});return}
   if(a==="lyrrm"){if(t.dataset.sure){delete LYR[t.dataset.id];saveLyr();render();const c=$("#lyrics");if(c)c.scrollIntoView({block:"start"})}else{t.dataset.sure="1";t.textContent=T("Tap again to remove","اضغط⟦ي|⟧ مرة أخرى للحذف")}return}
-  if(a==="practice"){const f=t.dataset.pid?{pid:t.dataset.pid}:t.dataset.topic?{topic:t.dataset.topic}:t.dataset.root?{root:t.dataset.root}:t.dataset.way?{way:t.dataset.way}:null,from=location.hash||"#home";
-    const l=practiceQs(f,15);if(!l.length){if(f&&(f.way||f.root)){t.disabled=true;t.title=T("Nothing to drill here yet: it fills up as you go along the path.","لا شيء للتدريب هنا بعد: يمتلئ كلما ⟦تقدّمتِ|تقدّمت⟧ في المسار.")}return}
-    Q0BACK=from==="#drill"?null:from;startQ(l,"practice",f?f.pid?`Practice: principle ${f.pid}`:f.topic?`Practice: topic ${f.topic}`:f.root?`Practice: root ${f.root}`:`Practice: ${(WAYW[f.way]||["?"])[0]}`:"Mixed practice");if(Q){Q.filter=f;Q.endless=!f}render();return}
-  if(a==="ppractice")return startQ(withK(KT([],[t.dataset.id]),()=>[...principleQs(t.dataset.id,8),...guessQs(t.dataset.id,2)]),"principle",`Principle practice “${(PRm[t.dataset.id]||{}).en}” (id ${t.dataset.id})`);
+  if(a==="practice"){const f=t.dataset.pid?{pid:t.dataset.pid}:t.dataset.topic?{topic:t.dataset.topic}:t.dataset.root?{root:t.dataset.root}:t.dataset.affix?{affix:t.dataset.affix}:null,from=location.hash||"#home";
+    const l=practiceQs(f,15);if(!l.length){if(f&&(f.affix||f.root)){t.disabled=true;t.title=T("Nothing to drill here yet: it fills up as you go along the path.","لا شيء للتدريب هنا بعد: يمتلئ كلما ⟦تقدّمتِ|تقدّمت⟧ في المسار.")}return}
+    Q0BACK=from==="#drill"?null:from;startQ(l,"practice",f?f.pid?`Practice: principle ${f.pid}`:f.topic?`Practice: topic ${f.topic}`:f.root?`Practice: root ${f.root}`:`Practice: word part ${f.affix}`:"Mixed practice");if(Q){Q.filter=f;Q.endless=!f}render();return}
+  if(a==="ppractice"){const ids=t.dataset.id.split(" "),n=ids.length;
+    return startQ(withK(KT([],ids),()=>{const l=[...ids.flatMap(p=>principleQs(p,n>1?5:8)),...ids.flatMap(p=>guessQs(p,n>1?1:2))];return n>1?spread(shuffle(l),""):l}),"principle",`Principle practice “${ids.map(p=>(PRm[p]||{}).en).join(" + ")}” (id ${ids.join(", ")})`)}
   if(a==="bcheck"){const q=Q.list[Q.i];answer(q.built.map(i=>q.tiles[i]).join(q.t==="spell"?"":" "));return}
   if(a==="rpractice"){const r=READS.find(x=>x.id===t.dataset.id);return startQ(readingQs(t.dataset.id),"reading",`Reading practice “${r?r.en:""}” (id ${t.dataset.id})`)}
   if(a==="check"){const v=($("#typein")||{}).value||"";if(!v.trim())return;answer(v);return}
@@ -4188,7 +4208,7 @@ function backup(){
   const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();
   const m=$("#bkmsg");if(m)m.textContent=T("Backup saved to your downloads.","حُفظت النسخة في التنزيلات.");
 }
-window.addEventListener("hashchange",()=>{trailPush();LYRMSG=null;if(SEQ){stopSeq();try{speechSynthesis.cancel()}catch(e){}player.pause()}render();window.scrollTo(0,0)});
+window.addEventListener("hashchange",()=>{trailPush();LYRMSG=null;if(SEQ){stopSeq();try{speechSynthesis.cancel()}catch(e){}player.pause()}render(true)});
 migrateV3();S.sn=(S.sn||0)+1;save();render();loadAudio();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>

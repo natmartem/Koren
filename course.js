@@ -2044,6 +2044,36 @@ readings: [
  ["— Ами́ра в тюрьме́, а у меня́ оте́ль!","— Amira's in jail, and I have a hotel!","— أميرة في السجن، وعندي فندق!"]]}
 ],
 
+/* cards: rules that share one card in the wiki. Their steps on the path stay separate, and their old addresses open the shared card. */
+cards: [
+{id:"objects", of:["acc-masc","acc-fem"],
+ en:"Objects: бра́та, ма́му", ar:"المفعول به: бра́та، ма́му",
+ can:{en:"Say who or what you see, love or want", ar:"تقول⟦ين|⟧ من أو ماذا تر⟦ين|ى⟧ أو تحب⟦ين|⟧ أو تريد⟦ين|⟧"},
+ body:{en:`<p>After {ви́жу}, {люблю́}, {хочу́} the thing is an object. Two kinds of words change: she-words in {-а} and {-я}, and he-words that are alive.</p><table class="tb"><tr><th></th><th>the word</th><th>as an object</th></tr><tr><td>he, a thing</td><td>{дом}</td><td>{дом}</td></tr><tr><td>he, alive</td><td>{брат}</td><td>{бра́та}</td></tr><tr><td>she, -а</td><td>{ма́ма}</td><td>{ма́му}</td></tr><tr><td>she, -я</td><td>{ста́нция}</td><td>{ста́нцию}</td></tr><tr><td>she, -ь</td><td>{дочь}</td><td>{дочь}</td></tr><tr><td>it, -о, -е</td><td>{окно́}</td><td>{окно́}</td></tr></table><p>{Я люблю́ ма́му.} {Я ви́жу бра́та.} {Я ви́жу дом.}</p>`,
+  ar:`<p>بعد {ви́жу} و{люблю́} و{хочу́} يكون الشيء مفعولًا به. نوعان من الكلمات يتغيّران: المؤنث المنتهي بـ {-а} و{-я}، والمذكّر الحيّ.</p><table class="tb"><tr><th></th><th>الكلمة</th><th>مفعولًا به</th></tr><tr><td>مذكّر، شيء</td><td>{дом}</td><td>{дом}</td></tr><tr><td>مذكّر، حيّ</td><td>{брат}</td><td>{бра́та}</td></tr><tr><td>مؤنث، ‎-а</td><td>{ма́ма}</td><td>{ма́му}</td></tr><tr><td>مؤنث، ‎-я</td><td>{ста́нция}</td><td>{ста́нцию}</td></tr><tr><td>مؤنث، ‎-ь</td><td>{дочь}</td><td>{дочь}</td></tr><tr><td>محايد، ‎-о، ‎-е</td><td>{окно́}</td><td>{окно́}</td></tr></table><p>{Я люблю́ ма́му.} أحب أمي. {Я ви́жу бра́та.} أرى أخي. {Я ви́жу дом.} أرى البيت.</p>`},
+ bridge:{en:`Arabic marks every object with a fatha: <ar>رأيتُ الولدَ</ar>. Russian marks only some: {-у} on she-words, {-а} on living he-words.`,
+  ar:`العربية تنصب كل مفعول به بالفتحة: <ar>رأيتُ الولدَ</ar>. الروسية تعلّم بعضها فقط: {-у} للمؤنث، و{-а} للمذكّر الحيّ.`}}
+],
+
+/* affixes: prefixes and suffixes with a card of their own: id (as shown), other forms of it, meaning, a note, the rule that teaches it,
+   and its words, all from the course, the rules' own lists or the bank. tools/check.mjs checks that each word has the part. */
+affixes: [
+{id:"в-", en:"in", ar:"إلى الداخل", ps:"hod", words:"вход входи́ть", note:{en:"The same в as in {в дом}, into the house.", ar:"هي نفسها в في {в дом}، إلى البيت."}},
+{id:"вы-", en:"out", ar:"إلى الخارج", ps:"hod", words:"вы́ход выходи́ть", note:{en:"The opposite of в-. In nouns the stress jumps onto it: {вы́ход}.", ar:"عكس в-. وفي الأسماء ينتقل النبر إليها: {вы́ход}."}},
+{id:"пере-", en:"across, over", ar:"عبر، من جهة إلى أخرى", ps:"hod", words:"перехо́д переходи́ть переле́й", note:{en:"Like English trans-: from one side to the other.", ar:"مثل «عَبَرَ»: من جهة إلى أخرى."}},
+{id:"при-", en:"arriving, towards", ar:"الوصول، نحو", ps:"hod", words:"приходи́ть прихо́д", note:{en:"The one who comes is here now.", ar:"القادم صار هنا الآن."}},
+{id:"у-", en:"away", ar:"الابتعاد", ps:"hod", words:"уходи́ть ухо́д", note:{en:"The opposite of при-: the one who leaves is gone.", ar:"عكس при-: المغادر لم يعد هنا."}},
+{id:"-тель", also:"-тельница", en:"the one who does it", ar:"مَن يقوم بالفعل", ps:"doer", words:"учи́тельница учи́тель писа́тельница писа́тель чита́тельница чита́тель води́тель зри́тель покупа́тельница покупа́тель жи́тельница жи́тель", note:{en:"Added to a verb: {писа́ть} → {писа́тель}. Arabic does it with the shape <ar>فاعل</ar>: <ar>كاتب</ar>; English with -er: writer. {-тельница} is the woman.", ar:"تُضاف إلى الفعل: {писа́ть} → {писа́тель}. العربية تفعل ذلك بوزن «فاعل»: كاتب، والإنجليزية بـ ‎-er. و{-тельница} للمرأة."}},
+{id:"-ник", also:"-ница", en:"a person who has to do with it", ar:"شخص له علاقة بالأمر", ps:"doer", words:"учени́ца учени́к рабо́тница рабо́тник помо́щница помо́щник", note:{en:"{рабо́та}, work → {рабо́тник}, worker. {-ница} is the woman.", ar:"{рабо́та} عمل ← {рабо́тник} عامل. و{-ница} للمرأة."}},
+{id:"-ист", also:"-истка", en:"-ist: a person by what they do or believe", ar:"شخص بحسب عمله أو فكرته", ps:"ism-ist", words:"тури́стка тури́ст журнали́стка журнали́ст пиани́стка пиани́ст гитари́ст оптими́стка оптими́ст пессими́стка пессими́ст реали́стка специали́ст программи́стка программи́ст футболи́стка футболи́ст велосипеди́стка велосипеди́ст такси́стка такси́ст экономи́стка экономи́ст активи́стка активи́ст", note:{en:"The same as English -ist. The stress is always on it. {-истка} is the woman.", ar:"مثل ‎-ist الإنجليزية، والنبر عليها دائمًا. و{-истка} للمرأة."}},
+{id:"-изм", en:"-ism: an idea or a movement", ar:"فكرة أو تيار", ps:"ism-ist", words:"тури́зм оптими́зм капитали́зм реали́зм фемини́зм органи́зм пессими́зм идеали́зм", note:{en:"Arabic often has <ar>ـية</ar> here: <ar>رأسمالية</ar>, <ar>واقعية</ar>.", ar:"العربية تستعمل هنا «ـية» كثيرًا: رأسمالية، واقعية."}},
+{id:"-ция", also:"-сия", en:"-tion, -sion", ar:"أسماء مثل information", ps:"tion", words:"информа́ция ситуа́ция револю́ция эмо́ция реа́кция ста́нция тради́ция организа́ция презента́ция пози́ция конститу́ция на́ция фу́нкция опера́ция мотива́ция коммуника́ция цивилиза́ция инфля́ция интона́ция профе́ссия ве́рсия ми́ссия диску́ссия пе́нсия регистра́ция комбина́ция консульта́ция репута́ция медита́ция концентра́ция", note:{en:"Every one is a she-word, and the stress falls just before the ending.", ar:"كلها مؤنثة، والنبر يقع قبل النهاية مباشرة."}},
+{id:"-логия", en:"-logy: the study of", ar:"علم كذا", ps:"logy", words:"биоло́гия психоло́гия техноло́гия эколо́гия социоло́гия геоло́гия археоло́гия мифоло́гия", note:{en:"Arabic says <ar>علم</ar> first: <ar>علم النفس</ar>, {психоло́гия}.", ar:"العربية تبدأ بكلمة «علم»: علم النفس، {психоло́гия}."}},
+{id:"-графия", en:"-graphy: writing or picturing", ar:"الكتابة أو التصوير", ps:"logy", words:"геогра́фия фотогра́фия биогра́фия", note:{en:"{фотогра́фия} is both the art and one photo.", ar:"{фотогра́фия} هي الفنّ والصورة الواحدة معًا."}},
+{id:"-ика", en:"-ics", ar:"علم أو مجال", ps:"logy", words:"поли́тика эконо́мика фи́зика матема́тика", note:{en:"English has many here, Russian has one: {фи́зика} is a she-word in the singular.", ar:"كلمة مؤنثة مفردة: {фи́зика}، الفيزياء."}},
+{id:"-ка", en:"the woman", ar:"للمؤنث", ps:"", words:"студе́нтка сосе́дка", note:{en:"{студе́нт} → {студе́нтка}, as Arabic adds <ar>ة</ar>: <ar>طالب، طالبة</ar>.", ar:"{студе́нт} → {студе́нтка}، كما تضيف العربية التاء: طالب، طالبة."}}
+],
+
 /* ============ the wiki: roots, words close in meaning, little words ============
    Wiki only: none of this is drilled or counts as progress.
    roots: a root page each (#root/ход). words: real course words (words or principle word lists), the root in [brackets]:
@@ -2113,7 +2143,8 @@ gloss: {
  "неё":["her (after a preposition: у неё, she has)","ها (بعد حرف جرّ: у неё، عندها)"],
  "него́":["him (after a preposition: у него́, he has)","ه (بعد حرف جرّ: у него́، عنده)"],
  "нра́вятся":["are liked (мне нра́вятся цветы́: I like flowers)","تعجب (мне нра́вятся цветы́: تعجبني الزهور)"],
- "цветы́":["flowers","زهور"], "биоло́гию":["biology (as the object)","علم الأحياء (مفعولًا به)"]
+ "цветы́":["flowers","زهور"],
+ "чита́й":["read! (to a friend)","اقرئي / اقرأْ (لصديقة أو صديق)"], "иди́":["go! (to a friend)","اذهبي / اذهبْ (لصديقة أو صديق)"], "говори́":["speak! say! (to a friend)","تكلّمي / تكلّمْ (لصديقة أو صديق)"], "пиши́":["write! (to a friend)","اكتبي / اكتبْ (لصديقة أو صديق)"], "жди":["wait! (to a friend)","انتظري / انتظرْ (لصديقة أو صديق)"], "отдыха́й":["rest! (to a friend)","ارتاحي / ارتحْ (لصديقة أو صديق)"], "учи́":["learn! (to a friend)","تعلّمي / تعلّمْ (لصديقة أو صديق)"], "ду́май":["think! (to a friend)","فكّري / فكّرْ (لصديقة أو صديق)"], "ваш":["your (polite, or to many; with a masculine word)","ـكم، حضرتك (مع كلمة مذكّرة)"], "ва́ша":["your (polite, or to many; with a feminine word)","ـكم، حضرتك (مع كلمة مؤنثة)"], "во":["in, on (в before some clusters: во вто́рник)","في (в قبل بعض الحروف المتجمّعة: во вто́рник)"], "со":["with (с before some clusters: со студе́нткой)","مع (с قبل بعض الحروف المتجمّعة: со студе́нткой)"], "и́мя":["name","اسم"], "э́ти":["these","هؤلاء، هذه"], "биоло́гию":["biology (as the object)","علم الأحياء (مفعولًا به)"]
 },
 
 /* ============ talk: what do you say, what do you answer ============

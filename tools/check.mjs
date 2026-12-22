@@ -276,6 +276,15 @@ if (!errors.length) { try { const { loadApp } = await import("./order.mjs");
     PHRASES.filter(x=>!isSongWord(x)).forEach(x=>chk(x.ru,"the phrase “"+x.ru+"”"));
     READS.forEach(r=>r.lines.forEach(l=>chk(l[0],"the reading “"+r.en+"”")));
     PR.forEach(p=>(p.ex||[]).forEach(x=>chk(x[0],"an example on the card “"+p.en+"”")));
+    /* every word of every made sentence, its question and its answers too (1.34) */
+    PR.forEach(p=>p.list.forEach(x=>chk(x.full||x.ru,"the made sentence “"+(x.full||x.ru)+"”")));RPL.forEach(x=>chk(x.q,"the question “"+x.q+"”"));
+    /* the wiki tree: each rule in one group, shared cards, and parts that are really in their words */
+    {const seen=ruleGroups().flatMap(g=>g[1]).flatMap(cardPids);PR.forEach(p=>{const n=seen.filter(x=>x===p.id).length;if(n!==1)b.push("the rule “"+p.id+"” is in "+n+" groups of the wiki")});
+     RULEG.forEach(g=>g[2].forEach(p=>{if(!PRm[p])b.push("the wiki lists a rule that doesn't exist: "+p)}));
+     (RAWW.cards||[]).forEach(c=>{if(PRm[c.id]||!c.of||c.of.length<2||c.of.some(p=>!PRm[p])||!c.en||!c.ar||!c.can||!c.body||!c.body.ar)b.push("the shared card “"+c.id+"” is incomplete")});
+     (RAWW.affixes||[]).forEach(a=>{const pre=a.id.endsWith("-"),ends=[a.id,a.also].filter(Boolean).map(x=>x.replace(/-/g,""));if(!/^-|-$/.test(a.id)||!a.en||!a.ar||!a.note||!a.note.ar||a.ps&&!PRm[a.ps])b.push("the word part “"+a.id+"” is incomplete");
+       const ws=String(a.words||"").split(/\\s+/).filter(Boolean);if(ws.length<2)b.push("the word part “"+a.id+"” needs two words");
+       ws.forEach(w=>{const n=tn(plain(w));if(!W.lookup(w))b.push("“"+w+"” on “"+a.id+"” is not a word of the course, its rules or the bank");if(!ends.some(e=>pre?n.startsWith(tn(e)):n.endsWith(tn(e))))b.push("“"+w+"” doesn't have “"+a.id+"”")})})}
     miss.forEach((w,t)=>b.push("“"+t+"” in "+w+" has no page: add it to gloss in course.js (or teach it as a word)"));
     return JSON.stringify(b.slice(0,40))})()`));
   bad.forEach(e => err("wiki", e));

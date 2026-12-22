@@ -89,13 +89,13 @@ export function memoryCheck() {
   if(!(med(end)>med(mid||[])))E.push("memories did not grow: median meaning held "+med(mid||[])+" days on day 20, "+med(end)+" on day 50");
   if(choices&&repeat/choices>.2)E.push("a form came back in the same sentence "+repeat+" of "+choices+" times when another existed");
   /* pages read the memories without errors */
-  try{rankBody();WAYS.forEach(f=>wayLvs(f));wd().roots.forEach(r=>rootLv(r));FAMS.forEach(famInfo);
+  try{vWiki();wd().roots.forEach(r=>vRoot(r.id));wd().affixes.forEach(a=>vAffix(a.id));ruleGroups().forEach(g=>g[1].forEach(p=>vPrinciple(p)));
     const rows=Object.keys(S.rows||{});if(rows.some(id=>id!=="sounds"&&!/^p:[^:]+$/.test(id)))E.push("rows other than skills: "+rows.join(", "));
     if(Object.values(S.rows||{}).some(r=>r.r.length>20))E.push("a skill window holds more than 20 answers");
-    TOP.forEach(t=>{topicLv(t.id);topicWays(t.id)});PR.forEach(p=>skillLv("p:"+p.id));WORDS.slice(0,60).forEach(w=>{itemLv(w);knowCard(w)})}catch(e){E.push("levels threw "+e.message)}
+    TOP.forEach(t=>{topicLv(t.id);topicWays(t.id)});PR.forEach(p=>ruleLv(p.id));WORDS.slice(0,60).forEach(w=>{itemLv(w);knowCard(w)})}catch(e){E.push("levels threw "+e.message)}
   const lv=[0,0,0,0,0,0];WORDS.forEach(w=>{const l=itemLv(w);lv[l==null?5:l]++});
   return {errors:E,warnings:W,info:{steps:done,questions:qs,answered:asked,memories:Object.keys(S.fx).length,forms:Object.keys(S.fx).filter(k=>k.startsWith("F:")).length,
-    medianHeld:[med(mid||[]),med(end)],ways:Object.fromEntries(WAYS.map(f=>[f,groupLv(wayLvs(f))])),fams:Object.fromEntries(FAMS.map(f=>[f[0],famInfo(f).lv])),levels:{new:lv[0],needs:lv[1],recognise:lv[2],hint:lv[3],free:lv[4],notAsked:lv[5]},found:BANK.filter(b=>learnt(b.key)).length,typed:Math.round(100*typedN/Math.max(1,revN))+"% of Practice",sameSentence:repeat+"/"+choices,stateKB:Math.round(JSON.stringify(S).length/1024)}};
+    medianHeld:[med(mid||[]),med(end)],topics:TOP.map(t=>topicLv(t.id)).join(""),rules:PR.map(p=>ruleLv(p.id)).join(""),levels:{new:lv[0],needs:lv[1],recognise:lv[2],hint:lv[3],free:lv[4],notAsked:lv[5]},found:BANK.filter(b=>learnt(b.key)).length,typed:Math.round(100*typedN/Math.max(1,revN))+"% of Practice",sameSentence:repeat+"/"+choices,stateKB:Math.round(JSON.stringify(S).length/1024)}};
   })()`);
 }
 
