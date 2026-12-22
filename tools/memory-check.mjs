@@ -41,7 +41,7 @@ export function memoryCheck() {
   const check=(q,where)=>{
     if(q.x&&!q.guess){if(!unlocked(q.x.tag)&&!(where.startsWith("step")&&cur&&cur.k==="p"))E.push(where+": “"+itemText(q.x)+"” asked before its card");
       else if(!itemFits(q.x,where.startsWith("step")?QK:KL)&&!where.startsWith("step"))E.push(where+": “"+itemText(q.x)+"” uses something not taught: "+unknownToks(itemText(q.x),KL).join(", "))}
-    if(q.it&&where==="review"&&ITEMS[q.it.key]&&/[wp]/.test(ITEMS[q.it.key].kind)&&!rightOnce(q.it.key)&&!q.pair)E.push("review: “"+q.it.ru+"” asked before it was learnt");
+    if(q.it&&where==="review"&&ITEMS[q.it.key]&&/[wp]/.test(ITEMS[q.it.key].kind)&&!learnt(q.it.key)&&!q.pair)E.push("review: “"+q.it.ru+"” asked before it was learnt");
   };
   const sim=(q,okP,where)=>{
     if(!q)return;if(["intro","card","text","snote"].includes(q.t)){if(q.t==="intro")S.seen[q.it.key]=1;return}

@@ -23,6 +23,7 @@ export function loadApp(gender = "f") {
   ctx.window = ctx; ctx.addEventListener = () => {};
   vm.createContext(ctx);
   vm.runInContext(readFileSync(new URL("course.js", root), "utf8"), ctx);
+  vm.runInContext(readFileSync(new URL("lyrics.js", root), "utf8"), ctx);
   try { vm.runInContext(script, ctx, { filename: "index.html" }); } catch (e) { /* UI code may fail without a page; the course logic is built first */ }
   return code => vm.runInContext(code, ctx);
 }

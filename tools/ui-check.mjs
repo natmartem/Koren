@@ -154,7 +154,7 @@ async function session(width, lang, gender, stepsDone) {
   const go = js => page.evaluate(js);
   const hash = async h => { await go(`(()=>{Q=null;location.hash=${JSON.stringify(h)};render()})()`); };
 
-  for (const tab of ["#path", "#practice", "#songs", "#topics", "#principles", "#more"]) {
+  for (const tab of ["#home", "#path", "#practice", "#songs", "#topics", "#principles", "#facts", "#more"]) {
     await hash(tab); await scan(page, `${label} · ${tab}`);
     await go(`document.querySelectorAll("#view details").forEach(d=>d.open=true)`);
     await scan(page, `${label} · ${tab}, folds open`);

@@ -206,6 +206,33 @@ if (!errors.length) { try { const { loadApp } = await import("./order.mjs");
 //  - a syn pair names two course words and says what tells them apart in English and Arabic
 //  - every word in a phrase, a reading or a card example opens a page: a course word or one of its forms, a principle-list word,
 //    a gloss entry, or a name
+// Fun facts (1.30): each has an id, a kind and an exact home that exists, stays shut until that home is learnt, and is then on
+// that home's page. A fact nobody can reach, or one filed under something it doesn't name, is how they came to feel random.
+{ const F = RAW.facts || [], ids = new Set();
+  F.forEach((f, i) => { const w = `fact ${f.id || i + 1}`;
+    if (!f.id) err(w, "has no id"); else if (ids.has(f.id)) err(w, "duplicate id"); ids.add(f.id);
+    if (!["par", "cul", "how", "his", "cas"].includes(f.k)) err(w, `has no known kind (${f.k})`);
+    if (!["w", "p", "t", "r", "s"].some(x => f[x])) err(w, "has no home: give it a word, principle, topic, reading or song"); });
+  if (!errors.length) { const { loadApp } = await import("./order.mjs");
+    const bad = JSON.parse(loadApp("f")(`(()=>{const b=[],keep=JSON.stringify(S);
+      const part=p=>{const [a,x]=p.split(":");return PRm[a]&&(!x||(PRm[a].parts||[]).some(y=>y.id===x))};
+      S.srs={};S.seen={};S.done={};S.ps={};S.rd={};S.read={};
+      FACTS.forEach(f=>{const w="fact "+f.id;
+        wList(f.p).forEach(p=>{if(!part(p))b.push([w,"names the unknown principle "+p])});
+        wList(f.t).forEach(t=>{if(!TOPm[t])b.push([w,"names the unknown topic "+t])});
+        wList(f.r).forEach(r=>{if(!READS.some(x=>x.id===r))b.push([w,"names the unknown reading "+r])});
+        wList(f.s).forEach(x=>{if(!SONGm[x])b.push([w,"names the unknown song "+x])});
+        wList(f.w).forEach(x=>{if(!factKeys(x).length)b.push([w,"names “"+x+"”, which the course never uses"])});
+        if(factOpen(f))b.push([w,"is open before anything is learnt"])});
+      WORDS.concat(PHRASES).forEach(x=>{S.srs[x.key]={n:1,w:0}});STEPS.forEach(x=>{S.done[x.id]=1;if(x.k==="r")S.rd[x.rid]=1});SONGS.forEach(s=>s.lessons.forEach((_,i)=>{S.done[sdKey(s.id,i)]=1}));
+      FACTS.forEach(f=>{const w="fact "+f.id,has=(h,at)=>{if(!h.includes(factBox(f)))b.push([w,"is not shown on "+at])};
+        if(!factOpen(f)){b.push([w,"never opens"]);return}
+        wList(f.w).forEach(x=>{const k=factKeys(x)[0];has(k&&k.startsWith("W:")?vWord(k):vForm(x),"the page of "+x)});
+        wList(f.p).forEach(p=>has(vPrinciple(p.split(":")[0]),"principle "+p));wList(f.t).forEach(t=>has(vTopic(t),"topic "+t));
+        wList(f.r).forEach(r=>has(vReading(r),"reading "+r));wList(f.s).forEach(x=>has(vSong(x),"song "+x))});
+      S=JSON.parse(keep);return JSON.stringify(b)})()`));
+    bad.forEach(([w, m]) => err(w, m)); } }
+
 if (!errors.length) { try { const { loadApp } = await import("./order.mjs");
   const bad = JSON.parse(loadApp("f")(`(()=>{const b=[],W=wd();
     (RAWW.roots||[]).forEach(r=>{const ws=String(r.words||"").split(/\\s+/).filter(Boolean);
