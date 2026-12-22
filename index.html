@@ -928,7 +928,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.36";
+const APP_VERSION="1.37";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -2505,17 +2505,23 @@ function readsFold(){
    in grey, then its facts */
 const wtRow=it=>`<div class="wtr${it.kind==="w"?"":" ph"}${seenOrDrilled(it)?"":" later"}"><span class="wtw">${spk1(it.akey||it.key,it.ru)}${it.kind==="w"?`<a class="ru" href="#w/${encodeURIComponent(it.key)}">${RUw(it)}</a>`:`<span class="ru">${RUt(it.ru)}</span>`}</span><span class="wtm">${M(it)}</span></div>`;
 const wtGroup=(label,its)=>its.length?`${label?`<div class="wtg">${label}</div>`:""}${its.map(wtRow).join("")}`:"";
+/* a lesson of the path, on the page of its topic */
+function tlRow(x,cur){
+  const d=stepDone(x),isCur=cur&&cur.id===x.id;
+  return `<button type="button" class="tl${d?" done":""}${isCur?" cur":""}" data-act="step" data-id="${esc(x.id)}"><span class="tl-n">${d?"✓":x.i+1}</span><span class="tl-t"><span class="t">${esc(stepName(x))}</span><small>${esc(stepKind(x))} · ${!d&&stepPassed(x)&&addedLater(x)?T("new phrases added","أُضيفت عبارات جديدة"):esc(stepSub(x))}</small></span></button>`;
+}
 function vTopic(id){
   const t=TOPm[id],ws=wordsOf(id),ph=phrasesOf(id),n=ws.filter(seenOrDrilled).length,pz=poolOf({topic:id}).size,ways=topicWays(id),hb=heldBack(ways);
-  const inPath=STEPS.filter(x=>x.k==="t"&&x.topic===id).flatMap(x=>x.words),order=[...inPath,...ws.filter(w=>!inPath.includes(w))],grouped=ph.length+alsoOf(id).length+themeOf(id).length>0;
-  const groups=wtGroup(grouped?T("Words","الكلمات"):"",order)+wtGroup(T("Phrases","العبارات"),ph)+wtGroup(T("From other topics","من مواضيع أخرى"),alsoOf(id))+wtGroup(T("From songs and poems","من الأغاني والقصائد"),themeOf(id));
+  const steps=STEPS.filter(x=>x.k==="t"&&x.topic===id),cur=curStep(),inStep=new Set(steps.flatMap(x=>x.words.map(w=>w.key))),rs=READS.filter(r=>r.topic===id);
+  const groups=steps.map(x=>wtGroup(`${T("Step","الخطوة")} ${x.i+1}${x.parts>1?` · ${x.part}/${x.parts}`:""}`,x.words)).join("")+wtGroup(steps.length?T("More words","كلمات أخرى"):T("Words","الكلمات"),ws.filter(w=>!inStep.has(w.key)))+wtGroup(T("Phrases","العبارات"),ph)+wtGroup(T("From other topics","من مواضيع أخرى"),alsoOf(id))+wtGroup(T("From songs and poems","من الأغاني والقصائد"),themeOf(id));
   return `<p class="kind">${T("Topic","موضوع")}</p><h1>${esc(L(t))}</h1>
   <div class="card">
    ${ws.length?`<p class="count" style="margin:0">${n?`${lvPill(topicLv(id))} · `:""}${T(`${n} of ${ws.length} words met`,`قابلت⟦ِ|⟧ ${n} من ${ws.length} كلمة`)}</p>`:""}
    ${ways.length?`<div class="ways">${ways.map(r=>`<span class="wn${r.f===hb?" hb":""}">${T(WAYN[r.f][0],WAYN[r.f][1])}${r.f===hb?` · ${T("what holds it back","ما يؤخّره")}`:""}</span><span class="wv">${lvPill(r.lv)}</span>`).join("")}</div>`:""}
    ${pz?`<button type="button" class="btn primary wide" data-act="practice" data-topic="${esc(id)}">${PLAYI.replace('width="30" height="30"','width="16" height="16"')} ${T("Practise what you've learned here","تدرّب⟦ي|⟧ على ما تعلّمته هنا")}</button>`:t.song?`<a class="btn wide" href="#songs">${T("Taught in Culture: open it","تُعلَّم في قسم الثقافة: ⟦افتحيه|افتحه⟧")}</a>`:`<p class="lead" style="margin:0">${T("Words here are taught on the path.","تُعلَّم كلمات هذا الموضوع في المسار.")}</p>`}
-</div>
+   ${steps.length?`<div class="tls">${steps.map(x=>tlRow(x,cur)).join("")}</div>`:""}</div>
   ${groups?`<div class="card"><div class="wt">${groups}</div></div>`:""}
+  ${rs.length?`<div class="card"><span class="label">${T("Readings","القراءات")}</span><div class="list">${rs.map(r=>`<a class="li" href="#r/${esc(r.id)}"><div class="grow"><div class="t">${esc(L(r))}</div></div>${S.read[r.id]?`<span class="pill good">✓</span>`:""}${CHEV}</a>`).join("")}</div></div>`:""}
   ${mixCard(m=>mxWords(m).some(x=>x.topic===id||x.theme===id))}
   ${factsCard(topicFacts(id))}
   ${fbBox("t:"+id,()=>({kind:"topic",src:`Topic “${t.en}” (id ${id})`}))}`;
