@@ -1,5 +1,5 @@
 // Koren · builds koren-dict.json, the Russian–English dictionary behind tap-a-word in song and poem texts.
-// SPDX-License-Identifier: AGPL-3.0-or-later (this script) · the data is OpenRussian.org, CC BY-SA 4.0 (see DICT-LICENSE.md)
+// SPDX-License-Identifier: AGPL-3.0-or-later (this script) · the data is OpenRussian.org, CC BY-SA 4.0 (see DICT-LICENSE.txt)
 //
 // Run: git clone --depth 1 https://github.com/Badestrand/russian-dictionary /tmp/ord
 //      node tools/build-dict.mjs /tmp/ord

@@ -1,2 +1,5 @@
 __pycache__/
 node_modules/
+# working documents are not public
+*.md
+!README.md

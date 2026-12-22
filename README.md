@@ -1,160 +1,78 @@
-# Корень
+# Корень · root · جذر
 
-A small installable web app for learning Russian, made for people who speak Arabic and English. It is the Russian twin of [Jidr](https://github.com/natmartem/jidr): it teaches how the language is built and leans on what the learner already knows. It runs fully offline once opened, and progress stays on the device.
+A small installable web app for learning everyday Russian, made for people who speak Arabic and English. Корень means "root": the course teaches how the language is built and leans on what the learner already knows. It works offline once opened, and progress stays on your device.
 
-The course has two dimensions:
+**Try it:** https://natmartem.github.io/Koren/
 
-- **Topics** — everyday vocabulary: hello, family, food, in the house, the city, transport, the body, days, months, numbers, verbs, describing, shopping, work, international words, playing Monopoly.
-- **Principles** — how Russian is built: no “is” in the present, verb endings for every person (with не, verb + verb, and telling a friend: чита́й, иди́, покупа́й), в/на + where and where to, objects (masculine alive or not, feminine -у, me/you/him), мой/моя with adjectives, plurals and этот, мне нравится and мне холодно, у меня есть / нет, numbers 1/2–4/5+, chunks to learn whole, -tion → -ция, -ism/-ist, -logy/-ics, root families, the root ход with prefixes, the doer (-тель), stress, and Latin look-alike letters.
+It is the Russian twin of [Jidr](https://github.com/natmartem/jidr), an app for learning Arabic.
 
-Every word names its topic and the principles it shows, so each principle points to real words inside the topics.
+## Guiding principles
 
-**How the app is organised.**
-- **Path** — one line of small lessons that covers the whole course: every principle card, every word (topics are split into lessons of about seven words), every phrase and every reading. A phrase is taught at the first step where its topic has been reached and its grammar explained. Progress comes from drills only: a step is done once its drill is finished, right or wrong, as in Jidr; what was missed comes back in practice. Opening a card or a reading counts for nothing. The end screen goes straight to the next step.
-- **Culture** — learn Russian through songs and poems, from easiest to hardest (Пусть всегда будет солнце, Кофевино, Чуковский's «Телефон», Что такое осень, Маяковский's «Что такое хорошо и что такое плохо?», Пять минут, Мандельштам's «Муха», Блок's «Ночь, улица, фонарь, аптека», Голубой вагон, Хочешь?, Песенка о медведях, Милая моя, Мне нравится, Звезда по имени Солнце, Жить в твоей голове, Монополия, Выше крыш): the official video, short notes in English and Arabic, and small lessons built from the song's words. Song words live in the topic “Words from songs”, which is not on the path. Once learned in a song, a word counts as known everywhere: the path doesn't introduce it again, Practice reviews it, and drill sentences built on it appear. A song's sentences are drilled only after their principle cards are done on the path.
-- **Practice** — review only: a mixed pool of what the path has already taught (words and phrases asked by a lesson at least once, drilled readings, practised principles and their combinations), by principle or by topic. Nothing new.
-- **Topics** and **Principles** — reference: word lists, readings, explanation cards.
-- **Listen** (Practice → Listen, or “Listen and repeat” on the path, a reading or a song) — hands-free listen and repeat for the street or the bus. The app plays recordings in a set order and leaves a pause after each one for the learner to say it aloud. Nothing is checked, scored or counted as progress. Sessions: today's mix (words you know, what's next on the path, sentences, a text, a quick second round, a few song lines), any text or dialogue (whole → line by line with pauses → whole again), any song or poem (the song → line by line → the song again) and any topic. Settings: pause length (short / medium / long; the pause also grows with the length of what you hear), how many times you hear each item (1–3×, voice 1 then voice 2), and whether today's mix includes a song.
+- **Russian for daily life.** Speaking, listening, reading and texting, not exams. No rare forms, no lists of exceptions.
+- **Arabic carries the grammar, English carries the alphabet.** عندي is у меня́ есть, يعجبني is мне нра́вится, and neither Russian nor Arabic says "is".
+- **Learn something, then use it everywhere.** The app builds new sentences from the words and endings you already know, in as many combinations as make sense.
+- **Nothing before it is taught.** Every word and every ending in a question, right or wrong options included, has had its lesson.
+- **Drills test Russian, not test-taking.** The answer never gives itself away by its look, its length or what the other options share.
+- **Each way of knowing has its own memory.** Meaning, stress, hearing, typing and using a form in a sentence are practised separately, and each form of a word is remembered on its own.
+- **Mistakes steer practice.** The option you picked shows what slipped, and pairs you mix up come back side by side. Typing that sounds right counts as right.
+- **No manipulation.** No streaks, points, locks or "due today". A break costs nothing.
+- **Women by default.** The app speaks to a woman unless you change it, and jobs and chores are shared.
+- **Real voices.** Recordings by people come first; stress marks show what no spelling does.
+- **Language comes with its world.** Songs, poems, facts and memory tricks, each next to the words it belongs to.
+- **Calm design.** One screen, one main job.
 
-The order of the path is `path` in `course.js`.
+## What is inside
 
-**Combinations.** `course.js` also holds tables of noun forms (with their plural), adjectives and verb forms. The app crosses them with the principles to generate drill sentences (about 6,500 at the moment): every noun in every frame and case it fits, every adjective with every noun it suits, every verb with every person, with and without не. Wrong options are always the same word in other forms. Add a noun or verb to a table and it appears in every principle it fits.
+- **Home**, a winter courtyard whose windows light up as you go, offers what is most useful now: the next lesson, Practice or Listen.
+- **Path**: short lessons in order, all open.
+- **Practice** runs until you stop, and picks what needs it most.
+- **Listen**: hands-free, with English or with pauses to repeat, also with the screen locked.
+- **Culture**: songs and poems from easy to hard, with notes and small lessons built from their words.
+- **Wiki**: a page for every word, root, topic and rule. Tap any Russian word to open its page.
+- **More**: feedback, recordings, settings, backup and adding your own lessons.
 
-**Arabic for every sentence.** In Arabic mode every meaning is shown in Arabic, generated sentences included: `arNouns`, `arAdjs` and `arVerbs` in `course.js` give the Arabic gender, plural and verb forms, and the app builds the sentence with agreement, possessives (أبوك / أباك), duals (والداي, يداي), men's plurals (معلّميّ) and Arabic number rules (خمسة بيوت, خمس غرف, إحدى وعشرون ساعة). The learner's "you" (ты) is a woman by default (تعرفين). A new noun or verb needs its Arabic row too: `tools/check.mjs` fails on any sentence without Arabic, and on English left in an Arabic meaning. English appears in Arabic mode only inside explanations, as an example.
-
-**Nothing before it's taught.** Every sentence, wrong option, gap and tile is checked word by word before it is shown: each word must have been met (a lesson has asked it, right or wrong, or it is on a card whose step is done) and each ending must be explained (a form like `сестру́` needs the card for objects, `кни́ги` the card for many). A lesson may also use what it is teaching right now. So a drill can never ask about something the learner hasn't met, and as she learns more, every new word and ending is mixed into everything she already knows. `tools/order.mjs` walks the path the way a learner would and fails the build if a phrase, a reading (below 95% known words) or a principle step (fewer than 8 usable drills) would need something taught later. In `path`, `"t:hello:3"` places one lesson of a topic and `"t:hello"` places the rest.
-
-**Writing and reading drills.** Typed gaps, building sentences from word tiles (with one wrong form mixed in), gap-fills in real sentences, listen-and-type, and a “Practise this text” mode on every reading.
-
-**Typing by ear counts.** A typed answer that sounds exactly like the answer is right: unstressed о/а and е/и (малако́), б/п-type pairs at the end of a word (хлеп), silent letters (здраствуйте), double letters, -тся/-ться, one slipped key in a longer word. The spelling is shown with the reason and a link to its card. It is still wrong when it spells another real word or form (кни́ги for кни́ге), and short words must be exact. In listening and stress drills, the meaning is shown once she has answered.
-
-**Tap a word in a song or poem.** Every word in a song or poem text is tappable: the course's own words show their meaning in English or Arabic, the card for their ending and their word page; other words come from `koren-dict.json`, an open Russian–English dictionary (OpenRussian.org, CC BY-SA 4.0, see `DICT-LICENSE.md`) with the dictionary form, stress and which form it is. The file loads the first time a word is tapped. Line translations come from the text itself: `Russian | translation` on each line, or the translation pasted after the Russian, in the app or in the recorder, and they travel in the recordings file.
-
-**Word pages: a wiki to wander in.** Every word has a page (› next to it in a topic, or “Word page” after tapping it anywhere). It opens with the songs and poems the word is in, in any of its forms, with the line it appears in (from the text the learner pasted, otherwise from the song's lessons), then fun facts about it, the word it is a form of (хо́чешь → хочу́), its forms (an ending card is linked once where it is first needed, not on every row), its root family, and sentences, phrases and readings that use it. Every Russian word on these pages, in songs, sentences, facts and card examples, can be tapped for its meaning and its own page, so one word leads to the next. A principle card also lists the songs and poems that show it off (from `ps` on each song), its facts and the cards before and after it on the path; a song page lists more by the same artist. Back returns along the trail. Reading the wiki never counts as progress. Song words also appear under their real topic (кры́ша in the house), from an optional 6th field in `words`. A topic can also list words from other topics that it reuses (`also` in `topics`: Playing Monopoly shows у́лица, дом, банк, де́ньги and рубль), and its Practice includes them.
-
-**Calmer wiki pages (1.23, after Jidr).** A topic page: its level word, how many words you've met, one row per way (what holds it back in bold), ▶ practise, its steps on the path, then one table of its words grouped by step (meaning in view, not-yet-met in grey, tap for the word page), its phrases and readings. It no longer lists every principle its sentences touch. A word page: the word, its meaning and sound up top, the tapped form outlined; its forms in a compact grid (tap to hear) with no card chip on each row; then songs, close in meaning, same root, sentences (phrases first) and readings; the principles behind the word and its endings are listed once, by their full names, under How it works.
-
-**Wiki (1.22, after Jidr).** Topics and Principles are one tab, Wiki: one search, Topics then Principles (with roots, readings and the “How it's going” folds), and two buttons at the top to jump between them. `#topics` and `#principles` still work and open the Wiki at that section; pages link back to it. Tabs: Home, Culture, Wiki, More.
-
-**Home and Path (1.30, after Jidr 3.53).** Home is the courtyard and three buttons, each an icon and a name: the next step, Practice, Listen. The order is what is most useful now (`lagging()`): the next step leads, unless at least 8 things, or a tenth of all she has learnt, have slipped below an 80% chance of recall, or a rule with 10 or more answers is under 60% right; then Practice leads. Listen is always last. The path is a tab of its own: one flat list, finished steps folded into one row. Tabs: Home, Path, Culture, Wiki, More. Practice by topic or principle is a ▶ on each row in the Wiki. A step or drill returns to where it was opened.
-
-**Fun facts (1.30).** Every fact in `course.js` has exact homes: words, principles, a whole topic, readings or songs. It shows only on those pages (a topic page also gathers the facts of its words) and on the Fun facts page in the Wiki, sorted by kind. It opens once one of its homes has been learnt. In a drill, at most one a lesson, each fact once, right after a question about its own home. `tools/check.mjs` fails on a fact with no home, an unknown home, or one that its home's page doesn't show.
-
-**A word to guess (1.30).** A mixed Practice round may hold one word not met yet, with its meaning shown, whose form can be guessed from a rule she has. The answer changes nothing.
-
-**Silent mode (1.19).** For when the learner can't listen (no headphones, a quiet room): a switch in More → Settings, and a Sound / Silent pill at the top of every drill, so it can be flipped mid-lesson. While it's on there are no listening or dictation drills (they turn into the same item to read, graded the same way; stress drills are asked from memory), nothing plays by itself (not even the right answer after a mistake), and the “Hear it” hint is hidden. Speaker buttons still play if tapped on purpose. Saved as `S.quiet`; it gates `canHear()` and `autoSnd()` in `index.html`.
-
-**More in the wiki (1.18, borrowed from Jidr).**
-- **Tap words in the answer.** Once a drill question is answered, every Russian word in the answer card can be tapped for its meaning and its page.
-- **The tapped form.** A word page opened from a form (сестру́ in a sentence) says “You tapped сестру́: its object form”, links the card for that ending and highlights its row in Its forms. In every forms table the ending is coloured.
-- **Search** on the Topics and Principles tabs: Russian with or without stress marks (ё or е), English or Arabic, across words, little words, phrases, principles, topics, roots, songs and readings.
-- **Root pages** (`#root/ход`): every real word a root makes, with the prefix, root and ending in three colours, grouped by prefix, with an Arabic parallel. Words not met yet are grey. Each root page has a level word read from the memories of the words learnt so far, and **Drill this root**, which asks just those. They are `roots` in `course.js`, and the Principles tab, word pages and word-building cards link to them.
-- **Close in meaning** (`syn` in `course.js`): хорошо́ / хоро́ший, и / а, иду́ / е́ду… on both word pages, with one line on what tells them apart. Separately, a word whose meaning overlaps another's in the language shown (“good / fine” and “good”) is never offered as its wrong option, in picks or in matching.
-- **For a woman / for a man:** word pages link студе́нтка ↔ студе́нт (found from the meanings “(woman)” / “(man)”).
-- **Your mix-ups** on principle and topic pages: the right one first, then what was picked instead.
-- **Grey for not yet met** in topic word lists, root pages and close-meaning lists. Everything still opens.
-- **No word is a dead end.** Little words met only inside phrases, readings and card examples (в, на, мой, зову́т…) have a page too (`#f/на`): meaning (`gloss` in `course.js`), the cards that explain it, and the phrases, readings, songs and poems it is in.
-
-**Memory per word × form (1.26, after Jidr 3.23).** One progress model, and nothing else under it. Every item keeps one memory per way of knowing it: meaning, finding it among look-alikes, stress, by ear, typing it from memory, in a sentence. Each memory is scheduled by FSRS-4.5 (the free scheduler in Anki, MIT licence), which predicts the chance of recall from two numbers. Grades come from the answer, never from buttons: wrong is Again; right but slow (over 12 s to choose, 25 s for tiles, 40 s to type, plus 4 s a word in dictation) is Hard; right is Good; typed right fast is Easy; typed right only by ear (малако́) is Hard. A right answer on a harder way also reviews the easier ones below it, only where those are already fading; a miss counts only where it slipped (книги for книгу is a miss on the object form of кни́га and on the -у ending, not on its meaning). A way is asked only once the way below it is held.
-- **Sentences carry the practice; forms hold the memory.** The ~6,500 generated sentences have no memory of their own. A sentence answer credits the word form it tested (`F:сестра|acc`, сестру́ as an object), the ending behind it and, where they're fading, the meanings of its other words. When a form comes back, it comes back in a different sentence.
-- **Practice** (Home) goes on until Finish; a new round is built from her memory as it stands two questions before the end. A round of about 15: matching now and then, three whole sentences, the last few steps in their weakest way, fading memories (lowest recall first), up to four ways never asked, one or two solid ones, the mix-ups side by side, one by ear, one word to guess. No kind of question comes more than three times a round (What does it mean? twice), never the same kind twice in a row where it can be avoided, and nothing from the last dozen questions. A miss comes back once, four to seven questions later, asked another way. Forms are at most about 40% of a round.
-- **Levels, never numbers.** A word is Needs practice until its meaning holds 3 units of the practice clock, Developing until every needed way (meaning, typing, stress, and by ear when recorded) holds 7, then Known, and Solid at 21. Phrases need meaning and a sentence; forms need a sentence and typing. A topic's level word comes from the average level of what has been met in it, with one row per way and what holds it back (the topic drill asks about half its questions that way). Endings and word patterns are skills read from their last 10 answers, rules and sound pairs from their last 20; 90% right is the top, and a rule reaches it only once its own words are Known. Word pages say how well each way and each form is known.
-- **Stress marks fade from the stress memory** (held 7 units), never from a box, and never where the mark is the only difference between two forms (ру́ки / руки́, о́кна / окна́).
-- **Drill this ending** (on ending cards): its forms, weakest first, each in a new sentence, plus a word or two from the next steps on the path to guess from the rule, with the meaning shown; a guess changes nothing.
-- **How it's going (1.27, after Jidr 3.24),** at the end of the Wiki. Every score reads exactly one of three things, and the level word is read from the score, so they can never disagree (Корень shows only the word): **memories** for what is remembered (words, phrases, forms, topics, roots, the ways), **the last answers on a skill** for what is applied to new cases (endings, word patterns, rules, sound pairs), and **averages** for groups. A level means what has been learnt so far is held, never a share of the course, so the steps done always sit beside it; there is no single overall number. First **What you can do**: knowing what it means, finding it among look-alikes, stress, understanding by ear (once recordings are in), typing it from memory, using it in sentences, each read across everything learnt, the weakest in bold, ▶ to drill just that way. Then the six **families** in a fixed order: Script (look-alike letters), Sounds and stress (the stress card, hearing sound pairs), Word building (Roots and the six word-pattern cards), Cases and endings, Verbs and sentences, Vocabulary (the topics). Each shows its level word; its parts are listed weakest first with their level word and steps done, parts not started grey at the end.
-- **Moved over once** (state v3): review boxes became memories (box 0–6 → 0.5–32 days), the kinds of practice became the ways, a generated sentence's box went to its word form, and the old boxes, kinds, pills and direction labels are gone.
-
-**Every principle has several kinds of drill, easy to hard.** Grammar sentences: pick the form → hear the sentence and pick the form → build it from tiles → type the form → write the whole sentence from dictation. Stress: hear it and pick → from memory, then hear → “which one is stressed on the first / last syllable?”. Signs: read the sign → hear it and pick the sign → which sign says this. Word-building rules: English → Russian, meaning, type it. Inside a lesson the drills go from recognising to producing; in Practice each item gets the kind that fits how well it's known. Objects are also drilled with other people doing things (Ты ви́дишь бра́та? Мы ждём авто́бус.), once the verb endings are learned.
-
-**Fair, varied questions (1.31, after Jidr).**
-- **New kinds:** Which picture?, What does this sentence say?, Which sentence says this?, Which word fits?, Which letter is missing?, Which one is spelt wrong?, Build the word, Tap the loud vowel. Of the kinds that would test the same thing, the one asked least lately is taken (`least()`).
-- **No giveaways:** `cues()` looks for ways to find the right option without the Russian: it stands in the prompt, it is what the wrong options agree on, it is the odd one out, or it alone is long, stressed or capitalised. Every generator is asked again until its question has none (`guard()`). Sentence options come from a 2 × 2 of real sentences (`sibs()`).
-- **The clock is practice, not the calendar:** 50 answers make one unit of memory time (`S.ac`, `CLK`). A break changes nothing by itself. Day stamps were converted once (state v5).
-- **Checks:** `tools/drill-audit.mjs` lives several sittings of Practice at four points on the path and fails on giveaways, on one kind taking over, and on a kind not listed in `tools/drilling.json`. `reuse` in `course.js` lists every word that is in no made sentence, as never or as a backlog that may only shrink.
-
-**Зимний вечер.** The default look, after the song «Кухни» by Бонд с кнопкой: a dim, grey winter dusk in a courtyard of хрущёвки, warm kitchen windows, dirty snow and a little film grain. On Home the courtyard is a five-storey хрущёвка (panel seams, balconies with jars, skis and frozen washing, подъезд 3 under icicles, antennas, a snowed-in Жигули, a bench, a poplar and a sodium lamp) that lights one of its 40 windows for each share of the path you finish; from 15 December to 14 January a garland and a ёлка appear. Behind the windows are 20 flats (кв. 41–60, two windows each), each a small story in the spirit of «История старой квартиры»: Grandma Vera knitting with Barsik on the radiator, a pianist, twin sisters, a doctor whose tea waits for her, an old couple dancing to a record, a flat where Grandma Zina's granddaughter now lives. A lit window shows its half of the story as a tiny scene, and Home tells the story of the flat whose window lit last, in simple Russian with a translation; a new story arrives when a finished block lights a new window (`DV_FLATS`, `DV_VIG`, 1.29). Once every window is lit, the picture becomes the whole street at night and scrolls sideways: «Продукты», a trolleybus stop, a newspaper kiosk, shell garages, a rocket climbing frame, a nine-storey block and the ТЭЦ chimneys (1.28). Every reading opens with a small picture in the same style (`RP_PIC`, `RP_TOPIC` in index.html), and Wiki → Readings lists them all with thumbnails. The icon is the same courtyard: the К over a хрущёвка whose antenna is the root sign (`tools/make-icon.js`). More → Settings → Look switches to Classic, which follows the phone's light or dark mode. Oranienbaum (used unmodified, for a few headings only, since it has no stress mark) is under the SIL Open Font License.
-
-**Women by default.** The Arabic speaks to the learner in the feminine, and the Russian she says about herself is feminine (Я студе́нтка). More → Settings → “Speak to me as” switches both to the masculine. In `course.js` this is written ⟦feminine|masculine⟧; `tools/check.mjs` checks both versions and flags Arabic commands written only in the masculine. Pairs like тури́стка / тури́ст and учи́тельница / учи́тель are listed feminine first, and the readings share jobs and chores between women and men.
-
-## Rules for changes
-
-- **Keys never change.** A word's or phrase's Russian is its audio and progress key; a page's address (`#w/…`, `#p/…`, `#root/…`) stays the same. If a page type is retired, its old address must open its new home.
-- **State changes are migrated once**, behind a flag in the saved state, so no progress is lost.
-- **Each link appears once per page.** An ending card is linked where it is first needed, not on every row.
-- **Reading never counts as progress**, and nothing is locked: what isn't learned yet is grey.
-- **One progress model.** Everything reads the memories (`S.fx`); no second score, box or counter runs underneath. Content added to a finished step is not learnt: the step opens again (“new phrases added”) until it's taught.
-- **Every push is checked twice:** `tools/check.mjs` (content, path order, Arabic, the wiki, the memories) and `tools/ui-check.mjs` (every screen at phone width; locally `npm i --no-save puppeteer-core` first, then `CHROME=/path/to/chrome node tools/ui-check.mjs`, or `--quick`).
+The whole app is in English and in Arabic, every sentence included.
 
 ## Files
 
-- `index.html` — the app
-- `course.js` — the lessons (topics, principles with explanations in English and Arabic, words, phrases, readings, fun facts)
-- `record.html` — a page for a native speaker to record pronunciations (`record.html?speaker=2` for a second voice)
-- `sw.js`, `manifest.webmanifest`, `icons/` — offline support and install on the home screen
-- `fonts/` — self-hosted fonts
-- `tools/ui-check.mjs` — opens every screen in Chrome at 360 and 390 px, in English and Arabic (feminine and masculine), for a new learner and one 40 steps in, and fails on covered or cut-off buttons, squeezed labels, sideways scrolling, “undefined” or a ⟦…⟧ mark on screen, fonts that don't load, and script errors
-- `tools/memory-check.mjs` — checks the FSRS numbers (first Good 3.7 days, then 14.8, then a miss 3.2), moves an old saved state over, moves day stamps to the practice clock, walks 40 steps the real way and lives 50 rounds of Practice with some wrong answers: nothing asked before it's taught, a form not asked in the same sentence twice running, memories growing, only-difference stress marks kept, no errors
-- `tools/check.mjs` — checks the lessons (stress marks on every word and form, valid topics and principles, table shapes, drill answers that differ, the path order via `tools/order.mjs`, and the memories via `tools/memory-check.mjs`); runs on GitHub after every push. `node tools/order.mjs --all` shows every step: how many of its drills use only known words and endings, and how much of each reading is known
+- `index.html`: the app
+- `course.js`: all lessons and content; its format is described at the top of the file
+- `koren-dict.json`: the Russian–English dictionary behind the words of songs and poems
+- `record.html`: a page where a native speaker records the words (`?speaker=2` for a second voice); `lyrics.js`: how it and the app split a song into lines
+- `sw.js`, `manifest.webmanifest`, `icons/`, `fonts/`: offline use, installing, self-hosted fonts
+- `audio/en/`: English meanings as mp3, made with `tools/make-en-audio.py`
+- `tools/`: checks that run on every push. `check.mjs` (content, the order of the path, the memories, and every kind of question against the principles above; its contract is `drilling.json`) and `ui-check.mjs` (every screen in Chrome at phone width). The last needs `npm i --no-save puppeteer-core`.
 
-## Putting it online (GitHub Pages)
-
-1. Create a new public repository, for example `koren`, and upload all these files (keep the folders).
-2. Settings → Pages → Source: “Deploy from a branch”, branch `main`, folder `/ (root)`.
-3. After a minute the app is at `https://<your-name>.github.io/koren/`.
-4. On iPhone: open that link in Safari → Share → Add to Home Screen.
-
-## Adding recordings
-
-The speaker opens `record.html`, records, and taps **Send recordings**. That makes one file, `koren-audio.json` (or `koren-audio-2.json` for the second voice), with everything recorded: words, sentences, readings, song and poem lines, and the text of each song whose lines were recorded. It is shared privately (for example a shared folder), and the learner imports it on her phone: More → Import a recordings file. Importing it again later replaces the earlier copy, so the speaker can keep recording and send the whole file each time. Without recordings the app uses the phone's Russian voice.
-
-The file is **not uploaded to GitHub**, because it contains song lyrics, which are copyrighted. (The app can still read a lyrics-free `koren-audio.json` from the site root, but that route isn't used.)
-
-## Adding lessons
-
-Either edit `course.js` (the format is described at the top of the file) and run `node tools/check.mjs`, or ask Claude for a **lesson pack** (JSON with `id`, `title` and any of `topics`, `principles`, `words`, `phrases`, `readings`, `songs`) and paste it in More → Add a lesson pack. Progress is never touched by either route. Do not change the Russian of an item that already has a recording: that is its audio key.
-
-**Two listening styles.** *Repeat aloud* leaves a pause after each item to say it. *Easy, with English* is for half-attending: known words and sentences go Russian → a moment to recall → English → Russian again; new ones go English → Russian → Russian; texts go line by line (Russian → English → Russian) and then whole, twice, in Russian only. Why: see the project doc "Passive listening and shadowing — evidence and advice".
-
-**English voice.** The English meanings are pre-made mp3s in `audio/en/` (voice: Kokoro-82M, Apache-2.0), named by a hash of the text, with `audio/en/index.json` listing them, so they play with the screen locked like the recordings. After adding or changing lessons, run `python3 tools/make-en-audio.py <model> <voices>` (setup steps are at the top of the script); it only makes the new ones. A meaning without a clip uses the phone's English voice. Song translations are never pre-made (lyrics stay private).
-
-## Voices
-
-- **Personal recordings first.** Voice 1 and voice 2 come from the recorder page and always win wherever they exist; nothing about autoplay changed.
-- **Shtooka where there is no personal recording.** The Shtooka Project's free native recordings of Russian words (shtooka.net, CC BY) are served by Wikimedia Commons as `Ru-<word>.ogg`. When the app is opened online, it looks up each course word once, saves the mp3 it finds on the phone (IndexedDB, key `sht`), and then it works offline. Words with no recording are asked again after a month; More → "Look for more words" checks now. Commons may also hold a few recordings by other contributors under the same naming; the app keeps the credit for each one.
-- **Choosing a voice.** Where a word has two or more recordings, small buttons under the speaker play a specific one: 1 and 2 are personal voices, Ш is Shtooka. The speaker itself plays as before.
-- **Listening drills only where she'll hear something.** A listen-and-pick, listen-and-type or listening form drill is built only when the item has a recording, or the phone has a Russian voice (the phone-voice switch alone isn't enough: without a Russian voice the phone stays silent). Stress drills are heard only from real recordings, because the phone voice often puts the stress in the wrong place; otherwise she answers from memory, then listens. If a clip won't play on this phone, the next voice is tried, then the phone voice; if nothing plays, the drill turns into its reading twin with a short note, graded the same way. Every listening drill also has a quiet "No sound? Read it instead" button (for a muted phone, for example).
-- **English.** Once a meaning is revealed, an EN button reads it aloud (the pre-made clips in `audio/en/`, or the phone's English voice).
-
-## Skills, and reading the mistake
-
-- **Skills keep their last answers.** Only questions that test a skill count for it: a sentence on a card counts for that card, a gap in a real sentence for the card of the answer's ending, an ear pair for hearing sound pairs. Each keeps its last 20 answers on the phone (`S.rows`). The old accuracy rows (last 40 answers per skill, card and topic, drawn against an 85% line, with their own pages) are gone since 1.27 and were cleaned from saved data once (state v4); their old addresses (`#sk/…`) open the card, the topic or How it's going.
-- **Reading the mistake.** Wrong options differ from the answer in one thing, so the option picked says what slipped: another case (with the card that teaches the right one), another person on the verb, ты or вы, the other motion verb, gender agreement, the stress, a sound pair (п/б, в/ф, ш/щ, и/ы, unstressed о/а) or a soft sign. A typed answer that is another real form of the same word is read the same way. The answer shows one line, "🔎 You chose X…", the miss also counts on the card whose ending slipped, and the pair goes to the mix-up log (`S.mx`, last 60), which brings it back side by side. A plain meaning mix-up gets no label: no false precision. Forms are told apart by their stress where the spelling is the same (аэропо́рту / аэропорту́).
-
-## How Listen plays sound
-
-Recorded items are put together on the phone into one audio track per block of up to four minutes (recording, pause, recording, pause, with a soft two-note chime between parts), trimmed of silence and evened out in volume. Because it is one ordinary audio track, it keeps playing with the screen locked, and the lock screen and headphone buttons can pause and skip. Items without a recording use the phone's Russian voice, which needs the screen on. A song plays from the learner's own audio file if she adds one on the Listen page (it stays on the phone and also plays with the screen locked), otherwise from the video, which needs the screen on and the internet (tap it if it doesn't start by itself).
-
-**Song and poem lines.** The speaker records them line by line on the recorder page, from the lyrics added in the app on that phone or pasted on the recorder page. They go out in the same recordings file as everything else, together with the song text. The recorder splits pasted lyrics with the app's own parser (`lyrics.js`), so every recorded line matches a line the learner sees. Loading the file on the speaker's new phone (Moving to another phone?) brings the song text back too. Older separate `koren-song-lines.json` files still import.
-
-## Songs, poems and lyrics
-
-Songs and poems are `songs` in `course.js` (the format is described above the list; a poem has `kind:"poem"`). Lyrics are **not** in the repository, because they are copyrighted. The exception is a poem in the public domain (Blok, Mayakovsky, Tsvetaeva): its text ships in `course.js` as `text`, with stress marks and a `pd` note saying why it is free, so it appears on every phone without pasting, and the speaker records its lines like any other item. A text the learner pastes still replaces it on her phone. The learner adds them on the song page: copy the Russian text from a lyrics site and tap **Paste lyrics**, then (optionally) copy a translation and tap **Paste a translation**, which lines up with the Russian lines by itself. Any common format works: Russian only, `Russian | translation`, alternating lines, Russian first and the translation after, or LyricsTranslate's side-by-side copy; section labels like [Припев] are kept and bits lyrics sites add are dropped. They stay in that phone's storage only. They are never uploaded or added to feedback notes; backup files include them so they move with you to a new phone. Words the learner already knows are underlined in the lyrics.
-
-To add a song, ask Claude for a lesson pack with `songs`, `words` (topic `songs`) and `phrases`, or edit `course.js` and run `node tools/check.mjs`.
-
-The recordings file a speaker sends from `record.html` carries the song text they used. Importing it on the learner's phone fills in the lyrics for any song that has none yet, so every recorded line matches; lyrics the learner already added are kept. The file is shared privately and never goes to GitHub.
+Song lyrics are not in this repository, because they are copyrighted: you paste them in the app, and they stay on your device. Poems in the public domain are included.
 
 ## Licenses
 
+Different parts of this project are under different licenses:
+
 | Part | License |
 |---|---|
-| Code: `index.html`, `record.html`, `sw.js`, `manifest.webmanifest`, `tools/` | [GNU AGPL-3.0-or-later](LICENSE) |
-| Course content: `course.js` | [CC BY-NC-SA 4.0](LICENSE-CONTENT.txt) |
+| Code: `index.html`, `record.html`, `lyrics.js`, `sw.js`, `manifest.webmanifest`, `tools/` | [GNU AGPL-3.0-or-later](LICENSE) |
+| Course content: `course.js` (lesson selection, order, explanations, translations) | [CC BY-NC-SA 4.0](LICENSE-CONTENT.txt) |
+| English meaning audio in `audio/en/` (made with Kokoro-82M, Apache-2.0) | [CC BY-NC-SA 4.0](LICENSE-CONTENT.txt), like the lessons it reads |
+| Dictionary: `koren-dict.json` (from OpenRussian.org) | [CC BY-SA 4.0](DICT-LICENSE.txt) |
 | Fonts in `fonts/` (Onest, Unbounded, Noto Naskh Arabic, Oranienbaum) | SIL Open Font License 1.1, see `fonts/LICENSE-*.txt` |
 | Audio recordings (`koren-audio*.json`, if present) | Not licensed. All rights remain with the person who recorded them. |
 
+In short:
+- **Code:** you may use, change and share it, including on a server, as long as your changed version stays under the AGPL and its source is offered to its users.
+- **Lessons:** you may share and adapt them for non-commercial purposes, with credit, under the same license.
+- **Recordings:** do not reuse them without the speaker's permission.
+
+## Credits
+
+- Dictionary: [OpenRussian.org](https://en.openrussian.org), built from Wiktionary with corrections by its team and users.
+- English meaning audio: generated with the Kokoro-82M text-to-speech model by hexgrad (Apache-2.0), voice af_heart.
+- Extra Russian word recordings, fetched by your device from Wikimedia Commons: the Shtooka Project (CC BY) and other contributors, each credited in the app.
+- Spaced review: the FSRS-4.5 memory model and its default parameters, by Jarrett Ye and the open-spaced-repetition contributors (MIT), https://github.com/open-spaced-repetition. It runs on a practice clock: time is counted in answers, never in days.
+- The «Зимний вечер» look is named after the mood of the song «Кухни» by Бонд с кнопкой.
+
 ## How it was made
 
-Built with AI assistance (Claude, by Anthropic). The design, learning approach and lesson selection were directed by natmartem, who reviews and curates every change and tests the app on a real device. Purely machine-written parts may not be protected by copyright in some countries; the licenses above apply to everything that is.
+Built with AI assistance (Claude, by Anthropic). The design, learning approach and lesson selection were directed by natmartem, who also reviews and curates every change and tests the app on a real device. Purely machine-written parts may not be protected by copyright in some countries; the licenses above apply to everything that is.
 
 Copyright © 2026 natmartem.

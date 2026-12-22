@@ -149,7 +149,7 @@ const songIds = new Set();
   const w = `noun ${i + 1} (${n[0]})`;
   if (n.length !== 10 && n.length !== 11) err(w, "needs 10 fields (11 with the plural)");
   if (!["m", "f", "n", "pl"].includes(n[3])) err(w, `gender “${n[3]}”`);
-  if (!"PLCTFVWBMDIG".includes(n[4]) || n[4].length !== 1) err(w, `kind “${n[4]}”`);
+  if (!"PLCTFVWBMDIGEAS".includes(n[4]) || n[4].length !== 1) err(w, `kind “${n[4]}”`);
   if (n[5] && !/^(в|во|на) /.test(n[5])) err(w, "where must start with в, во or на");
   [0, 5, 6, 7, 8, 9, 10].forEach(k => n[k] && checkStress(n[k], w));
 });
@@ -213,7 +213,16 @@ if (!errors.length) { const { loadApp } = await import("./order.mjs"), R = RAW.r
   const { all, used } = JSON.parse(loadApp("f")(`(()=>{const u=new Set();PR.forEach(p=>p.list.forEach(x=>{if(x.gen&&x.full)sentWords(x.full).forEach(w=>u.add(w.ru))}));return JSON.stringify({all:WORDS.map(w=>w.ru),used:[...u]})})()`)), U = new Set(used);
   all.forEach(w => { if (!U.has(w) && !listed.has(w)) err(`word “${w}”`, "is in no made sentence and not in course.js reuse: wire it into a table, or list it there"); if (U.has(w) && listed.has(w)) err(`word “${w}”`, "is in made sentences now: take it out of reuse"); });
   listed.forEach((_, w) => { if (!all.includes(w)) err("reuse", `“${w}” is not a course word`); });
-  const BACKLOG_MAX = 99; if (next > BACKLOG_MAX) err("reuse", `the backlog has ${next} words, more than ${BACKLOG_MAX}: wire words in instead of adding to it`); }
+  const BACKLOG_MAX = 1; if (next > BACKLOG_MAX) err("reuse", `the backlog has ${next} words, more than ${BACKLOG_MAX}: wire words in instead of adding to it`); }
+// The public repo holds code, course and README.md; working documents are kept elsewhere
+{ const { readdirSync } = await import("node:fs"), walk = (d, at) => readdirSync(d, { withFileTypes: true }).forEach(e => { if (["node_modules", ".git"].includes(e.name)) return;
+    if (e.isDirectory()) walk(new URL(e.name + "/", d), at + e.name + "/");
+    else if (/\.md$/i.test(e.name) && at + e.name !== "README.md") err(at + e.name, "is a document: only README.md belongs in the public repo"); });
+  walk(new URL("../", import.meta.url), ""); }
+// Conversation (1.32): situ and replies name real phrases of the course; every situation is in both languages, with a group for its near-answers
+if (!errors.length) { const { loadApp } = await import("./order.mjs"), ph = new Set(JSON.parse(loadApp("f")("JSON.stringify(PHRASES.map(p=>p.ru))")));
+  (RAW.situ || []).forEach(z => { if (z.length !== 4 || z.some(x => !x)) err("situ", `“${z[0]}” needs [phrase, English, Arabic, group]`); if (!ph.has(z[0])) err("situ", `“${z[0]}” is not a course phrase`); });
+  (RAW.replies || []).forEach(([q, as]) => [q, ...as].forEach(x => { if (!ph.has(x)) err("replies", `“${x}” is not a course phrase`); })); }
 // no dates in scheduling: the clock is the answer count; today() only converts old day stamps once and picks the day's song
 { const app = readFileSync(new URL("../index.html", import.meta.url), "utf8"), ok = ["migrateV3", "migrateV5", "mixSong"];
   for (const m of app.matchAll(/today\(\)/g)) { if (app.slice(m.index - 14, m.index).includes("const today")) continue; const f = ([...app.slice(0, m.index).matchAll(/function (\w+)\(/g)].pop() || [])[1]; if (!ok.includes(f)) err("index.html", `today() is used in ${f}: the clock is the answer count`); } }
