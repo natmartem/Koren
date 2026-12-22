@@ -23,18 +23,20 @@ export function memoryCheck() {
   const keep=JSON.stringify(S);
   S.v=2;S.rows={"p:acc-fem":{r:[1,0,1],k:["a","b","c"]},"s:words":{r:[1],k:["d"]},"t:hello":{r:[1],k:["e"]}};S.fx={};S.srs={[w0.key]:{b:3,d:day0+2,n:5,w:1},[p0.key]:{b:4,d:day0+5,n:6,w:0}};S.asp={[w0.key]:"rsh",[p0.key]:"bs"};
   migrateV3();
-  if(S.v!==6||S.asp)E.push("migration: state not marked done or kinds of practice left behind");
+  if(S.v!==7||S.asp)E.push("migration: state not marked done or kinds of practice left behind");
   if(JSON.stringify(S.rows)!==JSON.stringify({"p:acc-fem":{r:[1,0,1]}}))E.push("migration: old accuracy rows left behind: "+JSON.stringify(S.rows));
   const mw=fxm(w0.key,"m");if(!mw||mw[0]!==4)E.push("migration: a word in box 3 should hold its meaning 4 days, got "+JSON.stringify(mw));
   if(!fxm(w0.key,"t")||!fxm(w0.key,"h")||!fxm(w0.key,"f"))E.push("migration: typed, heard and finding-it ways were not carried over");
   if(!fxm(formOf(p0),"b")||!fxm(formOf(p0),"t"))E.push("migration: a sentence's box did not reach its word form");
   if(S.srs[p0.key])E.push("migration: a generated sentence kept a review record");
   if(JSON.stringify(S.srs[w0.key])!==JSON.stringify({n:5,w:1}))E.push("migration: met-counts changed: "+JSON.stringify(S.srs[w0.key]));
-  Object.assign(S,JSON.parse(keep));S.fx={};S.srs={};S.seen={};S.ps={};S.done={};S.rd={};S.read={};S.rows={};S.mx=[];S.cl={};S.ls={};S.rl="";S.sn=1;S.v=6;S.ac=0;
+  Object.assign(S,JSON.parse(keep));S.fx={};S.srs={};S.seen={};S.ps={};S.done={};S.rd={};S.read={};S.rows={};S.mx=[];S.cl={};S.ls={};S.rl="";S.sn=1;S.v=7;S.ac=0;
   /* 2b. day stamps become clock stamps once, in the same order */
   { const k=JSON.stringify(S),[a,b]=[WORDS[1].key,WORDS[2].key];S.v=4;S.ac=500;S.fx={[a]:{m:[4,5,day0-9,2,0,3]},[b]:{m:[4,5,day0-2,2,0,3]}};S.mx=[{a:"в",b:"на",d:day0-3}];const r0=fsR(9,4);migrateV5();
-    if(S.v!==6||!near(fxRec(a,"m"),r0,.01)||!(fxRec(a,"m")<fxRec(b,"m"))||!near(S.mx[0].d,now()-3,.02))E.push("clock: day stamps were not carried over");
-    const w=JSON.stringify(S.fx);migrateV5();if(JSON.stringify(S.fx)!==w)E.push("clock: moved twice");Object.assign(S,JSON.parse(k)); }
+    if(S.v!==7||!near(fxRec(a,"m"),r0,.01)||!(fxRec(a,"m")<fxRec(b,"m"))||!near(S.mx[0].d,now()-3,.02))E.push("clock: day stamps were not carried over");
+    const w=JSON.stringify(S.fx);migrateV5();if(JSON.stringify(S.fx)!==w)E.push("clock: moved twice");
+    RENAMED.forEach(([o,n])=>{if(!ITEMS[n]&&!ITEMS[plain(n)])E.push("renamed: no such sentence now: "+n);if(ITEMS[o])E.push("renamed: still in the course: "+o)});
+    S.v=6;S.fx={[RENAMED[0][0]]:{m:[4,5,1,2,0,3]}};migrateV7();if(!S.fx[RENAMED[0][1]]||S.fx[RENAMED[0][0]])E.push("renamed: progress was not carried over");Object.assign(S,JSON.parse(k)); }
   /* 2c. the ladder: 2 right → 2, 4 right over two sessions → 4, then only typed answers → 5, a miss one step down, by ear no step up */
   { const k=JSON.stringify(S),w=WORDS.find(x=>meansOf(x)).key,col=()=>clGet(w,"m")[0],r=(ok,c)=>clRec(w,"m",ok,c),bad=x=>E.push("ladder: "+x+", rung "+col());S.sn=1;
     r(true,true);if(col()!==1)bad("one right answer moved a word up");r(true,true);if(col()!==2)bad("two right answers should reach tricky options");
