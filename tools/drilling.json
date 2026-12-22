@@ -1,10 +1,10 @@
 {
   "about": "The drilling contract (after Jidr). tools/drill-audit.mjs fails on a kind of question that is not listed here, and on a value that differs from index.html. Change it only on purpose, together with the code.",
-  "values": { "CLK": 50 },
+  "values": { "CLK": 50, "GROUP_SHARE": ".8", "LEARN_STEP_ANSWERS": 10, "PACE_WINDOW": 15, "PACE_EASIER": ".75", "PACE_HARDER": ".9" },
   "limits": { "practiceKindShare": 0.25, "sameKindTwice": 0.02, "hardCues": 0.04 },
   "kinds": {
     "pm": "What does it mean?", "pic": "Which picture?", "sread": "What does this sentence say?", "match": "Match the pairs",
-    "pr": "Which one is it?", "swhich": "Which sentence says this?", "fits": "Which word fits?", "reply": "Which answer fits?", "say": "What do you say? What do you answer?", "miss": "Which letter is missing?",
+    "pr": "Which one is it?", "swhich": "Which sentence says this?", "fits": "Which word fits?", "reply": "Which answer fits?", "say": "What do you say? What do you answer?", "tm": "Type the meaning", "gty": "Type the missing word of a phrase", "gw": "A new word: what does it mean?", "miss": "Which letter is missing?",
     "wrong": "Which one is spelt wrong?", "spell": "Build the word", "ty": "Type it in Russian", "lt": "Listen and type", "lp": "Listen and pick",
     "form": "Fill the gap: pick the form", "lform": "Listen and pick the form", "fty": "Type the missing word", "gap": "Fill the gap in a phrase",
     "build": "Build the sentence", "stress": "Where is the stress?", "spos": "Which one is stressed on this syllable?", "tap": "Tap the loud vowel",

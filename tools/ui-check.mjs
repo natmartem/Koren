@@ -201,7 +201,7 @@ async function session(width, lang, gender, stepsDone) {
     const g = await go(`(()=>{Q=null;const pid=PR.find(p=>isEnding(p.id)&&guessQs(p.id,1).length);if(!pid)return false;startQ(guessQs(pid.id,2),"principle","ui-check");return true})()`);
     if (g) { await scan(page, `${label} · a guess in Drill this ending`); await go(ANSWER); await scan(page, `${label} · a guess, answered`); }
     /* a drill per way (What you can do) and per root */
-    for (const f of ["m", "f", "x", "t", "b"]) {
+    for (const f of ["m", "sp", "x", "fo"]) {
       const ok = await go(`(()=>{Q=null;const l=practiceQs({way:${JSON.stringify(f)}},6);if(!l.length)return false;startQ(l,"practice","ui-check");return true})()`);
       if (ok) { await scan(page, `${label} · drill the way ${f}`); await go(ANSWER); await scan(page, `${label} · drill the way ${f}, answered`); }
     }

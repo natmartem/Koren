@@ -24,18 +24,18 @@ export function drillAudit() {
   if (real.length) errors.push(`REALSWAP in index.html should also hold: ${real.map(x => JSON.stringify(x)).join(",")}`);
   for (const [stage, audio, lang] of [[25, 0, "en"], [60, 1, "en"], [90, 0, "ar"], [999, 1, "en"]]) {
     const r = run(`(()=>{
-      Object.assign(S,{lang:"${lang}",fx:{},srs:{},seen:{},ps:{},done:{},rd:{},read:{},rows:{},mx:[],ac:0,sf:{}});Q=null;
+      Object.assign(S,{lang:"${lang}",fx:{},srs:{},seen:{},ps:{},done:{},rd:{},read:{},rows:{},mx:[],ac:0,sf:{},cl:{},ls:{},rl:"",sn:5});Q=null;
       const had=hasA;${audio ? "Object.keys(ITEMS).forEach(k=>{if(!AUD[k])AUD[k]=[{t:1}]});PR.forEach(p=>p.list.forEach(x=>{if(!AUD[x.akey])AUD[x.akey]=[{t:1}]}));" : ""}
-      STEPS.slice(0,${stage}).forEach(x=>{[...(x.words||[]),...x.phrases].forEach(w=>{S.srs[w.key]={n:3,w:0};S.seen[w.key]=1;const o=S.fx[w.key]={};["m","f","t","b","x","h"].forEach(f=>{if(Math.random()<.75)o[f]=[2+Math.random()*12,5,0,2,0,3]})});S.done[x.id]=1;if(x.k==="r")S.rd[x.rid]=1});
-      S.ac=300;const K={},P={n:0,k:{},twice:0,err:[]};
+      STEPS.slice(0,${stage}).forEach(x=>{[...(x.words||[]),...x.phrases].forEach(w=>{S.srs[w.key]={n:3,w:0};S.seen[w.key]=1;const o=S.fx[w.key]={};["m","f","t","b","x","h"].forEach(f=>{if(Math.random()<.75)o[f]=[2+Math.random()*12,5,0,2,0,3]});const c=S.cl[w.key]={};["m","sp","x","h"].forEach(r=>{const n=Math.floor(Math.random()*8);if(n)c[r]=[clFit(r,n>5?5:n>3?4:n>1?2:1),n,1,"1".repeat(Math.min(4,n))]})});S.done[x.id]=1;if(x.k==="r")S.rd[x.rid]=1});
+      PR.forEach(p=>p.drill==="form"&&unlocked(p.id)&&p.list.forEach(x=>{const k=formOf(x);if(k&&!S.cl[k]){const n=Math.floor(Math.random()*8);S.cl[k]=n?{fo:[clFit("fo",n>5?5:n>3?4:n>1?2:1),n,1,"1".repeat(Math.min(4,n))]}:{};if(n)S.fx[k]={b:[2+Math.random()*9,5,0,2,0,3]}}}));S.ac=300;const K={},P={n:0,k:{},twice:0,err:[]};
       const note=q=>{if(!q||["intro","card","text","snote"].includes(q.t))return;const k=K[q.t]||(K[q.t]={n:0,opt:0,hard:{},nh:0,soft:{},ex:""});k.n++;
         if(q.mix||q.pair||!q.opts)return;const c=cues(q);k.opt++;if(c.hard.length){k.nh++;c.hard.forEach(h=>k.hard[h]=(k.hard[h]||0)+1);k.ex=optTexts(q).join(" / ")+" → "+ansOf(q)}
         c.others.forEach(([d,v])=>{const z=k.soft[d]||(k.soft[d]=[0,0]);z[1]+=v});c.soft.forEach(d=>k.soft[d][0]++)};
       /* eight sittings of about 45 questions, one answer in seven wrong */
-      for(let s=0;s<8;s++){try{Q={list:[],i:0,endless:true,title:"practice",res:[],finished:false};Q.list=practiceQs(null,15);
+      for(let s=0;s<8;s++){S.sn++;try{Q={list:[],i:0,endless:true,title:"practice",res:[],finished:false};Q.list=practiceQs(null,15);
         for(let i=0;i<45&&i<Q.list.length;i++){Q.i=i;const q=Q.list[i],ok=Math.random()<.86,it=q.it||q.x;note(q);
           if(!P.first||i){P.n++;P.k[q.t]=(P.k[q.t]||0)+1;if(i&&Q.list[i-1].t===q.t)P.twice++}
-          if(q.t==="match")q.items.forEach(x=>{tally(x.key,ok);fxPut(x.key,"m",ok?3:1)});else if(!q.guess){tally(it.key,ok);fxAnswer(q,ok,ok?3:1)}
+          if(q.t==="match")q.items.forEach(x=>matchRec(x,ok));else if(!q.guess){tally(it.key,ok);fxAnswer(q,ok,ok?3:1)}
           Q.res[i]=ok;comeBack();topUp()}}catch(e){P.err.push("Practice: "+e.message)}}
       Q=null;STEPS.slice(0,${stage}).forEach(x=>{try{lessonQs(x).forEach(note)}catch(e){P.err.push("step "+x.id+": "+e.message)}});
       TOP.forEach(t=>{try{practiceQs({topic:t.id},15).forEach(note)}catch(e){P.err.push("topic "+t.id+": "+e.message)}});

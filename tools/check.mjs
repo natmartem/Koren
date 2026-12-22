@@ -219,6 +219,13 @@ if (!errors.length) { const { loadApp } = await import("./order.mjs"), R = RAW.r
     if (e.isDirectory()) walk(new URL(e.name + "/", d), at + e.name + "/");
     else if (/\.md$/i.test(e.name) && at + e.name !== "README.md") err(at + e.name, "is a document: only README.md belongs in the public repo"); });
   walk(new URL("../", import.meta.url), ""); }
+// Typed meanings and the bank of new words: both name real course words, in both languages
+if (!errors.length) { const ws = new Map(RAW.words.map(w => [w[0], w])), rules = new Set(RAW.principles.flatMap(p => (p.items || []).map(x => x[0]))), pids = new Set(RAW.principles.map(p => p.id));
+  Object.entries(RAW.means || {}).forEach(([k, v]) => { if (!ws.has(k)) err("means", `“${k}” is not a course word`); if (!Array.isArray(v) || v.length !== 2 || !/^[a-z0-9' |-]*$/i.test(v[0]) || /[a-z]/i.test(v[1])) err("means", `“${k}” needs [English, Arabic]`); });
+  (RAW.noType || []).forEach(k => { if (!ws.has(k)) err("noType", `“${k}” is not a course word`); });
+  (RAW.bank || []).forEach(b => { const n = `“${b[0]}”`; if (b.length !== 9 || b.some((x, i) => !x && i !== 6)) err("bank", `${n} needs 9 fields`); if (ws.has(b[0]) || rules.has(b[0])) err("bank", `${n} is already in the course`);
+    if (!/\u0301|ё/.test(b[0])) err("bank", `${n} has no stress mark`); if (!pids.has(b[3])) err("bank", `${n}: no rule “${b[3]}”`); if (b[6] && !ws.has(b[6])) err("bank", `${n}: “${b[6]}” is not a course word`);
+    if ((b[4] + b[5]).replace(/[\u0301-]/g, "") !== b[0].replace(/\u0301/g, "")) err("bank", `${n} is not ${b[4]} + ${b[5]}`); }); }
 // Conversation (1.32): situ and replies name real phrases of the course; every situation is in both languages, with a group for its near-answers
 if (!errors.length) { const { loadApp } = await import("./order.mjs"), ph = new Set(JSON.parse(loadApp("f")("JSON.stringify(PHRASES.map(p=>p.ru))")));
   (RAW.situ || []).forEach(z => { if (z.length !== 4 || z.some(x => !x)) err("situ", `“${z[0]}” needs [phrase, English, Arabic, group]`); if (!ph.has(z[0])) err("situ", `“${z[0]}” is not a course phrase`); });

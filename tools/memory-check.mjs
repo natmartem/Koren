@@ -23,33 +23,47 @@ export function memoryCheck() {
   const keep=JSON.stringify(S);
   S.v=2;S.rows={"p:acc-fem":{r:[1,0,1],k:["a","b","c"]},"s:words":{r:[1],k:["d"]},"t:hello":{r:[1],k:["e"]}};S.fx={};S.srs={[w0.key]:{b:3,d:day0+2,n:5,w:1},[p0.key]:{b:4,d:day0+5,n:6,w:0}};S.asp={[w0.key]:"rsh",[p0.key]:"bs"};
   migrateV3();
-  if(S.v!==5||S.asp)E.push("migration: state not marked done or kinds of practice left behind");
+  if(S.v!==6||S.asp)E.push("migration: state not marked done or kinds of practice left behind");
   if(JSON.stringify(S.rows)!==JSON.stringify({"p:acc-fem":{r:[1,0,1]}}))E.push("migration: old accuracy rows left behind: "+JSON.stringify(S.rows));
   const mw=fxm(w0.key,"m");if(!mw||mw[0]!==4)E.push("migration: a word in box 3 should hold its meaning 4 days, got "+JSON.stringify(mw));
   if(!fxm(w0.key,"t")||!fxm(w0.key,"h")||!fxm(w0.key,"f"))E.push("migration: typed, heard and finding-it ways were not carried over");
   if(!fxm(formOf(p0),"b")||!fxm(formOf(p0),"t"))E.push("migration: a sentence's box did not reach its word form");
   if(S.srs[p0.key])E.push("migration: a generated sentence kept a review record");
   if(JSON.stringify(S.srs[w0.key])!==JSON.stringify({n:5,w:1}))E.push("migration: met-counts changed: "+JSON.stringify(S.srs[w0.key]));
-  Object.assign(S,JSON.parse(keep));S.fx={};S.srs={};S.seen={};S.ps={};S.done={};S.rd={};S.read={};S.rows={};S.mx=[];S.v=5;S.ac=0;
+  Object.assign(S,JSON.parse(keep));S.fx={};S.srs={};S.seen={};S.ps={};S.done={};S.rd={};S.read={};S.rows={};S.mx=[];S.cl={};S.ls={};S.rl="";S.sn=1;S.v=6;S.ac=0;
   /* 2b. day stamps become clock stamps once, in the same order */
   { const k=JSON.stringify(S),[a,b]=[WORDS[1].key,WORDS[2].key];S.v=4;S.ac=500;S.fx={[a]:{m:[4,5,day0-9,2,0,3]},[b]:{m:[4,5,day0-2,2,0,3]}};S.mx=[{a:"в",b:"на",d:day0-3}];const r0=fsR(9,4);migrateV5();
-    if(S.v!==5||!near(fxRec(a,"m"),r0,.01)||!(fxRec(a,"m")<fxRec(b,"m"))||!near(S.mx[0].d,now()-3,.02))E.push("clock: day stamps were not carried over");
+    if(S.v!==6||!near(fxRec(a,"m"),r0,.01)||!(fxRec(a,"m")<fxRec(b,"m"))||!near(S.mx[0].d,now()-3,.02))E.push("clock: day stamps were not carried over");
     const w=JSON.stringify(S.fx);migrateV5();if(JSON.stringify(S.fx)!==w)E.push("clock: moved twice");Object.assign(S,JSON.parse(k)); }
+  /* 2c. the ladder: 2 right → 2, 4 right over two sessions → 4, then only typed answers → 5, a miss one step down, by ear no step up */
+  { const k=JSON.stringify(S),w=WORDS.find(x=>meansOf(x)).key,col=()=>clGet(w,"m")[0],r=(ok,c)=>clRec(w,"m",ok,c),bad=x=>E.push("ladder: "+x+", rung "+col());S.sn=1;
+    r(true,true);if(col()!==1)bad("one right answer moved a word up");r(true,true);if(col()!==2)bad("two right answers should reach tricky options");
+    r(true,true);r(true,true);r(true,true);if(col()!==2)bad("typing came within one session");S.sn=2;r(true,true);if(col()!==4)bad("the next session should reach typing with a hint");
+    for(let i=0;i<4;i++)r(true,true);if(col()!==4)bad("choosing reached the last rung");r(true,false);if(col()!==4)bad("right by ear moved it up");
+    r(true,"top");r(true,"top");if(col()!==5||wayLv(w,"m")!==4)bad("typing should reach the last rung");r(false);if(col()!==4||wayLv(w,"m")!==1)bad("a miss should take one step down and read Needs practice");
+    lsStart(w);const a=S.ac;if(lsDue(w))E.push("learning stage: due at once");S.ac+=10;if(!lsDue(w))E.push("learning stage: not due after 10 answers");lsRec(w,true);if(lsDue(w))E.push("learning stage: due twice in a session");
+    S.sn++;lsRec(w,true);S.sn++;lsRec(w,true);if((S.ls||{})[w])E.push("learning stage: not finished after three returns");
+    if(groupLv([4,4,4,4,0])!==4||groupLv([4,4,4,0,0])!==0||groupLv([null,null])!==null)E.push("levels: a group should have the level 80% of it reaches");
+    Object.assign(S,JSON.parse(k)); }
+  /* 2d. typed meanings: both languages, loosely, but not another word's meaning */
+  { const by=ru=>[...WORDS,...BANK].find(w=>w.ru===ru),yes=[["дом","house"],["дом","A home"],["дом","بيت"],["дом","البيت"],["ма́ма","Mom"],["ви́жу","see"],["ви́жу","I'm seeing"],["хо́лодно","cold"],["больни́ца","hosptal"],["учи́тельница","معلمه"],["сестра́","اخت"],["ко́шка","cat"],["пожа́луйста","you're welcome"]],no=[["рот","month"],["здесь","there"],["дом","flat"],["сын","brother"],["нале́во","to the right"],["кни́га",""]];
+    yes.forEach(([r,g])=>{if(!meanOK(by(r),g))E.push("meaning: “"+g+"” should do for "+r)});no.forEach(([r,g])=>{if(meanOK(by(r),g))E.push("meaning: “"+g+"” should not do for "+r)});
+    [...WORDS,...BANK].forEach(w=>{const m=meansOf(w);if(m&&!meanOK(w,mainMean(w)))E.push("meaning: the answer shown for "+w.ru+" (“"+mainMean(w)+"”) is not accepted")}); }
   /* 3. only-difference stress marks never fade */
   N.forEach(n=>{const fs=[n.nom,n.acc,n.gen,n.pl,n.gpl,n.dat,n.ins].filter(Boolean);fs.forEach(f=>fs.forEach(g=>{
     if(f!==g&&tn(plain(f))===tn(plain(g))&&tn(f)!==tn(g)&&!noFade().has(tn(plain(f))))E.push("stress: "+f+" / "+g+" could lose the mark that tells them apart")}))});
   /* 4. walk 40 steps and live a month */
-  let qs=0,asked=0,repeat=0,choices=0;const lastQ={};
+  let typedN=0,revN=0,qs=0,asked=0,repeat=0,choices=0;const lastQ={};
   const opt=o=>typeof o==="string"?o:o&&o.ru;
   const check=(q,where)=>{
     if(q.x&&!q.guess){if(!unlocked(q.x.tag)&&!(where.startsWith("step")&&cur&&cur.k==="p"))E.push(where+": “"+itemText(q.x)+"” asked before its card");
       else if(!itemFits(q.x,where.startsWith("step")?QK:KL)&&!where.startsWith("step"))E.push(where+": “"+itemText(q.x)+"” uses something not taught: "+unknownToks(itemText(q.x),KL).join(", "))}
-    if(q.it&&where==="review"&&ITEMS[q.it.key]&&/[wp]/.test(ITEMS[q.it.key].kind)&&!learnt(q.it.key)&&!q.pair)E.push("review: “"+q.it.ru+"” asked before it was learnt");
+    if(q.it&&where==="review"&&ITEMS[q.it.key]&&/[wp]/.test(ITEMS[q.it.key].kind)&&!learnt(q.it.key)&&!q.pair&&q.t!=="gw")E.push("review: “"+q.it.ru+"” asked before it was learnt");
   };
   const sim=(q,okP,where)=>{
     if(!q)return;if(["intro","card","text","snote"].includes(q.t)){if(q.t==="intro")S.seen[q.it.key]=1;return}
-    qs++;check(q,where);
-    if(q.t==="match"){q.items.forEach(it=>{const o=Math.random()<okP;tally(it.key,o);fxPut(it.key,"m",o?3:1)});return}
+    qs++;check(q,where);if(where==="review"){revN++;if(TYPES.has(q.t))typedN++}
+    if(q.t==="match"){q.items.forEach(it=>matchRec(it,Math.random()<okP));return}
     const ok=Math.random()<okP,item=q.it||q.x,key=item.key,right=String(ansOf(q));
     const given=ok?right:(q.opts||[]).map(opt).find(o=>o&&o!==right)||"ыыы";
     if(q.x&&where==="review"){const fk=formOf(q.x);if(fk){const u=lastQ[fk];if(u&&u.k===q.x.key&&u.n>1)repeat++;if(u&&u.n>1)choices++;
@@ -64,7 +78,7 @@ export function memoryCheck() {
     return l};
   const finish=x=>{if(x.k!=="t")S.done[x.id]=1;if(x.k==="r"){S.rd[x.rid]=1;S.read[x.rid]=1}};
   let done=0;
-  for(let d=0;d<50;d++){
+  for(let d=0;d<50;d++){S.sn=d+1;
     if(d<20)for(let k=0;k<2&&done<40;k++){cur=curStep();if(!cur)break;for(let t=0;t<4&&!stepDone(cur);t++){stepRound(cur);finish(cur)}if(!stepDone(cur)){E.push("step "+(cur.i+1)+" "+cur.id+" could not be finished");break}done++}
     cur=null;
     try{const R=practiceQs(null);if(d>0&&!R.length)E.push("day "+d+": Review is empty");R.forEach(q=>sim(q,.88,"review"))}catch(e){E.push("day "+d+": Review threw "+e.message);break}
@@ -75,13 +89,13 @@ export function memoryCheck() {
   if(!(med(end)>med(mid||[])))E.push("memories did not grow: median meaning held "+med(mid||[])+" days on day 20, "+med(end)+" on day 50");
   if(choices&&repeat/choices>.2)E.push("a form came back in the same sentence "+repeat+" of "+choices+" times when another existed");
   /* pages read the memories without errors */
-  try{rankBody();WAYS.forEach(f=>wayScore(f));wd().roots.forEach(r=>rootScore(r));FAMS.forEach(famInfo);
+  try{rankBody();WAYS.forEach(f=>wayLvs(f));wd().roots.forEach(r=>rootLv(r));FAMS.forEach(famInfo);
     const rows=Object.keys(S.rows||{});if(rows.some(id=>id!=="sounds"&&!/^p:[^:]+$/.test(id)))E.push("rows other than skills: "+rows.join(", "));
     if(Object.values(S.rows||{}).some(r=>r.r.length>20))E.push("a skill window holds more than 20 answers");
-    TOP.forEach(t=>{topicScore(t.id);topicWays(t.id)});PR.forEach(p=>skillLv("p:"+p.id));WORDS.slice(0,60).forEach(w=>{itemLv(w);knowCard(w)})}catch(e){E.push("levels threw "+e.message)}
-  const lv=[0,0,0,0,0];WORDS.forEach(w=>{const l=itemLv(w);lv[l==null?4:l]++});
+    TOP.forEach(t=>{topicLv(t.id);topicWays(t.id)});PR.forEach(p=>skillLv("p:"+p.id));WORDS.slice(0,60).forEach(w=>{itemLv(w);knowCard(w)})}catch(e){E.push("levels threw "+e.message)}
+  const lv=[0,0,0,0,0,0];WORDS.forEach(w=>{const l=itemLv(w);lv[l==null?5:l]++});
   return {errors:E,warnings:W,info:{steps:done,questions:qs,answered:asked,memories:Object.keys(S.fx).length,forms:Object.keys(S.fx).filter(k=>k.startsWith("F:")).length,
-    medianHeld:[med(mid||[]),med(end)],ways:Object.fromEntries(WAYS.map(f=>[f,wayScore(f)])),fams:Object.fromEntries(FAMS.map(f=>[f[0],famInfo(f).sc])),levels:{needs:lv[0],developing:lv[1],known:lv[2],solid:lv[3],notAsked:lv[4]},sameSentence:repeat+"/"+choices,stateKB:Math.round(JSON.stringify(S).length/1024)}};
+    medianHeld:[med(mid||[]),med(end)],ways:Object.fromEntries(WAYS.map(f=>[f,groupLv(wayLvs(f))])),fams:Object.fromEntries(FAMS.map(f=>[f[0],famInfo(f).lv])),levels:{new:lv[0],needs:lv[1],recognise:lv[2],hint:lv[3],free:lv[4],notAsked:lv[5]},found:BANK.filter(b=>learnt(b.key)).length,typed:Math.round(100*typedN/Math.max(1,revN))+"% of Practice",sameSentence:repeat+"/"+choices,stateKB:Math.round(JSON.stringify(S).length/1024)}};
   })()`);
 }
 
