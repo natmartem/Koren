@@ -259,6 +259,8 @@ if (!errors.length) { const { drillAudit } = await import("./drill-audit.mjs"); 
         wList(f.w).forEach(x=>{const k=factKeys(x)[0];has(k&&k.startsWith("W:")?vWord(k):vForm(x),"the page of "+x)});
         wList(f.p).forEach(p=>has(vPrinciple(p.split(":")[0]),"principle "+p));wList(f.t).forEach(t=>has(vTopic(t),"topic "+t));
         wList(f.r).forEach(r=>has(vReading(r),"reading "+r));wList(f.s).forEach(x=>has(vSong(x),"song "+x))});
+      PR.forEach(p=>{if(FACTS.filter(f=>wList(f.p).some(x=>x.split(":")[0]===p.id)).length<2)b.push(["rule "+p.id,"has fewer than two fun facts"])});
+      TOP.forEach(t=>{if(topicFacts(t.id).length<2)b.push(["topic "+t.id,"shows fewer than two fun facts"])});
       S=JSON.parse(keep);return JSON.stringify(b)})()`));
     bad.forEach(([w, m]) => err(w, m)); } }
 

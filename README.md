@@ -26,7 +26,7 @@ It is the Russian twin of [Jidr](https://github.com/natmartem/jidr), an app for 
 - **Home**, a winter courtyard whose windows light up as you go, offers what is most useful now: the next lesson, Practice or Listen.
 - **Path**: short lessons in order, all open, then short texts and dialogues to read.
 - **Practice** runs until you stop, and picks what needs it most.
-- **Listen**: hands-free, with English or with pauses to repeat, also with the screen locked.
+- **Listen**: hands-free, with English or with pauses to repeat, also with the screen locked. Plays until you stop it, or until the sleep timer does.
 - **Culture**: songs and poems from easy to hard, with notes and small lessons built from their words.
 - **Wiki**: a page for every word, root, prefix, suffix, topic and rule. Tap any Russian word to open its page over what you are doing.
 - **More**: feedback, recordings, settings, backup and adding your own lessons.

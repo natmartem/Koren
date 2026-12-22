@@ -164,6 +164,15 @@ async function session(width, lang, gender, stepsDone) {
     await go(`(()=>{S.au=Object.assign({},S.au||{},{style:${JSON.stringify(st)}});Q=null;location.hash="#listen";render()})()`);
     await scan(page, `${label} · listen, ${st}`);
   }
+  /* Listen goes on by itself, repeats nothing until everything has played, and stops when the sleep timer ends */
+  const ls = await go(`(async()=>{const e=[];Q=null;location.hash="#listen/play";if(!apStart(sessMix()))return ["did not start"];await new Promise(r=>setTimeout(r,200));
+    if(!AP.dry&&AP.steps.length<400)e.push("only "+AP.steps.length+" steps ahead");
+    for(let k=0;k<45;k++)apExtend();const seen=new Set();let rep=false;
+    for(let i=0;i<AP.rounds.length&&!rep;i++){const ks=[...heardIn(AP.steps.slice(AP.rounds[i].start,(AP.rounds[i+1]||{}).start))];if(ks.some(k=>seen.has(k)))rep=true;else ks.forEach(k=>seen.add(k))}
+    const left=rep?WORDS.filter(w=>seenOrDrilled(w)&&!seen.has(w.akey||w.key)).length:0;if(left)e.push("something came back while "+left+" words had not played");
+    sleepSet(15);AP.at=Date.now()-1;await apGo(AP.i+1,true);if(AP.on||AP.sleep)e.push("the sleep timer did not stop it");
+    apStop();if(AP.sess)e.push("stop did not stop it");return e})()`);
+  if (ls.length) add(`${label} · listen`, ls.map(x => ({ k: "listen", sig: x, ex: x })));
   /* search, on the Topics tab */
   for (const q of ["сестр", "книга", "house", "дом", "ход", "тель"]) {
     const ok = await go(`(()=>{Q=null;location.hash="#topics";render();const i=document.querySelector("[data-search]");if(!i)return false;i.value=${JSON.stringify(q)};i.dispatchEvent(new Event("input",{bubbles:true}));return true})()`);
