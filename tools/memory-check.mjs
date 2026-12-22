@@ -9,8 +9,7 @@ import { loadApp } from "./order.mjs";
 export function memoryCheck() {
   const run = loadApp("f");
   return run(`(()=>{
-  const E=[],W=[],day0=today();let off=0;const realNow=Date.now.bind(Date);
-  Date.now=()=>realNow()+off*864e5;
+  const E=[],W=[],day0=today();
   const near=(a,b,t)=>Math.abs(a-b)<=t;
   /* 1. FSRS-4.5 sanity numbers */
   const a=fsNext(null,3,0),b=fsNext(a,3,4),c=fsNext(b,1,4+Math.round(b[0]));
@@ -24,14 +23,18 @@ export function memoryCheck() {
   const keep=JSON.stringify(S);
   S.v=2;S.rows={"p:acc-fem":{r:[1,0,1],k:["a","b","c"]},"s:words":{r:[1],k:["d"]},"t:hello":{r:[1],k:["e"]}};S.fx={};S.srs={[w0.key]:{b:3,d:day0+2,n:5,w:1},[p0.key]:{b:4,d:day0+5,n:6,w:0}};S.asp={[w0.key]:"rsh",[p0.key]:"bs"};
   migrateV3();
-  if(S.v!==4||S.asp)E.push("migration: state not marked done or kinds of practice left behind");
+  if(S.v!==5||S.asp)E.push("migration: state not marked done or kinds of practice left behind");
   if(JSON.stringify(S.rows)!==JSON.stringify({"p:acc-fem":{r:[1,0,1]}}))E.push("migration: old accuracy rows left behind: "+JSON.stringify(S.rows));
   const mw=fxm(w0.key,"m");if(!mw||mw[0]!==4)E.push("migration: a word in box 3 should hold its meaning 4 days, got "+JSON.stringify(mw));
   if(!fxm(w0.key,"t")||!fxm(w0.key,"h")||!fxm(w0.key,"f"))E.push("migration: typed, heard and finding-it ways were not carried over");
   if(!fxm(formOf(p0),"b")||!fxm(formOf(p0),"t"))E.push("migration: a sentence's box did not reach its word form");
   if(S.srs[p0.key])E.push("migration: a generated sentence kept a review record");
   if(JSON.stringify(S.srs[w0.key])!==JSON.stringify({n:5,w:1}))E.push("migration: met-counts changed: "+JSON.stringify(S.srs[w0.key]));
-  Object.assign(S,JSON.parse(keep));S.fx={};S.srs={};S.seen={};S.ps={};S.done={};S.rd={};S.read={};S.rows={};S.mx=[];S.v=4;
+  Object.assign(S,JSON.parse(keep));S.fx={};S.srs={};S.seen={};S.ps={};S.done={};S.rd={};S.read={};S.rows={};S.mx=[];S.v=5;S.ac=0;
+  /* 2b. day stamps become clock stamps once, in the same order */
+  { const k=JSON.stringify(S),[a,b]=[WORDS[1].key,WORDS[2].key];S.v=4;S.ac=500;S.fx={[a]:{m:[4,5,day0-9,2,0,3]},[b]:{m:[4,5,day0-2,2,0,3]}};S.mx=[{a:"в",b:"на",d:day0-3}];const r0=fsR(9,4);migrateV5();
+    if(S.v!==5||!near(fxRec(a,"m"),r0,.01)||!(fxRec(a,"m")<fxRec(b,"m"))||!near(S.mx[0].d,now()-3,.02))E.push("clock: day stamps were not carried over");
+    const w=JSON.stringify(S.fx);migrateV5();if(JSON.stringify(S.fx)!==w)E.push("clock: moved twice");Object.assign(S,JSON.parse(k)); }
   /* 3. only-difference stress marks never fade */
   N.forEach(n=>{const fs=[n.nom,n.acc,n.gen,n.pl,n.gpl,n.dat,n.ins].filter(Boolean);fs.forEach(f=>fs.forEach(g=>{
     if(f!==g&&tn(plain(f))===tn(plain(g))&&tn(f)!==tn(g)&&!noFade().has(tn(plain(f))))E.push("stress: "+f+" / "+g+" could lose the mark that tells them apart")}))});
@@ -62,7 +65,6 @@ export function memoryCheck() {
   const finish=x=>{if(x.k!=="t")S.done[x.id]=1;if(x.k==="r"){S.rd[x.rid]=1;S.read[x.rid]=1}};
   let done=0;
   for(let d=0;d<50;d++){
-    off=d;
     if(d<20)for(let k=0;k<2&&done<40;k++){cur=curStep();if(!cur)break;for(let t=0;t<4&&!stepDone(cur);t++){stepRound(cur);finish(cur)}if(!stepDone(cur)){E.push("step "+(cur.i+1)+" "+cur.id+" could not be finished");break}done++}
     cur=null;
     try{const R=practiceQs(null);if(d>0&&!R.length)E.push("day "+d+": Review is empty");R.forEach(q=>sim(q,.88,"review"))}catch(e){E.push("day "+d+": Review threw "+e.message);break}
@@ -78,7 +80,6 @@ export function memoryCheck() {
     if(Object.values(S.rows||{}).some(r=>r.r.length>20))E.push("a skill window holds more than 20 answers");
     TOP.forEach(t=>{topicScore(t.id);topicWays(t.id)});PR.forEach(p=>skillLv("p:"+p.id));WORDS.slice(0,60).forEach(w=>{itemLv(w);knowCard(w)})}catch(e){E.push("levels threw "+e.message)}
   const lv=[0,0,0,0,0];WORDS.forEach(w=>{const l=itemLv(w);lv[l==null?4:l]++});
-  Date.now=realNow;
   return {errors:E,warnings:W,info:{steps:done,questions:qs,answered:asked,memories:Object.keys(S.fx).length,forms:Object.keys(S.fx).filter(k=>k.startsWith("F:")).length,
     medianHeld:[med(mid||[]),med(end)],ways:Object.fromEntries(WAYS.map(f=>[f,wayScore(f)])),fams:Object.fromEntries(FAMS.map(f=>[f[0],famInfo(f).sc])),levels:{needs:lv[0],developing:lv[1],known:lv[2],solid:lv[3],notAsked:lv[4]},sameSentence:repeat+"/"+choices,stateKB:Math.round(JSON.stringify(S).length/1024)}};
   })()`);

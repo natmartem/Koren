@@ -119,7 +119,7 @@ const ANSWER = `(()=>{const q=Q&&Q.list[Q.i];if(!q||Q.answered)return;
   if(["intro","card","text","snote"].includes(q.t))return;
   const r=ansOf(q),o=[...document.querySelectorAll("[data-ans]")].find(b=>b.dataset.ans!==r);
   if(o){o.click();return}
-  if(q.t==="build"){q.built=[0];renderQ();answer("а")}else answer("а")})()`;
+  if(q.t==="build"||q.t==="spell"){q.built=[0];renderQ();answer("а")}else answer("а")})()`;
 
 async function session(width, lang, gender, stepsDone) {
   const page = await browser.newPage();

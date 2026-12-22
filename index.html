@@ -180,6 +180,12 @@ html[dir=rtl] .chev{transform:scaleX(-1)}
 .drill{min-height:60vh;display:flex;flex-direction:column;gap:14px;padding-top:10px}
 .dtop{display:flex;align-items:center;gap:10px}
 .dtop .meter{flex:1;margin:0}
+.dtop .finish{margin-inline-end:auto}
+.tapw{display:flex;justify-content:center;align-items:baseline;direction:ltr;flex-wrap:wrap}
+.tapw span,.tapw .opt{font:600 34px/1.2 var(--f-body);padding:0}
+.tapw .opt{min-width:34px;min-height:56px;border-radius:10px;margin:0 2px;padding:0 5px}
+.opt.pico{font-size:38px;padding:8px}
+.tile.lt{min-width:44px}
 .x{border:0;background:none;width:40px;height:40px;font-size:22px;color:var(--mute)}
 /* Home (1.21): the ways in, all alike, then the path as a quiet timeline */
 .home{display:flex;flex-direction:column;gap:12px;margin-top:14px}
@@ -718,11 +724,11 @@ function generate(c){
     if(n.cat==="D"){DF.forEach(f=>gi("acc-fem",end(f),n.nom,n.where,[pr+" "+n.gen,pr+" "+n.dat,pr+" "+n.nom],n,null,"days",WFE[f]?[fillE(WFE[f],whereE(n)),fillA(WFA[f],whereA(n))]:""));return}
     /* where */
     if(n.where&&wn!==n.nom&&WF[n.cat])WF[n.cat].forEach(f=>{if(n.cat==="T"&&f.startsWith(cap(n.nom)))return;
-      gi("v-prep",end(f),n.nom,n.where,[pr+" "+n.nom,pr+" "+n.gen,pr+" "+n.dat,other+" "+wn],n,null,/(у́|ии)$/.test(wn)?"tricky":"",WFE[f]?[fillE(WFE[f],whereE(n)),fillA(WFA[f],whereA(n))]:"")});
+      gi("v-prep",end(f),n.nom,n.where,[pr+" "+n.nom,pr+" "+n.gen,pr+" "+n.dat,other+" "+wn,other+" "+n.nom],n,null,/(у́|ии)$/.test(wn)?"tricky":"",WFE[f]?[fillE(WFE[f],whereE(n)),fillA(WFA[f],whereA(n))]:"")});
     if(n.cat==="M")return;
     /* where to */
     if(n.where&&n.acc&&(n.cat==="L"||n.cat==="C")&&n.nom!=="дом")(n.cat==="C"?["Мы е́дем …","Я е́ду …"]:["Я иду́ …","Мы идём …","Ма́ма идёт …"]).forEach(f=>
-      gi("v-prep",end(f),n.nom,pr+" "+n.acc,[n.where,pr+" "+n.gen,pr+" "+n.dat,other+" "+n.acc],n,null,"to",WFE[f]?[fillE(WFE[f],toE(n)),fillA(WFA[f],toA(n))]:""));
+      gi("v-prep",end(f),n.nom,pr+" "+n.acc,[n.where,pr+" "+n.gen,pr+" "+n.dat,other+" "+n.acc,other+" "+wn],n,null,"to",WFE[f]?[fillE(WFE[f],toE(n)),fillA(WFA[f],toA(n))]:""));
     /* objects */
     if(n.acc&&AF[n.cat]){const fem=n.g==="f"||(n.g==="m"&&/[ая]$/.test(plain(n.nom)));
       AF[n.cat].forEach(f=>gi(fem?"acc-fem":"acc-masc",end(f),n.nom,n.acc,[n.nom,n.gen,n.dat,wn],n,null,fem&&(n.g!=="f"||/ь$/.test(n.nom)||plain(n.acc).replace(/у$/,"")!==plain(n.nom).replace(/а$/,""))?"tricky":"",AFE[f]?[fillE(AFE[f][0],objE(n,AFE[f][1],AFE[f][2])),AFA[f]?fillA(AFA[f][0],objA(n,AFA[f][1],AFE[f][2])):""]:""))}
@@ -790,7 +796,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.30";
+const APP_VERSION="1.31";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -1005,7 +1011,7 @@ function shtSync(force,onStep){
 
 /* ================= memory (1.26, after Jidr 3.23) =================
    One memory per item per way of knowing it, scheduled by FSRS-4.5 (open-spaced-repetition, MIT licence).
-   S.fx[key][way] = [stability (days until recall falls to 90%), difficulty 1–10, last day, answers, misses, last grade].
+   S.fx[key][way] = [stability (clock units until recall falls to 90%), difficulty 1–10, clock at the last answer, answers, misses, last grade].
    A key is an item (W: word, P: phrase, L: reading line, I: a sign or a pattern word) or one form of a word as it is
    asked in sentences, F:<word>|<form> (сестру́ → F:сестра|acc, чита́ешь → F:читать|p1, моя́ → F:мой|f).
    Generated sentences have no memory of their own: a sentence is how a form is asked, a different one each time
@@ -1030,15 +1036,18 @@ function fsNext(m,g,day){
 const fxOf=k=>(S.fx&&S.fx[k])||null;
 const fxm=(k,f)=>{const o=fxOf(k);return o&&Array.isArray(o[f])?o[f]:null};
 const fxStab=(k,f)=>{const m=fxm(k,f);return m?m[0]:0};
-const fxRec=(k,f)=>{const m=fxm(k,f);return m?fsR(today()-m[2],m[0]):null}; /* recall chance now; null: never asked */
-function fxPut(k,f,g){if(!k||!f)return;if(!S.fx||typeof S.fx!=="object")S.fx={};const o=S.fx[k]||(S.fx[k]={});o[f]=fsNext(o[f]||null,g,today())}
+/* the clock is practice, not the calendar (1.31, after Jidr 3.44): S.ac counts every answer, and CLK answers make one unit of
+   memory time (what was a day). A break changes nothing by itself, and a second round on the same day moves things on. */
+const CLK=50,now=()=>(S.ac||0)/CLK;
+const fxRec=(k,f)=>{const m=fxm(k,f);return m?fsR(now()-m[2],m[0]):null}; /* recall chance now; null: never asked */
+function fxPut(k,f,g){if(!k||!f)return;if(!S.fx||typeof S.fx!=="object")S.fx={};const o=S.fx[k]||(S.fx[k]={});o[f]=fsNext(o[f]||null,g,+now().toFixed(2))}
 /* met: answers and misses, nothing more */
-function tally(key,ok){if(!ITEMS[key])return;const r=S.srs[key]||{n:0,w:0};r.n=(r.n||0)+1;if(!ok)r.w=(r.w||0)+1;S.srs[key]={n:r.n,w:r.w||0}}
+function tally(key,ok){S.ac=(S.ac||0)+1;if(!ITEMS[key])return;const r=S.srs[key]||{n:0,w:0};r.n=(r.n||0)+1;if(!ok)r.w=(r.w||0)+1;S.srs[key]={n:r.n,w:r.w||0}}
 function pstat(pid,ok){const s=S.ps[pid]||{n:0,r:[]};s.n++;s.r.push(ok?1:0);if(s.r.length>10)s.r=s.r.slice(-10);S.ps[pid]=s} /* the pass mark of a principle step on the path */
 const seenOrDrilled=it=>S.seen[it.key]||S.srs[it.key];
 
 /* the way each kind of question asks */
-const FACET={pm:"m",pmean:"m",match:"m",read:"m",pr:"f",pat:"f",rsign:"f",spos:"x",stress:"x",lp:"h",lform:"h",lsign:"h",ty:"t",lt:"t",pty:"t",fty:"t",gap:"b",build:"b",form:"b"};
+const FACET={pm:"m",pmean:"m",match:"m",read:"m",pr:"f",pat:"f",rsign:"f",spos:"x",stress:"x",lp:"h",lform:"h",lsign:"h",ty:"t",lt:"t",pty:"t",fty:"t",gap:"b",build:"b",form:"b",pic:"m",sread:"m",swhich:"f",fits:"f",miss:"f",wrong:"f",spell:"f",tap:"x"};
 const WAYN={m:["Meaning","المعنى"],f:["Finding it","إيجادها"],x:["Stress","النبر"],h:["By ear","بالسمع"],t:["Typing it","كتابتها"],b:["In a sentence","في جملة"]};
 /* a right answer on a harder way also reviews the easier ones below it */
 const DOWN={t:["f","m"],f:["m"],b:["m"]};
@@ -1046,7 +1055,7 @@ const DOWN={t:["f","m"],f:["m"],b:["m"]};
 const SLOW={choice:12e3,tiles:25e3,typed:40e3};
 function gradeOf(q,ok,ms,close){
   if(!ok)return 1;if(close)return 2;if(!(ms>0))return 3;
-  const typed=["ty","lt","pty","fty"].includes(q.t),tiles=q.t==="build";
+  const typed=["ty","lt","pty","fty"].includes(q.t),tiles=q.t==="build"||q.t==="spell";
   const line=tiles?SLOW.tiles:typed?SLOW.typed+(q.t==="lt"?4e3*Math.max(0,tk(ansOf(q)).length-1):0):SLOW.choice;
   return ms>line?2:typed&&ms<line/2?4:3;
 }
@@ -1079,6 +1088,7 @@ const stressItem=it=>it&&STRX.get(it.key)||null;
 function fxTarget(q){
   const f=FACET[q.t];if(!f||q.guess)return null;
   if(q.x){const x=q.x,p=PRm[x.pid];if(!p)return null;
+    if(["sread","swhich","fits"].includes(q.t)){const w=x.base?wkey(x.base):(lemItem(formOf(x))||{}).key;return w&&ITEMS[w]?[w,f]:null}
     if(p.drill==="form"){const k=formOf(x);return k?[k,f==="t"||f==="h"?f:"b"]:null}
     if(p.drill==="stress")return [x.akey,"x"];
     if(p.drill==="pattern"){const w=ITEMS[wkey(x.ru)];return [w&&w.kind==="w"?w.key:x.key,f]}
@@ -1194,11 +1204,18 @@ function migrateV3(){
 }
 /* once (1.27): the old accuracy rows go; only the skill windows stay, last 20 answers, no item keys */
 function migrateV4(){
-  if(S.v>=4)return;
+  if(S.v>=4)return migrateV5();
   try{const old=S.rows&&typeof S.rows==="object"?S.rows:{},keep={};
     Object.keys(old).forEach(id=>{const r=old[id];if(/^p:[^:]+$/.test(id)&&PRm[id.slice(2)]&&r&&Array.isArray(r.r))keep[id]={r:r.r.slice(-ROWMAX).map(x=>x?1:0)}});
     S.rows=keep}catch(e){S.rows={}}
-  S.v=4;save();
+  S.v=4;save();migrateV5();
+}
+/* v5 (1.31), once: day stamps become clock stamps. A memory last answered n days ago becomes n units ago, so what is fading keeps its order. */
+function migrateV5(){
+  if(S.v>=5)return;const d=today(),n0=now(),to=x=>+(n0-Math.max(0,d-(+x||d))).toFixed(2);
+  Object.values(S.fx||{}).forEach(o=>Object.values(o||{}).forEach(m=>{if(Array.isArray(m))m[2]=to(m[2])}));
+  (Array.isArray(S.mx)?S.mx:[]).forEach(m=>{if(m)m.d=to(m.d)});
+  S.v=5;save();
 }
 /* ================= the path =================
    One line of small lessons that covers the whole course: every principle card, every word
@@ -1264,9 +1281,12 @@ function lessonQs0(x){
   else if(x.k==="r"){q.push({t:"text",rid:x.rid});q.push(...readingQs(x.rid))}
   else{
     const set=x.words;set.filter(w=>!seenOrDrilled(w)).forEach(w=>q.push({t:"intro",it:w})); /* already learned (in a song, say): no new-word card, just practice */
-    shuffle(set).forEach(w=>q.push(wordQ(w,"pm")));
+    /* each word's meaning first, then a second question about it two words later, so the kinds take turns */
+    kindsFrom([]);const put=z=>{if(z){KUSE[z.t]=(KUSE[z.t]||0)+1;lad.push(z)}},lad=[],ws=shuffle(set),
+      second=w=>least([()=>canHear(w.akey||w.key)?wordQ(w,"lp"):null,()=>wordQ(w,"pr"),()=>missQ(w),()=>spellQ(w)]);
+    ws.forEach((w,i)=>{put(least([()=>wordQ(w,"pm"),()=>picQ(w)]));if(i>=2)put(second(ws[i-2]))});ws.slice(-2).forEach(w=>put(second(w)));
+    q.push(...spread(lad,"",3));
     q.push(matchQ(set,poolFor(set[0]||{}).filter(w=>w.kind==="w")));
-    shuffle(set).slice(0,4).forEach(w=>q.push(wordQ(w,canHear(w.akey||w.key)&&Math.random()<.5?"lp":"pr")));
     shuffle(set).slice(0,2).forEach(w=>q.push(wordQ(w,"ty")));
     shuffle(set.flatMap(w=>BASEIDX[w.key]||[]).filter(y=>unlocked(y.tag)&&itemFits(y,QK))).slice(0,3).forEach(y=>{const z=principleQ(y,null);if(z)q.push(z)});
   }
@@ -1316,26 +1336,34 @@ const lastDay=k=>{const o=fxOf(k)||{};return Math.max(-1,...Object.values(o).fil
 /* about 14 questions: matching, the last steps in their weakest way, fading memories, ways never asked, one or two
    solid ones, a sentence or two on the weakest skill, and always the mix-ups side by side and one by ear */
 function practiceQs(f,n){
+  const run=!f&&Q&&Q.endless&&!Q.finished?Q.list:[],near=new Set(run.slice(-12).flatMap(keysOf));kindsFrom(run.slice(-30));
   n=n||14;const U=units(f);if(!U.length)return [];
   /* a mix: forms at most about 40% of a round, stress at most two */
-  const way=f&&f.way,q=[],used=new Set(),cap=way?{F:n,x:n}:{F:Math.ceil(n*.4),x:2},cnt={F:0,x:0};
+  const way=f&&f.way,q=[],used=new Set(near),cap=way?{F:n,x:n}:{F:Math.ceil(n*.4),x:2},cnt={F:0,x:0};
   const take=(u,fw)=>{if(!u||used.has(u.k))return false;const f2=fw||u.w.f,isF=u.k.startsWith("F:");if(isF&&cnt.F>=cap.F||f2==="x"&&cnt.x>=cap.x)return false;
-    const z=u.ask(fw);if(!z)return false;used.add(u.k);q.push(z);if(isF)cnt.F++;if(f2==="x")cnt.x++;return true};
+    let z=u.ask(fw);
+    /* a kind already asked three times this round waits: another way of the same word, or another word */
+    const full=z=>q.filter(y=>y.t===z.t).length>=(z.t==="pm"?2:3);if(z&&!way&&full(z)&&!fw)z=u.o.filter(o=>o!==u.w.f).map(o=>u.ask(o)).find(y=>y&&!full(y))||null;
+    if(!z||(!f&&full(z)))return false;used.add(u.k);KUSE[z.t]=(KUSE[z.t]||0)+1;q.push(z);if(isF)cnt.F++;if(f2==="x")cnt.x++;return true};
   /* weakest first: in a way's own drill, weakest in that way */
   const wr=u=>{if(!way)return u.w.s;const r=fxRec(u.k,way);return r==null?-1:r};
   const byWeak=shuffle(U).sort((a,b)=>wr(a)-wr(b));
   const mr=u=>{const r=fxRec(u.k,"m");return r==null?0:r};
   const words=U.filter(u=>u.it&&u.it.kind==="w").sort((a,b)=>mr(a)-mr(b));
-  const mq=words.length>=4&&(!way||way==="m")?matchQ(shuffle(words.slice(0,6)).slice(0,4).map(u=>u.it)):null;
+  const mq=words.length>=4&&(!way||way==="m")&&!KUSE.match?matchQ(shuffle(words.slice(0,6)).slice(0,4).map(u=>u.it)):null;
   if(mq)mq.items.forEach(it=>used.add(it.key));
   const extra=[];
   if(!f){
+    /* three whole sentences a round: reading and building them is the goal. Each from another rule, the kind asked least */
+    const sp=new Map();shuffle(poolOf(null).pr).forEach(x=>{if(!x.gen||!x.sen)return;const l=sp.get(x.pid)||[];if(l.length<4){l.push(x);sp.set(x.pid,l)}});
+    let ns=0;for(const pid of shuffle([...sp.keys()])){if(ns>=3)break;for(const x of sp.get(pid)){const w=x.base?wkey(x.base):x.pid;if(used.has(w))continue;
+      const z=least([()=>sreadG(x),()=>swhichG(x),()=>principleQ(x,"build"),()=>fitsQ(x),()=>principleQ(x,okR(formOf(x),"b")?"type":"pick")]);if(!z)continue;used.add(w);KUSE[z.t]=(KUSE[z.t]||0)+1;extra.push(z);ns++;break}}
     const cur=curStep(),recent=new Set(STEPS.filter(x=>(!cur||x.i<cur.i)&&stepDone(x)).slice(-3).flatMap(x=>[...(x.words||[]),...x.phrases].map(w=>w.key)));
     byWeak.filter(u=>recent.has(u.k)).slice(0,3).forEach(u=>take(u));
     byWeak.filter(u=>u.w.r!=null&&u.w.r<.95).slice(0,6).forEach(u=>take(u));
     let k4=0;byWeak.filter(u=>u.w.r==null).forEach(u=>{if(k4<4&&take(u))k4++});
     U.filter(u=>!used.has(u.k)&&u.w.r!=null&&u.w.r>=.95).sort((a,b)=>lastDay(a.k)-lastDay(b.k)).slice(0,2).forEach(u=>take(u));
-    byWeak.forEach(u=>{if(q.length<n-4)take(u)});
+    byWeak.forEach(u=>{if(q.length<n-6)take(u)});
     /* the weakest skill gets a sentence or two */
     const ps=[...new Set(U.filter(u=>u.pid&&PRm[u.pid].drill==="form").map(u=>u.pid))].sort((a,b)=>(skillScore("p:"+a)??0)-(skillScore("p:"+b)??0));
     if(ps.length)shuffle(U.filter(u=>u.pid===ps[0])).slice(0,1).forEach(u=>{if(used.has(u.k))return;const z=u.ask();if(z){used.add(u.k);extra.push(z)}});
@@ -1351,13 +1379,30 @@ function practiceQs(f,n){
     if(f.way==="h"){const e=earQ();if(e)extra.push(e)}
   }
   const rest=q.slice(0,Math.max(0,n-extra.length-(mq?1:0)));
-  return [...(mq?[mq]:[]),...shuffle([...rest,...extra])];
+  return spread([...(mq?[mq]:[]),...shuffle([...rest,...extra])],run.length?run[run.length-1].t:"");
 }
-/* mix-ups side by side: a pair confused twice in 30 days comes back with both as the options, so the difference is
+/* what a question is about, so the same thing doesn't come back too soon */
+const keysOf=q=>!q?[]:q.items?q.items.map(x=>x.key):[q.it&&q.it.key,q.x&&(formOf(q.x)||q.x.key),q.x&&q.x.base&&wkey(q.x.base)].filter(Boolean);
+/* mixed practice goes on until she stops: two questions before the end a new round is built from her memory as it stands now */
+function topUp(){
+  if(!Q||!Q.endless||Q.finished||Q.list.length-Q.i>2)return;const l=practiceQs(null,15);if(l.length)Q.list.push(...l);
+}
+/* a miss comes back once, four to seven questions later, asked another way */
+function comeBack(){
+  const q=Q.list[Q.i];if(!q||Q.title!=="practice"||Q.res[Q.i]!==false||q.back||q.guess||q.mix||q.t==="match")return;
+  let z=null;const it=q.it||(q.x&&["sread","swhich","fits"].includes(q.t)?ITEMS[wkey(q.x.base||"")]:null);
+  if(it&&it.kind==="w")z=least([()=>wordQ(it,"pm"),()=>picQ(it),()=>wordQ(it,"pr"),()=>missQ(it)].map(g=>()=>{const y=g();return y&&y.t!==q.t?y:null}));
+  else if(q.x){const k=formOf(q.x),p=PRm[q.x.pid],sib=k?shuffle(p.list.filter(x=>x!==q.x&&formOf(x)===k&&!songLocked(x))).find(x=>itemFits(x,KL)):null;
+    z=sib||!k?[p.drill==="stress"?"tap":"pick","build"].map(m=>principleQ(sib||q.x,m)).find(y=>y&&y.t!==q.t):null}
+  if(!z)return;z.back=1;let at=Math.min(Q.list.length,Q.i+5);
+  for(let j=at;j<=Math.min(Q.list.length,Q.i+8);j++)if((Q.list[j-1]||{}).t!==z.t&&(Q.list[j]||{}).t!==z.t){at=j;break}
+  Q.list.splice(at,0,z);
+}
+/* mix-ups side by side: a pair confused twice in the last 1,500 answers comes back with both as the options, so the difference is
    the whole task. It retires once answered right on a later day with recall above 85%. */
 const retired=(k,f,day)=>{const m=fxm(k,f);return !!m&&m[2]>day&&m[5]>1&&fxRec(k,f)>.85};
 function mixPairs(pid){
-  const d=today(),by=new Map();
+  const d=now(),by=new Map();
   (Array.isArray(S.mx)?S.mx:[]).forEach(m=>{if(!m||!m.a||!m.b||d-(m.d||0)>30)return;if(pid&&!(m.g||[]).includes(pid))return;
     const k=norm(m.a)+"|"+norm(m.b),o=by.get(k)||{a:m.a,b:m.b,n:0,last:0};o.n++;o.last=Math.max(o.last,m.d||0);by.set(k,o)});
   return [...by.values()].filter(o=>o.n>=2);
@@ -1618,7 +1663,7 @@ function knowCard(it){
   if(!it||!fxOf(it.key))return "";const need=needWays(it),ws=[...need,...["f"].filter(f=>it.kind==="w"&&fxm(it.key,f)&&!need.includes(f))];
   return `<div class="card"><span class="label">${T("How well you know it","مدى معرفتك بها")}</span><div class="ways">${ws.map(f=>{const l=lvWay(it.key,f);
     return `<span class="wn${l==null?" later":""}">${T(WAYN[f][0],WAYN[f][1])}</span><span class="wv">${l==null?`<span class="later">${lvName(null)}</span>`:lvPill(l)}</span>`}).join("")}</div>
-   <span class="tap-hint">${T("A way counts as Known once it has held a week, and Solid at three weeks. Only drills change this.","تصبح الطريقة «معروف» حين تثبت أسبوعًا، و«راسخ» بعد ثلاثة أسابيع. التمارين وحدها تغيّر هذا.")}</span></div>`;
+   <span class="tap-hint">${T("A way moves up as your answers keep holding over more practice. Only drills change this; a break doesn't.","ترتفع الطريقة كلما ثبتت إجاباتك مع مزيد من التدريب. التمارين وحدها تغيّر هذا، لا الانقطاع.")}</span></div>`;
 }
 function vWord(key,form){
   const it=ITEMS[key],pl=tn(plain(it.ru)),status=learnt(key)?"known":S.seen[key]?"seen":"later";
@@ -2082,7 +2127,7 @@ function tlRow(x,cur){
    has learnt, have slipped below an 80% chance of recall, or a rule with 10 or more answers is under 60% right.
    A lesson just done is new, not behind, so it never causes this by itself. */
 function lagging(){
-  const d=today();let n=0,fad=0;
+  const d=now();let n=0,fad=0;
   Object.values(S.fx||{}).forEach(o=>{const ms=Object.values(o||{}).filter(Array.isArray);if(!ms.length)return;n++;if(ms.some(m=>fsR(d-m[2],m[0])<.8))fad++});
   if(fad>=Math.max(8,Math.round(n*.1)))return true;
   return Object.entries(S.rows||{}).some(([id,r])=>id.startsWith("p:")&&r&&r.r&&r.r.length>=10&&r.r.reduce((a,b)=>a+b,0)<r.r.length*.6);
@@ -2148,7 +2193,7 @@ function vTopic(id){
   return `<a class="back" href="#topics">← ${T("Wiki","الموسوعة")}</a><h1>${esc(L(t))}</h1>
   <div class="card">
    ${ws.length?`<p class="count" style="margin:0">${n?`${lvPill(topicLv(id))} `:""}${T(`${n} of ${ws.length} words met`,`قابلت⟦ِ|⟧ ${n} من ${ws.length} كلمة`)}</p>`:""}
-   ${ways.length?`<div class="ways">${ways.map(r=>`<span class="wn${r.f===hb?" hb":""}">${T(WAYN[r.f][0],WAYN[r.f][1])}${r.f===hb?` · ${T("what holds it back","ما يؤخّره")}`:""}</span><span class="wv">${T(`${r.held} of ${r.n} held a week`,`${r.held} من ${r.n} ثابتة أسبوعًا`)}</span>`).join("")}</div>`:""}
+   ${ways.length?`<div class="ways">${ways.map(r=>`<span class="wn${r.f===hb?" hb":""}">${T(WAYN[r.f][0],WAYN[r.f][1])}${r.f===hb?` · ${T("what holds it back","ما يؤخّره")}`:""}</span><span class="wv">${T(`${r.held} of ${r.n} hold well`,`${r.held} من ${r.n} ثابتة`)}</span>`).join("")}</div>`:""}
    ${pz?`<button type="button" class="btn primary wide" data-act="practice" data-topic="${esc(id)}">${PLAYI.replace('width="30" height="30"','width="16" height="16"')} ${T("Practise what you've learned here","تدرّب⟦ي|⟧ على ما تعلّمته هنا")}</button>`:t.song?`<a class="btn wide" href="#songs">${T("Taught in Culture: open it","تُعلَّم في قسم الثقافة: ⟦افتحيه|افتحه⟧")}</a>`:`<p class="lead" style="margin:0">${T("Words here are taught on the path.","تُعلَّم كلمات هذا الموضوع في المسار.")}</p>`}
    ${steps.length?`<div class="tls">${steps.map(x=>tlRow(x,cur)).join("")}</div>`:""}</div>
   ${groups?`<div class="card"><span class="label">${T("Words","الكلمات")}</span><span class="tap-hint">${T("Grey: not met yet. Tap a word for its page.","الرمادي: لم تقابل⟦يه|ه⟧ بعد. ⟦اضغطي|اضغط⟧ على كلمة لصفحتها.")}</span><div class="wt">${groups}</div></div>`:""}
@@ -2891,8 +2936,9 @@ function stressPosQ(x){
   return {t:"spos",x,label,opts:shuffle([x,...others])};
 }
 /* which kind of question a principle item gets: the one that asks its weakest way */
-const MODE={form:{b:()=>Math.random()<.6?"pick":"build",h:()=>"listen",t:()=>Math.random()<.6?"type":"dict"},
-  stress:{x:()=>Math.random()<.5?"mem":"pos"},pattern:{m:()=>"mean",f:()=>"pick",t:()=>"type"},read:{m:()=>null,f:()=>"rev",h:()=>"listen"}};
+const pickMode=(ms,t)=>ms.map(m=>[(KUSE[t[m]]||0)+Math.random()*.9,m]).sort((a,b)=>a[0]-b[0])[0][1];
+const MODE={form:{b:()=>pickMode(["pick","build"],{pick:"form",build:"build"}),h:()=>"listen",t:()=>pickMode(["type","dict"],{type:"fty",dict:"lt"})},
+  stress:{x:()=>pickMode(["mem","pos","tap"],{mem:"stress",pos:"spos",tap:"tap"})},pattern:{m:()=>"mean",f:()=>"pick",t:()=>"type"},read:{m:()=>null,f:()=>"rev",h:()=>"listen"}};
 function modeFor(x,f){
   const p=PRm[x.pid];if(!p)return null;if(!f){const u=waysX(x),w=u&&weakWay(u.k,u.o);f=w?w.f:p.drill==="form"?"b":p.drill==="stress"?"x":"m"}
   const m=(MODE[p.drill]||{})[f];return m?m():null;
@@ -2904,13 +2950,17 @@ function principleQ(x,mode){
     /* the same sentence, five ways: pick the form, hear it and pick, build it from tiles, type the form, write it from dictation */
     const sent={key:x.key,akey:x.akey,ru:x.full,en:x.en,ar:x.ar,gl:x.gl,sen:x.sen,noar:x.noar,kind:"s",ps:[x.tag]};
     if(mode==="type")return {t:"fty",x};
+    if(mode==="read"||mode==="which"){const z=mode==="read"?sreadQ(x):swhichQ(x);if(z)return z}
     if(mode==="dict"&&canHear(x.akey)&&tk(x.full).length<=6)return {t:"lt",it:sent,x};
     if(mode==="build"){const b=buildQ(sent);if(b&&b.tiles.length>b.target.length){b.x=x;return b}}
-    const ok=shuffle(x.cands||x.wrong).filter(o=>fits(x.frame.replace("…",o),QK)).slice(0,3);
+    /* a whole sentence as the answer: other real sentences of the card join its wrong ones, so it isn't what they all agree on */
+    const cand=x.frame==="…"?[...new Set([...(x.cands||x.wrong),...p.list.filter(y=>y!==x&&y.frame==="…"&&M(y)!==M(x)).map(y=>y.ans)])].filter(o=>norm(o)!==norm(x.ans)):x.cands||x.wrong;
+    const ok=shuffle(cand).filter(o=>fits(x.frame.replace("…",o),QK)).slice(0,3);
     if(!ok.length)return {t:"fty",x};
     return {t:mode==="listen"&&canHear(x.akey)?"lform":"form",x,opts:shuffle([x.ans,...ok])}}
   if(p.drill==="stress"){
     if(mode==="pos"){const q=stressPosQ(x);if(q)return q}
+    if(mode==="tap"){const q=tapQ(x);if(q)return q}
     const v=stressVariants(x.ru);return v?{t:"stress",x,opts:v,mem:mode==="mem"||quiet()||!hasA(x.akey)}:null}
   const same=y=>x.root&&y.root===x.root?0:1;
   const others=shuffle(p.list.filter(y=>y!==x&&plain(y.ru)!==plain(x.ru)&&itemFits(y,QK))).sort((a,b)=>same(a)-same(b)||lenScore(a.ru,x.ru)-lenScore(b.ru,x.ru)).slice(0,5);
@@ -2955,31 +3005,9 @@ function principleQsFrom(p,list,n){
   for(const x of ranked){if(pick.length>=n)break;const b=x.base||(x.hint&&x.gen?x.hint:"");if(b&&bases.has(b))continue;if(b)bases.add(b);pick.push(x)}
   for(const x of ranked){if(pick.length>=n)break;if(!pick.includes(x))pick.push(x)}
   /* easy to hard inside the lesson: recognise first, then hear, build and finally produce */
-  const LAD={form:["pick","pick","pick","listen","pick","build","type","dict"],stress:[null,null,null,null,"mem","mem","pos","pos"],read:[null,null,null,"listen","listen","rev","rev","rev"]};
+  const LAD={form:["pick","read","pick","listen","which","build","type","dict"],stress:[null,null,"mem",null,"pos","mem","tap","tap"],read:[null,null,null,"listen","listen","rev","rev","rev"]};
   return pick.map((x,i)=>{const lad=LAD[p.drill],m=p.drill==="pattern"?(i<n/2?"pick":i<n*.75?"mean":"type"):lad?lad[Math.min(7,Math.floor(i*8/Math.max(n,1)))]:null;
     return principleQ(x,m)||principleQ(x,null)}).filter(Boolean);
-}
-function topicQs(id,learnNew){
-  const fresh0=wordsOf(id).filter(w=>!seenOrDrilled(w)).slice(0,6);
-  return withK(KT(learnNew?fresh0.map(w=>w.key):[],[]),()=>topicQs0(id,learnNew));
-}
-function topicQs0(id,learnNew){
-  const ws=wordsOf(id),ph=phrasesOf(id),q=[];
-  let fresh=ws.filter(w=>!seenOrDrilled(w)).slice(0,6);
-  let set=fresh;
-  if(learnNew&&fresh.length)fresh.forEach(w=>q.push({t:"intro",it:w}));
-  if(!learnNew||!fresh.length){
-    set=shuffle(ws.filter(w=>seenOrDrilled(w))).sort((a,b)=>fxStab(a.key,"m")-fxStab(b.key,"m")).slice(0,6);
-    if(set.length<4){const add=ws.filter(w=>!set.includes(w)).slice(0,4-set.length);add.forEach(w=>q.push({t:"intro",it:w}));set=set.concat(add)}
-  }
-  shuffle(set).forEach(w=>q.push(wordQ(w,"pm")));
-  shuffle(set).slice(0,4).forEach(w=>q.push(wordQ(w,canHear(w.akey||w.key)&&Math.random()<.5?"lp":"pr")));
-  shuffle(set).slice(0,2).forEach(w=>q.push(wordQ(w,"ty")));
-  const phr=shuffle(ph.filter(ready)).slice(0,1);phr.forEach(x=>q.push(wordQ(x,"pm")));
-  shuffle(ph.filter(ready)).slice(0,3).forEach((x,j)=>{const y=j%2?buildQ(x)||gapQ(x):gapQ(x)||buildQ(x);if(y)q.push(y)});
-  shuffle(ws.flatMap(w=>BASEIDX[w.key]||[]).filter(x=>unlocked(x.tag)&&itemFits(x,QK))).slice(0,4).forEach(x=>{const y=principleQ(x,Math.random()<.25?"type":null);if(y)q.push(y)});
-  q.push(...reviewQs(2,it=>it.topic!==id));
-  return q;
 }
 /* a few fading memories from everything learned (the end of a lesson, a topic round) */
 function reviewQs(n,keep){
@@ -3021,15 +3049,138 @@ function buildQ(it){
   return {t:"build",it,target:toks,tiles:shuffle(tiles),built:[]};
 }
 const lineMeanQ=(it,pool)=>{const o=shuffle(pool.filter(x=>x!==it&&x.en!==it.en)).slice(0,3);return o.length>=2?{t:"pm",it,opts:shuffle([it,...o])}:null};
-/* an item asked in one way */
+/* ================= more kinds of question (1.31, after Jidr) =================
+   Each asks something the others don't: the word inside a sentence, its spelling, its picture, its loud vowel. */
+/* letters easily taken for one another, by ear or by eye, for an Arabic and English speaker */
+const NEARL={а:"оя",о:"а",е:"иэё",и:"ыей",й:"и",ы:"и",э:"е",у:"юо",ю:"у",я:"а",б:"пв",п:"б",в:"фб",ф:"в",д:"т",т:"д",г:"к",к:"гх",х:"к",з:"с",с:"з",ж:"шз",ш:"щж",щ:"шч",ч:"щш",ц:"сч",л:"рм",р:"л",м:"н",н:"м",ь:"ъй"};
+const VOWS="аоеиуыэюя",CONS="бпвфдтгкхзсжшщчцлмнр";
+const oneWord=it=>it&&it.kind==="w"&&!/[\s-]/.test(plain(it.ru));
+const realForm=w=>{const n=tn(w);return FWD.has(n)||FWT.has(n)||FREE.has(n)};
+/* swaps that would spell another real Russian word, found with the dictionary by tools/drill-audit.mjs */
+const REALSWAP=new Set(["шашка","голод","вольно","бремя","жесть","девать","копить","обить","картошка"]);
+function missQ(it){
+  const w=plain(it.ru).toLowerCase();if(!oneWord(it)||w.length<4||/ё/.test(w))return null;
+  for(const i of shuffle([...w].map((_,i)=>i).slice(1))){const c=w[i],near=NEARL[c];if(!near)continue;
+    const put=x=>w.slice(0,i)+x+w.slice(i+1),okL=x=>x!==c&&x!=="ё"&&!realForm(put(x));
+    const o=[...new Set([...shuffle([...near]),...shuffle([...(VOWS.includes(c)?VOWS:CONS)])])].filter(okL).slice(0,3);if(o.length<3)continue;
+    return {t:"miss",it,ans:c,gapw:put("_"),opts:shuffle([c,...o])}}
+  return null;
+}
+function misspell(it){
+  const w=plain(it.ru).toLowerCase();if(!oneWord(it)||w.length<5)return null;
+  const c=[];[...w].forEach((l,i)=>[...(NEARL[l]||"")].forEach(x=>{const v=w.slice(0,i)+x+w.slice(i+1);if(!/ё/.test(x)&&!realForm(v)&&!REALSWAP.has(v))c.push(v)}));
+  return c.length?shuffle(c)[0]:null;
+}
+function wrongQ(it){
+  const bad=misspell(it);if(!bad)return null;
+  const o=shuffle(poolFor(it).filter(x=>x!==it&&oneWord(x)&&plain(x.ru).length>=4)).sort((a,b)=>lenScore(a.ru,it.ru)-lenScore(b.ru,it.ru)).slice(0,6);
+  if(o.length<3)return null;return {t:"wrong",it,ans:bad,opts:shuffle([bad,...shuffle(o).slice(0,3).map(x=>plain(x.ru).toLowerCase())])};
+}
+function spellQ(it){
+  const w=plain(it.ru).toLowerCase();if(!oneWord(it)||w.length<3||w.length>9)return null;
+  const ex=[];shuffle([...w]).forEach(l=>[...(NEARL[l]||"")].forEach(x=>{if(ex.length<2&&!w.includes(x)&&!ex.includes(x))ex.push(x)}));
+  return {t:"spell",it,tiles:shuffle([...w,...ex]),built:[]};
+}
+function picQ(it){
+  const e=emoOf(it);if(!e)return null;const seen=new Set([e]),o=[];
+  shuffle(WORDS.filter(x=>x!==it&&emoOf(x)&&QK.w(x.key))).forEach(x=>{if(o.length<3&&!seen.has(emoOf(x))&&!sameSense(x,it)){seen.add(emoOf(x));o.push(x)}});
+  return o.length<3?null:{t:"pic",it,opts:shuffle([it,...o])};
+}
+function tapQ(x){
+  const p=plain(x.ru);if(/ё/i.test(p)||/\s/.test(p))return null;
+  const idx=[...p].map((c,i)=>/[аеиоуыэюя]/i.test(c)?i:-1).filter(i=>i>=0);if(idx.length<2)return null;
+  return {t:"tap",x,opts:idx.map(i=>p.slice(0,i+1)+"́"+p.slice(i+1)),at:idx};
+}
+/* a made sentence has two halves: its word (base, or the verb) and what is said with it. Wrong options come from a 2 × 2 of
+   other real sentences (same word, other frame; other word, same frame; both), so the right one is never what the others agree on. */
+let AXI=null,AXN=null;
+const axB=x=>x.base||x.hint||"";
+function axF(x){
+  if(x._ax)return x._ax;const pre=x.frame.split("…")[0].trim(),q=/\?$/.test(x.full)?"?":".";
+  if(!x.base)return x._ax=pre+q;
+  const k=wkey(x.base),is=t=>{const n=tn(plain(t).replace(/[^А-Яа-яЁё-]/g,""));return !!n&&((FWT.get(n)&&FWT.get(n).has(k))||(FWD.get(n)&&FWD.get(n).has(k)))};
+  if(words2(x.ans||"").some(is))return x._ax=x.frame;
+  return x._ax=(x.hint||"")+"|"+x.frame.split(/\s+/).map(t=>is(t)?"N":t).join(" ");
+}
+function axIndex(){
+  if(AXI&&AXN===PITEMS)return AXI;AXN=PITEMS;AXI=new Map();
+  PR.filter(p=>p.drill==="form").forEach(p=>p.list.forEach(x=>{if(!x.gen||!x.sen||!axB(x))return;[["b",axB(x)],["f",axF(x)]].forEach(([w,v])=>{const k=p.id+w+v;let a=AXI.get(k);if(!a)AXI.set(k,a=[]);a.push(x)})}));
+  return AXI;
+}
+function sibs(x){
+  if(!x.gen||!x.sen||!axB(x))return null;const I=axIndex(),ok=y=>y!==x&&!songLocked(y)&&itemFits(y,QK),some=(k,f)=>{const out=[];for(const y of shuffle(I.get(x.pid+k)||[])){if(f(y)&&ok(y))out.push(y);if(out.length>=8)break}return out};
+  const Y=some("b"+axB(x),y=>axF(y)!==axF(x)),Z=some("f"+axF(x),z=>axB(z)!==axB(x));
+  const dif=a=>new Set(a.map(y=>M(y))).size===a.length&&new Set(a.map(y=>plain(y.full))).size===a.length;
+  for(const y of Y)for(const z of Z){const w=shuffle(I.get(x.pid+"f"+axF(y))||[]).find(w=>axB(w)===axB(z)&&ok(w));if(w&&dif([x,y,z,w]))return [y,z,w]}
+  for(let i=0;i<8;i++){const o=shuffle([...Y,...Z]).slice(0,3);if(o.length===3&&dif([x,...o]))return o}
+  return null;
+}
+const sreadQ=x=>{const o=sibs(x);return o?{t:"sread",x,opts:shuffle([x,...o])}:null};
+const swhichQ=x=>{const o=sibs(x);return o?{t:"swhich",x,opts:shuffle([x,...o])}:null};
+/* which word fits? the translation decides; the options are other known words in the same form */
+function fitsQ(x){
+  if(!x.gen||!x.sen||!x.base||axF(x)!==x.frame)return null;const seen=new Set([M(x)]),fs=new Set([plain(x.ans)]),o=[],me=ITEMS[wkey(x.base)];
+  for(const y of shuffle(axIndex().get(x.pid+"f"+x.frame)||[])){if(o.length===3)break;const it=ITEMS[wkey(y.base)];if(y===x||seen.has(M(y))||fs.has(plain(y.ans))||songLocked(y)||!itemFits(y,QK)||(me&&it&&sameSense(it,me)))continue;seen.add(M(y));fs.add(plain(y.ans));o.push(y.ans)}
+  return o.length<3?null:{t:"fits",x,opts:shuffle([x.ans,...o])};
+}
+/* a known word met inside one of its sentences */
+const inSent=(it,make)=>{for(const x of shuffle(BASEIDX[it.key]||[]).slice(0,40))if(unlocked(x.tag)&&!songLocked(x)&&itemFits(x,QK)){const q=make(x);if(q)return q}return null};
+/* ---------- the no-giveaway guard (1.31, after Jidr 3.40) ----------
+   A question must test Russian, not test-taking. cues(q) lists ways to find the right option without the Russian it asks about.
+   Hard ones (never fine): contained, the answer stands in the prompt; centre, it is what the wrong options agree on; odd, it is the
+   one outsider among forms of another word. Soft ones (length, number of words, a stress mark, a capital) are fine on one
+   question; the kind with the fewest is kept, and tools/drill-audit.mjs fails a kind where the right option stands out too often. */
+function optTexts(q){
+  const rich=t=>String(t).replace(/<[^>]*>/g,"");
+  return q.opts.map(o=>typeof o==="string"?o:["pm","pmean","read","sread"].includes(q.t)?rich(M(o)):q.t==="pr"||q.t==="lp"?rich(RUw(o)):q.t==="spos"?plain(o.ru):o.full||o.ru);
+}
+const optVal=o=>typeof o==="string"?o:o.full||o.ru;
+function cues(q){
+  const r={hard:[],soft:[],others:[]};if(!q||!Array.isArray(q.opts)||q.opts.length<3||["tap","miss","pic","match","stress"].includes(q.t))return r;
+  const raw=optTexts(q),os=raw.map(o=>norm(o)),right=String(ansOf(q)),ai=q.opts.findIndex(o=>String(optVal(o))===right);if(ai<0)return r;
+  const oth=os.map((_,i)=>i).filter(i=>i!==ai),n=os.length;
+  const P=norm(q.t==="form"||q.t==="lform"?q.x.frame:q.t==="gap"?q.frame:""),inP=o=>o.length>2&&(" "+P+" ").includes(" "+o+" ");
+  if(P&&inP(os[ai])&&oth.every(i=>!inP(os[i])))r.hard.push("contained");
+  const tks=os.map(o=>o.split(" ").filter(Boolean));
+  if(!["pm","pmean","pr"].includes(q.t)&&q.t!=="wrong"&&tks.reduce((m,t)=>m+t.length,0)/n>=2){const sh=(a,b)=>a.filter(t=>b.includes(t)).length,sc=tks.map((a,i)=>tks.reduce((m,b,j)=>i===j?m:m+sh(a,b),0));if(oth.every(i=>sc[ai]>sc[i]))r.hard.push("centre")}
+  if(n>=4&&/[а-я]/.test(os[ai])&&q.t!=="wrong"&&!(["form","lform","gap"].includes(q.t)&&!os[ai].includes(" "))){ /* forms of one word may lose or gain a vowel: яйцо́, яи́ц */
+    const st=o=>o.slice(0,3);if(oth.every(i=>st(os[i])===st(os[oth[0]]))&&st(os[ai])!==st(os[oth[0]]))r.hard.push("odd")}
+  const dim={length:i=>{const L=os.map(o=>o.length),o=L.filter((_,j)=>j!==i);return Math.min(...L)>=3&&(L[i]>=1.5*Math.max(...o)||L[i]<=.6*Math.min(...o))},
+    words:i=>tks.every((t,j)=>j===i||(t.length!==tks[i].length&&t.length===tks[(i+1)%n===i?0:(i+1)%n].length)),
+    mark:i=>{const v=raw.map(o=>/́/.test(o));return v.every((x,j)=>j===i||x!==v[i])},capital:i=>{const v=raw.map(o=>/^[A-ZА-ЯЁ]/.test(o));return v.every((x,j)=>j===i||x!==v[i])}};
+  Object.keys(dim).forEach(d=>{if(dim[d](ai))r.soft.push(d);r.others.push([d,oth.filter(dim[d]).length/oth.length])});
+  return r;
+}
+/* a generator asked again, up to eight times, until its question has no hard cue; the try with the fewest soft ones is kept */
+const guard=g=>(...a)=>{let best=null,bs=99;for(let i=0;i<8;i++){const q=g(...a);if(!q||!q.opts)return q||best;const c=cues(q),k=c.hard.length*10+c.soft.length;if(k<bs){best=q;bs=k}if(!k)break}return best};
+wordQ=guard(wordQ);principleQ=guard(principleQ);gapQ=guard(gapQ);wrongQ=guard(wrongQ);fitsQ=guard(fitsQ);picQ=guard(picQ);
+const sreadG=guard(sreadQ),swhichG=guard(swhichQ);
+/* ---------- variety: of the questions that would test the same thing, the kind asked least lately ---------- */
+let KUSE={};
+const kindsFrom=list=>{KUSE={};(list||[]).forEach(q=>{if(q)KUSE[q.t]=(KUSE[q.t]||0)+1})};
+function least(makes){
+  const qs=makes.map(f=>{try{return f()}catch(e){return null}}).filter(Boolean);if(!qs.length)return null;
+  return qs.map(q=>[(KUSE[q.t]||0)+Math.random()*.9,q]).sort((a,b)=>a[0]-b[0])[0][1];
+}
+/* no kind twice in a row where it can be avoided. near: look only that far ahead, so a lesson keeps its order */
+function spread(qs,prev,near){
+  const rest=qs.slice(),out=[];let last=prev||"";
+  while(rest.length){const c={};rest.forEach(q=>c[q.t]=(c[q.t]||0)+1);const win=near?rest.slice(0,near):rest;
+    let i=-1,b=-1;win.forEach((q,j)=>{if(q.t===last)return;const v=near?-j:c[q.t]+Math.random()*.5;if(i<0||v>b){i=j;b=v}});if(i<0)i=0;
+    const q=rest.splice(i,1)[0];out.push(q);last=q.t}
+  return out;
+}
+/* an item asked in one way, by the kind asked least lately */
 function qWay(it,f){
-  if(f==="x"){const sx=stressItem(it);if(sx){const z=principleQ(sx,modeFor(sx,"x"))||principleQ(sx,"mem");if(z)return z}f="m"}
+  if(f==="x"){const sx=stressItem(it);if(sx){const z=qX(sx,"x");if(z)return z}f="m"}
   if(it.kind==="l"){const r=READS.find(x=>x.id===it.read),pool=r?r.lines.map(l=>ITEMS["L:"+plain(l[0])]).filter(Boolean):[];
-    return f==="b"?gapQ(it)||buildQ(it)||lineMeanQ(it,pool):lineMeanQ(it,pool)||gapQ(it)||buildQ(it)}
-  if(f==="b")return gapQ(it)||buildQ(it)||wordQ(it,"pm");
+    return f==="b"?least([()=>gapQ(it),()=>buildQ(it)])||lineMeanQ(it,pool):lineMeanQ(it,pool)||gapQ(it)||buildQ(it)}
+  if(f==="b")return least([()=>gapQ(it),()=>buildQ(it)])||wordQ(it,"pm");
   if(f==="h")return wordQ(it,"lp");
-  if(f==="t")return wordQ(it,it.kind==="w"&&canHear(it.akey||it.key)&&Math.random()<.35?"lt":"ty");
-  return wordQ(it,f==="f"?"pr":"pm");
+  const w=it.kind==="w";
+  if(f==="t")return least([()=>wordQ(it,"ty"),()=>w&&canHear(it.akey||it.key)?wordQ(it,"lt"):null]);
+  if(f==="f")return w?least([()=>wordQ(it,"pr"),()=>missQ(it),()=>wrongQ(it),()=>spellQ(it),()=>inSent(it,fitsQ),()=>inSent(it,swhichG)]):wordQ(it,"pr");
+  return w?least([()=>wordQ(it,"pm"),()=>picQ(it),()=>inSent(it,sreadG)]):least([()=>wordQ(it,"pm"),()=>canB(it)?gapQ(it):null]);
 }
 /* an item in its weakest way */
 function itemQ(it){if(!it)return null;const w=weakWay(it.key,waysItem(it));return qWay(it,w?w.f:"m")}
@@ -3053,17 +3204,20 @@ function startQ(list,title,src){
 }
 
 /* what a question looked like, in words, for feedback notes */
-const TASK={match:"Match the pairs",lform:"Listen and pick the form",spos:"Which word has the stress here?",rsign:"Which sign says this?",lsign:"Listen and pick the sign",snote:"Song lesson card",fty:"Type the missing words",gap:"Fill the gap in a sentence",build:"Build the sentence from tiles",intro:"New word card",pm:"What does it mean?",pr:"Which one is it? (meaning → Russian)",lp:"Listen and pick",ty:"Type it in Russian",lt:"Listen and type",form:"Fill the gap",pat:"Which is the Russian word? (English → Russian)",pmean:"What does it mean? (rule word)",pty:"Use the rule: type it",stress:"Where is the stress?",read:"Read the sign"};
+const TASK={pic:"Which picture?",sread:"What does this sentence say?",swhich:"Which sentence says this?",fits:"Which word fits?",miss:"Which letter is missing?",wrong:"Which one is spelt wrong?",spell:"Build the word",tap:"Tap the loud vowel",match:"Match the pairs",lform:"Listen and pick the form",spos:"Which word has the stress here?",rsign:"Which sign says this?",lsign:"Listen and pick the sign",snote:"Song lesson card",fty:"Type the missing words",gap:"Fill the gap in a sentence",build:"Build the sentence from tiles",intro:"New word card",pm:"What does it mean?",pr:"Which one is it? (meaning → Russian)",lp:"Listen and pick",ty:"Type it in Russian",lt:"Listen and type",form:"Fill the gap",pat:"Which is the Russian word? (English → Russian)",pmean:"What does it mean? (rule word)",pty:"Use the rule: type it",stress:"Where is the stress?",read:"Read the sign"};
 function qCtx(i){
   const Qr=Q,q=Q.list[i];
   return ()=>{
     const it=q.it||{},x=q.x||{},r=Qr.res[i];
-    const opts=(q.opts||[]).map(o=>typeof o==="string"?o:o.ru+" ("+o.en+")").join(" | ");
+    const opts=(q.opts||[]).map(o=>typeof o==="string"?o:(o.ru||o.full)+" ("+o.en+")").join(" | ");
     let prompt="";
     if(q.t==="match")return {kind:"question",src:Qr.src,n:`${i+1}/${Qr.list.length}`,task:TASK.match,prompt:q.items.map(x=>x.ru+" = "+(q.emo?emoOf(x)+" ":"")+x.en).join(" | "),opts:"",ans:"",item:"",key:"",lang:S.lang==="ar"?"Arabic":"English",result:r===undefined?"not finished":r?"right":"some pairs needed a second try"};
     if(q.t==="form"||q.t==="fty"||q.t==="lform")prompt=x.frame+(x.hint?" ("+x.hint+")":" — "+x.en);
     else if(q.t==="gap")prompt=q.frame+" — "+it.en;
     else if(q.t==="build")prompt=it.en+" · tiles: "+q.tiles.join(" | ");
+    else if(q.t==="miss")prompt=q.gapw+" — "+it.en;
+    else if(q.t==="swhich"||q.t==="fits")prompt=x.en;
+    else if(q.t==="sread")prompt=x.full;
     else if(q.x)prompt=(q.t==="pat"||q.t==="pty")?x.en:x.ru;
     else prompt=(q.t==="pr"||q.t==="ty")?it.en:it.ru;
     const ans=q.t==="form"||q.t==="fty"||q.t==="lform"?x.full:(x.ru||it.ru||"");
@@ -3145,8 +3299,8 @@ const EARWHY={yo:["Stressed ё sounds like о.","حرف ё المنبور يُن
   double:["It's written with a double letter.","تُكتب بحرف مضاعف."],
   tsya:["-тся and -ться sound the same.","-тся و-ться تُنطقان بالطريقة نفسها."],
   typo:["Looks like a slipped key.","يبدو أنه خطأ في الكتابة."]};
-const ansOf=q=>q.t==="form"||q.t==="fty"||q.t==="lform"?q.x.ans:q.t==="stress"?q.x.ru:q.t==="gap"?q.ans:q.t==="build"?q.target.join(" "):q.t==="lt"?q.it.ru:(q.x||q.it).ru;
-const TYPED=["ty","lt","pty","fty","build"];
+const ansOf=q=>q.t==="miss"||q.t==="wrong"?q.ans:q.t==="spell"?plain(q.it.ru):q.t==="sread"||q.t==="swhich"?q.x.full:q.t==="fits"?q.x.ans:q.t==="form"||q.t==="fty"||q.t==="lform"?q.x.ans:q.t==="stress"?q.x.ru:q.t==="gap"?q.ans:q.t==="build"?q.target.join(" "):q.t==="lt"?q.it.ru:(q.x||q.it).ru;
+const TYPED=["ty","lt","pty","fty","build","spell"];
 /* ================= skills, and reading the mistake =================
    A skill (an ending, a rule, a word pattern, hearing sound pairs) is tried on ever-new examples, so it keeps
    its last answers: only answers to questions that test it (S.rows["p:<card>"], S.rows.sounds, 20 at most).
@@ -3159,6 +3313,7 @@ const CASEP=new Set(["v-prep","acc-masc","acc-fem","u-menya","nravitsya","number
 function skillsOf(q){
   if(!q||!q.t||q.guess)return [];
   if(q.pair)return ["sounds"];
+  if(["sread","swhich","fits"].includes(q.t))return []; /* these ask the words, not the rule */
   if(q.x&&PRm[q.x.pid])return ["p:"+q.x.pid];
   if(q.t==="gap"&&q.ans){const g=ftagOf(q.ans).find(t=>t.c!=="nom"&&t.c!=="inf");if(!g)return [];
     const c=g.kind==="v"?"ya-form":g.kind==="a"?"moy-tvoy":caseCard(g.c,g.g,g.lem);return c&&PRm[c]?["p:"+c]:[]}
@@ -3275,7 +3430,7 @@ function tyvyDiag(rw,pw){
 const words2=s=>String(s).replace(/[.,!?¿¡—–«»"“”:;…()]/g," ").split(/\s+/).filter(Boolean);
 /* q: the question; got: the option picked, or what she typed or built */
 function diagnose(q,got){
-  if(got==null||got===""||["match","stress","spos","intro","card","text"].includes(q.t))return null;
+  if(got==null||got===""||["match","stress","spos","tap","miss","wrong","spell","pic","sread","swhich","fits","intro","card","text"].includes(q.t))return null;
   const R=String(ansOf(q)),P=String(got),listen=["lp","lt","lform","lsign"].includes(q.t);
   if(norm(R)===norm(P)){if(plain(R)!==R||plain(P)!==P)return {g:["stress"],n:[`Same letters, the stress falls elsewhere: ${R}.`,`الحروف نفسها، لكن النبر في مكان آخر: ${R}.`]};return null}
   /* the same root, another ending (pattern cards) */
@@ -3300,7 +3455,7 @@ function recordDiag(q,d,key){
   /* the miss also counts on the card whose ending slipped, when the question wasn't already about it */
   const have=new Set(skillsOf(q));(d.g||[]).forEach(p=>{const id="p:"+p.split(":")[0];if(PRm[p.split(":")[0]]&&!have.has(id)){have.add(id);rowPush(id,false)}});
   if(!Array.isArray(S.mx))S.mx=[];
-  S.mx.push({a:d.a,b:d.b,g:d.g||[],n:d.n,d:today()});
+  S.mx.push({a:d.a,b:d.b,g:d.g||[],n:d.n,d:+now().toFixed(2)});
   if(S.mx.length>60)S.mx=S.mx.slice(-60);
 }
 /* Russian inside a note gets the Russian font; notes are plain text, escaped here */
@@ -3443,6 +3598,18 @@ function renderQ(){
       head=`<p class="prompt">${x.frame==="…"?T("Write it in Russian","اكتب⟦ي|⟧ه بالروسية"):/\s/.test(plain(x.ans))?T("Type the missing words","اكتب⟦ي|⟧ الكلمات الناقصة"):T("Type the missing word","اكتب⟦ي|⟧ الكلمة الناقصة")}</p>${x.gen&&!x.sen?"":`<div class="say-it">${meaningOf(x)}</div>`}<div class="frame ru">${esc(x.frame.replace(/\s+([.?!,])/g,"$1")).replace("…",'<span class="blank">…</span>')}</div>${x.hint?`<p class="base">${T("Use","استخدم⟦ي|⟧")}: <span class="ru">${esc(x.hint)}</span>${x.gen&&!x.sen?` · ${esc(L(x.gl))}`:""}</p>`:""}${hearBtn(x.akey,x.full)}`}
     else if(q.t==="gap"){head=`<p class="prompt">${T("Fill the gap","⟦املئي|املأ⟧ الفراغ")}</p><div class="frame ru">${esc(q.frame).replace("…",'<span class="blank">…</span>')}</div><p class="hint">${meaningOf(q.it)}</p>`;
       opts=q.opts.map(o=>optBtn(o,`<span class="ru">${esc(o)}</span>`)).join("")}
+    else if(q.t==="pic"){head=`<p class="prompt">${T("Which picture?","أيّ صورة؟")}</p><div class="big ru">${RUw(q.it)}</div><div class="center">${spk(q.it.akey||q.it.key,q.it.ru)}</div>`;opts=q.opts.map((o,i)=>optBtn(o.ru,`<span role="img" aria-label="${T("picture","صورة")} ${i+1}">${emoOf(o)}</span>`,"pico")).join("")}
+    else if(q.t==="miss"){head=`<p class="prompt">${T("Which letter is missing?","أيّ حرف ناقص؟")}</p><div class="big ru">${esc(q.gapw).replace("_",'<span class="blank">…</span>')}</div><p class="hint">${M(q.it)}</p>${hearBtn(q.it.akey||q.it.key,q.it.ru)}`;opts=q.opts.map(o=>optBtn(o,`<span class="ru">${o}</span>`)).join("")}
+    else if(q.t==="wrong"){head=`<p class="prompt">${T("Which one is spelt wrong?","أيّها مكتوبة خطأً؟")}</p>`;opts=q.opts.map(o=>optBtn(o,`<span class="ru">${esc(o)}</span>`)).join("")}
+    else if(q.t==="spell"){const used=new Set(q.built);
+      head=`<p class="prompt">${T("Build the word","ركّب⟦ي|⟧ الكلمة")}</p><div class="big">${M(q.it)}</div>${hearBtn(q.it.akey||q.it.key,q.it.ru)}
+       <div class="built">${q.built.length?q.built.map((ti,j)=>`<button type="button" class="tile lt on ru" data-unbuild="${j}">${esc(q.tiles[ti])}</button>`).join(""):`<span class="tap-hint">${T("Tap the letters in order.","اضغط⟦ي|⟧ على الحروف بالترتيب.")}</span>`}</div>
+       <div class="tiles">${q.tiles.map((t,ti)=>`<button type="button" class="tile lt ru" data-tile="${ti}" ${used.has(ti)?"disabled":""}>${esc(t)}</button>`).join("")}</div>
+       <button type="button" class="btn primary wide" data-act="bcheck" ${q.built.length?"":"disabled"}>${T("Check","تحقّق")}</button>`}
+    else if(q.t==="tap"){const p=plain(q.x.ru);head=`<p class="prompt">${T("Tap the loud vowel","اضغط⟦ي|⟧ على حرف العلّة المنبور")}</p><div class="tapw ru">${[...p].map((c,i)=>{const k=q.at.indexOf(i);return k<0?`<span>${esc(c)}</span>`:optBtn(q.opts[k],esc(c))}).join("")}</div>`}
+    else if(q.t==="sread"){head=`<p class="prompt">${T("What does this sentence say?","ماذا تقول هذه الجملة؟")}</p><div class="frame ru">${RUt(q.x.full)}</div><div class="center">${spk(q.x.akey,q.x.full)}</div>`;opts=q.opts.map(o=>optBtn(o.full,M(o))).join("")}
+    else if(q.t==="swhich"){head=`<p class="prompt">${T("Which sentence says this?","أيّ جملة تقول هذا؟")}</p><div class="say-it">${M(q.x)}</div>`;opts=q.opts.map(o=>optBtn(o.full,`<span class="ru">${RUt(o.full)}</span>`)).join("")}
+    else if(q.t==="fits"){head=`<p class="prompt">${T("Which word fits?","أيّ كلمة تناسب؟")}</p><div class="frame ru">${esc(q.x.frame.replace(/\s+([.?!,])/g,"$1")).replace("…",'<span class="blank">…</span>')}</div><p class="hint">${M(q.x)}</p>`;opts=q.opts.map(o=>optBtn(o,`<span class="ru">${esc(o)}</span>`)).join("")}
     else if(q.t==="build"){const used=new Set(q.built);
       head=`<p class="prompt">${T("Build the sentence","رتّب⟦ي|⟧ الجملة")}</p><div class="big" style="font-size:22px">${meaningOf(q.it)}</div>
        <div class="built">${q.built.length?q.built.map((ti,j)=>`<button type="button" class="tile on" data-unbuild="${j}">${esc(q.tiles[ti])}</button>`).join(""):`<span class="tap-hint">${T("Tap the words in order. One word doesn't belong.","اضغط⟦ي|⟧ على الكلمات بالترتيب. كلمة واحدة زائدة.")}</span>`}</div>
@@ -3469,9 +3636,9 @@ function renderQ(){
     if(lkey(q)!=null&&!quiet())head+=`<p class="center"><button type="button" class="btn small" data-act="deaf">${T("No sound? Read it instead","لا صوت؟ ⟦اقرئي|اقرأ⟧ها بدلًا من ذلك")}</button></p>`;
     else if(q.deaf&&!quiet())head+=`<p class="lead center">${T("No sound for this one on this phone, so here it is to read.","لا صوت لهذه على هذا الهاتف، فإليك⟦ِ|⟧ها للقراءة.")}</p>`;
     const typing=q.t==="ty"||q.t==="lt"||q.t==="pty"||q.t==="fty";
-    body=head+(q.t==="build"||q.t==="match"?`<div id="fb"></div>`:typing?`<input class="typein ru" id="typein" lang="ru" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${T("Russian keyboard","لوحة المفاتيح الروسية")}"><button type="button" class="btn primary wide" data-act="check">${T("Check","تحقّق")}</button><div id="fb"></div>`:`<div class="opts">${opts}</div><div id="fb"></div>`);
+    body=head+(["build","match","spell","tap"].includes(q.t)?`<div id="fb"></div>`:typing?`<input class="typein ru" id="typein" lang="ru" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${T("Russian keyboard","لوحة المفاتيح الروسية")}"><button type="button" class="btn primary wide" data-act="check">${T("Check","تحقّق")}</button><div id="fb"></div>`:`<div class="opts">${opts}</div><div id="fb"></div>`);
   }
-  view.innerHTML=`<div class="drill"><div class="dtop"><button type="button" class="x" data-act="quit" aria-label="${T("Close","إغلاق")}">×</button><div class="meter"><i style="width:${pct}%"></i></div>${quietBtn()}</div>${body}${fbBox("q:"+Q.qid+":"+Q.i,qCtx(Q.i))}</div>`;
+  view.innerHTML=`<div class="drill"><div class="dtop"><button type="button" class="x" data-act="quit" aria-label="${T("Close","إغلاق")}">×</button>${Q.endless?`<button type="button" class="btn small finish" data-act="finish">${T("Finish","إنهاء")}</button>`:`<div class="meter"><i style="width:${pct}%"></i></div>`}${quietBtn()}</div>${body}${fbBox("q:"+Q.qid+":"+Q.i,qCtx(Q.i))}</div>`;
   const ti=$("#typein");if(ti)setTimeout(()=>{try{ti.focus()}catch(e){}},50);
 }
 function autoPlay(){
@@ -3482,7 +3649,8 @@ function autoPlay(){
   else if(q.t==="lform")play(q.x.akey,q.x.full);
   else if(q.t==="lsign")play(q.x.akey,q.x.ru);
   else if(!autoSnd())return;
-  else if(q.t==="intro"||q.t==="pm")play(q.it.akey||q.it.key,q.it.ru);
+  else if(q.t==="sread")play(q.x.akey,q.x.full);
+  else if(q.t==="intro"||q.t==="pm"||q.t==="pic")play(q.it.akey||q.it.key,q.it.ru);
   else if(q.t==="pmean")play(q.x.akey,q.x.ru);
   else if(q.t==="stress")play(q.x.akey,q.x.ru);
 }
@@ -3495,24 +3663,24 @@ function answer(given){
   const item=q.it||q.x,key=item.key;
   /* a guess about a word not met yet (Drill this ending) changes nothing */
   const dg=!ok&&!q.guess?diagnose(q,given):null;
-  if(!q.guess){tally(key,ok);fxAnswer(q,ok,gradeOf(q,ok,q.t0?Date.now()-q.t0:0,!!close));if(q.x){pstat(q.x.pid,ok);if(q.x.part)pstat(q.x.pid+":"+q.x.part,ok)}recordRows(q,ok,key);if(dg)recordDiag(q,dg,key)}if(ok)Q.right++;Q.touched.add(key);Q.res[Q.i]=ok;save();fbRefresh("q:"+Q.qid+":"+Q.i);
+  if(!q.guess){tally(key,ok);fxAnswer(q,ok,gradeOf(q,ok,q.t0?Date.now()-q.t0:0,!!close));if(q.x&&!["sread","swhich","fits"].includes(q.t)){pstat(q.x.pid,ok);if(q.x.part)pstat(q.x.pid+":"+q.x.part,ok)}recordRows(q,ok,key);if(dg)recordDiag(q,dg,key)}if(ok)Q.right++;Q.touched.add(key);Q.res[Q.i]=ok;save();fbRefresh("q:"+Q.qid+":"+Q.i);
   document.querySelectorAll("[data-ans]").forEach(b=>{b.disabled=true;if(b.dataset.ans===right)b.classList.add("ok");else if(b.dataset.ans===given)b.classList.add("dim")});
   const ti=$("#typein");if(ti)ti.disabled=true;
   document.querySelectorAll("[data-tile],[data-unbuild],[data-act=bcheck]").forEach(b=>b.disabled=true);
-  const fullText=q.t==="form"||q.t==="fty"||q.t==="lform"?q.x.full:(q.t==="gap"||q.t==="build")?q.it.ru:right;
+  const fullText=["form","fty","lform","sread","swhich","fits"].includes(q.t)?q.x.full:["gap","build","miss","wrong","spell"].includes(q.t)?q.it.ru:right;
   const audioKey=q.x?(q.x.akey):(item.akey||item.key),audioText=fullText;
   const meaning=M(item);
   const links=[...new Set([...(q.x?[q.x.pid]:item.ps),...(dg?dg.g:[]).filter(p=>PRm[p])])];
   let html="";
   if(ok){
-    html=`<div class="fb lyr-l"><div class="row"><span class="yes">✓ ${["form","fty","gap","build","lform"].includes(q.t)?`<span class="ru rl">${wkWords(fullText)}</span>`:T("Yes","نعم")}</span>${spk(audioKey,audioText)}</div>`;
+    html=`<div class="fb lyr-l"><div class="row"><span class="yes">✓ ${["form","fty","gap","build","lform","fits","miss","wrong","spell"].includes(q.t)?`<span class="ru rl">${wkWords(fullText)}</span>`:T("Yes","نعم")}</span>${spk(audioKey,audioText)}</div>`;
     if(close){const w=EARWHY[close.why]||["",""];html+=`<p class="lead">${T("Spelled","تُكتب")} <span class="ru">${esc(right)}</span> · ${T(w[0],w[1])}${close.why==="vowel"&&PRm.stress?` <a href="#p/stress">${T("Stress card","بطاقة النبر")}</a>`:""}</p>`}
     /* where the meaning wasn't on screen, show it now that she has answered */
-    if(["lt","lp","lform","stress","spos","lsign","form","fty","gap","build"].includes(q.t)&&meaning)html+=`<p class="lead">${meaning}</p>`;
+    if(["lt","lp","lform","stress","spos","tap","wrong","pic","lsign","form","fty","gap","build"].includes(q.t)&&meaning)html+=`<p class="lead">${meaning}</p>`;
     const f=factFor(q);if(f){Q.factShown=1;(S.sf=S.sf||{})[factId(f)]=1;save();html+=factBox(f)}
     html+=`<div class="gloss" hidden></div></div>`;
   }else{
-    html=`<div class="fb lyr-l"><div class="row" style="justify-content:space-between"><div><div class="label">${T("The answer","الإجابة")}</div><div style="font-size:22px" class="ru rl">${wkWords(fullText)}</div>${q.t==="fty"||q.t==="build"?`<div class="lead">${T("You wrote","كتبت")}: <span class="ru">${esc(given)}</span></div>`:""}<div class="lead">${meaning}</div></div>${spk(audioKey,audioText)}</div>
+    html=`<div class="fb lyr-l"><div class="row" style="justify-content:space-between"><div><div class="label">${T("The answer","الإجابة")}</div><div style="font-size:22px" class="ru rl">${wkWords(fullText)}</div>${["fty","build","spell"].includes(q.t)?`<div class="lead">${T("You wrote","كتبت")}: <span class="ru">${esc(given)}</span></div>`:""}<div class="lead">${meaning}</div></div>${spk(audioKey,audioText)}</div>
      ${diagHtml(dg,TYPED.includes(q.t)?"typed":q.t==="pm"||q.t==="pmean"?"mean":"")}${links.length||item.kind==="w"?`<div class="chips">${links.map(p=>`<a class="pill root" href="#p/${esc(p)}">${T("Open the card:","افتح⟦ي|⟧ البطاقة:")} ${esc(pname(p))}</a>`).join("")}${item.kind==="w"?`<a class="pill" href="#w/${encodeURIComponent(item.key)}">${T("The word's page","صفحة الكلمة")}</a>`:""}</div>`:""}<div class="gloss" hidden></div></div>`;
   }
   /* after "Which one is it?" and "Listen and pick": every option with its meaning and sound, so the look-alikes become a lesson */
@@ -3547,7 +3715,7 @@ function matchEnd(q){
 }
 function stopAudio(){PLAYING=null;try{player.pause();player.removeAttribute("src")}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(playingBtn){playingBtn.classList.remove("playing");playingBtn=null}}
 function nextQ(){
-  stopAudio();
+  stopAudio();comeBack();topUp();
   if(Q.i+1>=Q.list.length){Q.finished=true;renderQ();return}
   Q.i++;Q.answered=false;renderQ();autoPlay();
 }
@@ -3566,7 +3734,7 @@ function renderEnd(){
    ${sg&&snx<0?`<div class="card"><h2>${TK(sg,T("You've learned the song's words","تعلّمت كلمات الأغنية"),T("You've learned the poem's words","تعلّمت كلمات القصيدة"))}</h2><p class="lead">${TK(sg,T("Play the song again: you'll recognise much more now.","شغّل⟦ي|⟧ الأغنية مرة أخرى: ستعرف⟦ين|⟧ أكثر بكثير الآن."),T("Read the poem again: you'll recognise much more now.","⟦اقرئي|اقرأ⟧ القصيدة مرة أخرى: ستعرف⟦ين|⟧ أكثر بكثير الآن."))}</p></div>`:""}
    ${Q.title==="practice"?`<button type="button" class="btn primary wide" data-act="again">${T("Another round","جولة أخرى")}</button>`:""}
    <button type="button" class="btn wide" data-act="quit">${Q.back?T("Back to the page","العودة إلى الصفحة"):fromPath?T("Back to the path","العودة إلى المسار"):sg?TK(sg,T("Back to the song","العودة إلى الأغنية"),T("Back to the poem","العودة إلى القصيدة")):Q.title==="practice"?T("Back to Practice","العودة إلى التدريب"):T("Back","رجوع")}</button>
-   ${fbBox("d:"+Q.qid,()=>{const qs=Q.list.filter(q=>q.t!=="intro"&&q.t!=="card"&&q.t!=="text"),wr=Q.list.map((q,i)=>Q.res[i]===false?(q.t==="match"?q.items.filter(it=>q.miss.has(it.key)).map(it=>it.ru).join(", "):q.t==="form"||q.t==="fty"||q.t==="lform"?q.x.full:(q.x||q.it).ru):null).filter(Boolean);return {kind:"drill",src:Q.src,score:`${Q.right}/${qs.length} right`,wrong:wr.join(", ")}})}</div>`;
+   ${fbBox("d:"+Q.qid,()=>{const qs=Q.list.filter(q=>q.t!=="intro"&&q.t!=="card"&&q.t!=="text"),wr=Q.list.map((q,i)=>Q.res[i]===false?(q.t==="match"?q.items.filter(it=>q.miss.has(it.key)).map(it=>it.ru).join(", "):q.x&&q.x.full?q.x.full:(q.x||q.it).ru):null).filter(Boolean);return {kind:"drill",src:Q.src,score:`${Q.right}/${qs.length} right`,wrong:wr.join(", ")}})}</div>`;
 }
 
 /* ================= events ================= */
@@ -3616,9 +3784,9 @@ document.addEventListener("click",e=>{
   if(a==="lyrrm"){if(t.dataset.sure){delete LYR[t.dataset.id];saveLyr();render();const c=$("#lyrics");if(c)c.scrollIntoView({block:"start"})}else{t.dataset.sure="1";t.textContent=T("Tap again to remove","اضغط⟦ي|⟧ مرة أخرى للحذف")}return}
   if(a==="practice"){const f=t.dataset.pid?{pid:t.dataset.pid}:t.dataset.topic?{topic:t.dataset.topic}:t.dataset.root?{root:t.dataset.root}:t.dataset.way?{way:t.dataset.way}:null,from=location.hash||"#home";
     const l=practiceQs(f,15);if(!l.length){if(f&&(f.way||f.root)){t.disabled=true;t.title=T("Nothing to drill here yet: it fills up as you go along the path.","لا شيء للتدريب هنا بعد: يمتلئ كلما ⟦تقدّمتِ|تقدّمت⟧ في المسار.")}return}
-    Q0BACK=from==="#drill"?null:from;startQ(l,"practice",f?f.pid?`Practice: principle ${f.pid}`:f.topic?`Practice: topic ${f.topic}`:f.root?`Practice: root ${f.root}`:`Practice: ${(WAYW[f.way]||["?"])[0]}`:"Mixed practice");if(Q)Q.filter=f;return}
+    Q0BACK=from==="#drill"?null:from;startQ(l,"practice",f?f.pid?`Practice: principle ${f.pid}`:f.topic?`Practice: topic ${f.topic}`:f.root?`Practice: root ${f.root}`:`Practice: ${(WAYW[f.way]||["?"])[0]}`:"Mixed practice");if(Q){Q.filter=f;Q.endless=!f}render();return}
   if(a==="ppractice")return startQ(withK(KT([],[t.dataset.id]),()=>[...principleQs(t.dataset.id,8),...guessQs(t.dataset.id,2)]),"principle",`Principle practice “${(PRm[t.dataset.id]||{}).en}” (id ${t.dataset.id})`);
-  if(a==="bcheck"){const q=Q.list[Q.i];answer(q.built.map(i=>q.tiles[i]).join(" "));return}
+  if(a==="bcheck"){const q=Q.list[Q.i];answer(q.built.map(i=>q.tiles[i]).join(q.t==="spell"?"":" "));return}
   if(a==="rpractice"){const r=READS.find(x=>x.id===t.dataset.id);return startQ(readingQs(t.dataset.id),"reading",`Reading practice “${r?r.en:""}” (id ${t.dataset.id})`)}
   if(a==="check"){const v=($("#typein")||{}).value||"";if(!v.trim())return;answer(v);return}
   if(a==="next"){nextQ();return}
@@ -3627,7 +3795,8 @@ document.addEventListener("click",e=>{
     if(Q&&!Q.finished&&$(".drill")){const q=Q.list[Q.i];if(S.quiet&&q)deafen(q,true);renderQ();if(!S.quiet)autoPlay()}else render();return}
   if(a==="deaf"){if(Q&&!Q.answered){stopAudio();const q=Q.list[Q.i];if(deafen(q,true))renderQ()}return}
   if(a==="quit"){stopAudio();const back=Q&&Q.back?Q.back:Q&&Q.song?"#song/"+Q.song.id:Q&&Q.filter&&Q.filter.song?"#song/"+Q.filter.song:Q&&Q.title==="practice"?(Q.from||"#home"):Q&&Q.title==="step"?(Q.finished?"#path":Q.from||"#path"):null;Q=null;location.hash=back||"#home";return}
-  if(a==="again"){const f=Q&&Q.filter;const l=practiceQs(f,15);if(l.length){startQ(l,"practice",Q.src);Q.filter=f}return}
+  if(a==="again"){const f=Q&&Q.filter;const l=practiceQs(f,15);if(l.length){Q0BACK=Q.from;startQ(l,"practice",Q.src);Q.filter=f;Q.endless=!f;render()}return}
+  if(a==="finish"){stopAudio();const n=Q.i+(Q.answered?1:0);if(!n){const b=Q.from||"#home";Q=null;location.hash=b;return}Q.list=Q.list.slice(0,n);Q.i=n-1;Q.finished=true;renderQ();window.scrollTo(0,0);return}
   if(a==="markread"){S.read[t.dataset.id]=S.read[t.dataset.id]?0:1;save();render();return}
   if(a==="stress"){S.stressAll=t.dataset.v==="1";save();render();return}
   if(a==="tts"){S.tts=t.dataset.v==="1";save();render();return}

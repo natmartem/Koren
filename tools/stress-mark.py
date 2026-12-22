@@ -31,3 +31,31 @@ for name, y0, lift, sy, dx in JOBS:
     f.flavor = "woff2"
     f.save(path)
     print(f"{name}: mark now {g.yMin}–{g.yMax}")
+
+# In Onest, а о у ы (and their capitals) have no anchor for the mark, because the full font borrows the Latin letters' ones and
+# the Cyrillic file leaves them out. Without an anchor the mark hangs to the right of the vowel (молоко́, рука́). This gives each
+# of them one over its middle, at the height the other vowels use. Safe to run twice.
+from fontTools.ttLib.tables import otTables as ot
+
+path = FONTS / "onest-cyrillic-wght-normal.woff2"
+f = TTFont(path)
+cmap, sub = f.getBestCmap(), f["GPOS"].table.LookupList.Lookup[1].SubTable[0]
+cov, rec = sub.BaseCoverage.glyphs, sub.BaseArray.BaseRecord
+height = lambda c: rec[cov.index(cmap[ord(c)])].BaseAnchor[0].YCoordinate
+added = []
+for letters, like in (("аоуы", "е"), ("АОУЫ", "Е")):
+    for c in letters:
+        g = cmap[ord(c)]
+        if g in cov or cmap[ord(like)] not in cov:
+            continue
+        a = ot.Anchor(); a.Format = 1; a.XCoordinate = f["hmtx"][g][0] // 2; a.YCoordinate = height(like)
+        r = ot.BaseRecord(); r.BaseAnchor = [a]
+        cov.append(g); rec.append(r); added.append(c)
+if added:
+    order = sorted(range(len(cov)), key=lambda i: f.getGlyphID(cov[i]))
+    sub.BaseCoverage.glyphs = [cov[i] for i in order]
+    sub.BaseArray.BaseRecord = [rec[i] for i in order]
+    sub.BaseArray.BaseCount = len(order)
+    f.flavor = "woff2"
+    f.save(path)
+print("anchors added:", " ".join(added) or "none, already done")

@@ -2057,6 +2057,25 @@ gloss: {
  "цветы́":["flowers","زهور"], "биоло́гию":["biology (as the object)","علم الأحياء (مفعولًا به)"]
 },
 
+/* ============ word reuse ============
+   Words that are in no made sentence: never (with the reason) or next (the backlog, by the kind of sentence it waits for).
+   tools/check.mjs fails on a word that is in neither, and when the backlog grows. */
+reuse: [
+ ["never","set expressions and little words learnt inside phrases","до свида́ния · пока́ · спаси́бо · пожа́луйста · да · извини́те · вот · коне́чно · всё"],
+ ["never","songs' own words: drilled in their song's sentences","мечта́ · душа́ · уби́ть · тебя́ · отча́янно · неопра́вданно · неосо́знанно · ого́нь · огни́ · отпусти́ · обними́ · всё равно́ · вме́сто · око́шко · живи́ · звук · вы́ше · кры́ша · где́-то · неве́сты · ми́лый · ме́сто · му́ха · нелегко́ · немно́жко · тебе́ · помогу́ · пожале́й · переле́й · всегда́ · пусть · бу́дет · мир · слон · алло́ · шокола́д · что тако́е · о́сенью · дождь · фона́рь · свет · ваго́н · голубо́й · си́ний · ме́дленно · медве́дь · медве́ди · моро́з · ми́лая · со́лнышко · лес · пе́сня · звезда́ · по и́мени · война́ · монопо́лия · ме́тод · ко́сти · дубль · ка́рточка · депута́т · взя́тка · рэ́кет"],
+ ["next","joined sentences: and, but, or, too","и · а · но · то́же · и́ли"],
+ ["next","questions","как · что · кто · когда́ · куда́ · ско́лько"],
+ ["next","time words","сего́дня · за́втра · вчера́ · у́тро · ве́чер · ночь · зима́ · весна́ · ле́то · о́сень"],
+ ["next","how it is: very tasty, too expensive, better at home","хорошо́ · мно́го · ма́ло · вку́сно · нале́во · напра́во · пря́мо · здесь · там · о́чень · пло́хо · интере́сно · темно́ · лу́чше · до́рого · дёшево"],
+ ["next","food: eat, want, like","рис · са́хар · соль · фру́кты · о́вощи · за́втрак · обе́д · у́жин · еда́"],
+ ["next","people and jobs: is, works as, sees","семья́ · ребёнок · челове́к · мужчи́на · же́нщина · любо́вь · учени́ца · писа́тельница · писа́тель · колле́га · профе́ссия"],
+ ["next","places: where and where to","ва́нная · туале́т · вход · вы́ход · кино́ · такси́ · доро́га · перехо́д · рейс · ка́сса"],
+ ["next","the body: it hurts","глаз · глаза́ · рот · во́лосы · ше́я · плечо́"],
+ ["next","numbers with things","семь · во́семь · де́вять · пятьсо́т · ты́сяча · цена́ · купи́ть"],
+ ["next","ideas: this is interesting, I have a…","информа́ция · ситуа́ция · револю́ция · эмо́ция · реа́кция · тради́ция · организа́ция · диску́ссия · оптими́зм · техноло́гия · интерне́т · жизнь · разгово́р · игра́"],
+ ["next","playing: your move, buy, pay","ход · ходи́ · счёт · покупа́й · плати́"]
+],
+
 /* ============ fun facts ============
    Every fact has one or more exact homes, and shows only there: w = Russian words (their pages; any form), p = principles
    ("with:job" = that part), t = topics (only when the fact is about the topic as a whole), r = readings, s = songs.
@@ -2247,6 +2266,9 @@ facts: [
  {id:"na-mostu", k:"how", p:"v-prep:tricky", w:"аэропо́рт мост",
   en:"в аэропорту́ and на мосту́ use a stressed -у́ instead of -е: a leftover of an old case. A handful of short words do it, so learn them as chunks.",
   ar:"в аэропорту́ وна мосту́ تستخدم -у́ المنبورة بدل -е: بقية من حالة إعرابية قديمة. عدد قليل من الكلمات القصيرة يفعل ذلك، فاحفظ⟦ي|⟧ها كما هي."},
+ {id:"v-ukraine", k:"his", p:"v-prep", w:"Ки́ев",
+  en:"в Украи́не or на Украи́не? Countries take в (в Росси́и, в Еги́пте), while на often goes with regions, mountains and islands (на Кавка́зе, на Ки́пре). Older Russian said на Украи́не, and in 1993 independent Ukraine asked for в: a country, not a borderland. Today the little word shows a position: Ukrainians and independent Russian media say в, Russian officials and state media say на. Here we say в Украи́не.",
+  ar:"в Украи́не أم на Украи́не؟ مع أسماء الدول تأتي в (в Росси́и، в Еги́пте)، أما на فتأتي كثيرًا مع المناطق والجبال والجزر (на Кавка́зе، на Ки́пре). كانت الروسية القديمة تقول на Украи́не، وفي عام 1993 طلبت أوكرانيا المستقلّة استعمال в: دولة، لا منطقة حدودية. واليوم تكشف هذه الكلمة الصغيرة موقف قائلها: الأوكرانيون ووسائل الإعلام الروسية المستقلّة يقولون в، والمسؤولون والإعلام الرسمي في روسيا يقولون на. ونحن هنا نقول в Украи́не."},
  {id:"na-places", k:"how", p:"v-prep", w:"ры́нок по́чта вокза́л ста́нция рабо́та у́лица",
   en:"на goes with places that were once open spaces or events: на ры́нке, на вокза́ле, на по́чте, на рабо́те. That's why it isn't в.",
   ar:"تأتي на مع أماكن كانت أصلًا مفتوحة أو مع الأحداث: на ры́нке، на вокза́ле، на по́чте، на рабо́те. لهذا لا نقول в."},

@@ -206,6 +206,19 @@ if (!errors.length) { try { const { loadApp } = await import("./order.mjs");
 //  - a syn pair names two course words and says what tells them apart in English and Arabic
 //  - every word in a phrase, a reading or a card example opens a page: a course word or one of its forms, a principle-list word,
 //    a gloss entry, or a name
+// Word reuse (1.31, after Jidr's combination check): every word is used in made sentences, or listed in course.js reuse as never
+// (with the reason) or next (the backlog, by the kind of sentence it waits for). The backlog may only shrink.
+if (!errors.length) { const { loadApp } = await import("./order.mjs"), R = RAW.reuse || [], listed = new Map(); let next = 0;
+  R.forEach(([k, why, ws]) => { if (!["never", "next"].includes(k) || !why) err("reuse", "each row needs [never|next, reason, words]"); ws.split(" · ").forEach(w => { if (listed.has(w)) err("reuse", `“${w}” is listed twice`); listed.set(w, k); if (k === "next") next++; }); });
+  const { all, used } = JSON.parse(loadApp("f")(`(()=>{const u=new Set();PR.forEach(p=>p.list.forEach(x=>{if(x.gen&&x.full)sentWords(x.full).forEach(w=>u.add(w.ru))}));return JSON.stringify({all:WORDS.map(w=>w.ru),used:[...u]})})()`)), U = new Set(used);
+  all.forEach(w => { if (!U.has(w) && !listed.has(w)) err(`word “${w}”`, "is in no made sentence and not in course.js reuse: wire it into a table, or list it there"); if (U.has(w) && listed.has(w)) err(`word “${w}”`, "is in made sentences now: take it out of reuse"); });
+  listed.forEach((_, w) => { if (!all.includes(w)) err("reuse", `“${w}” is not a course word`); });
+  const BACKLOG_MAX = 99; if (next > BACKLOG_MAX) err("reuse", `the backlog has ${next} words, more than ${BACKLOG_MAX}: wire words in instead of adding to it`); }
+// no dates in scheduling: the clock is the answer count; today() only converts old day stamps once and picks the day's song
+{ const app = readFileSync(new URL("../index.html", import.meta.url), "utf8"), ok = ["migrateV3", "migrateV5", "mixSong"];
+  for (const m of app.matchAll(/today\(\)/g)) { if (app.slice(m.index - 14, m.index).includes("const today")) continue; const f = ([...app.slice(0, m.index).matchAll(/function (\w+)\(/g)].pop() || [])[1]; if (!ok.includes(f)) err("index.html", `today() is used in ${f}: the clock is the answer count`); } }
+if (!errors.length) { const { drillAudit } = await import("./drill-audit.mjs"); drillAudit().errors.forEach(e => err("drills", e)); }
+
 // Fun facts (1.30): each has an id, a kind and an exact home that exists, stays shut until that home is learnt, and is then on
 // that home's page. A fact nobody can reach, or one filed under something it doesn't name, is how they came to feel random.
 { const F = RAW.facts || [], ids = new Set();
