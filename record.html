@@ -129,7 +129,7 @@ let ALYR={};try{ALYR=JSON.parse(localStorage.getItem("koren-lyrics")||"{}")||{}}
 /* the app's own parser (lyrics.js), so every recorded line has exactly the text, and the audio key, the learner's app uses */
 const lyrLines=t=>lyrParse(t).filter(x=>x.ru).map(x=>x.ru);
 const LYRSONGS=[];
-(C0.songs||[]).forEach(sg=>{
+(C0.songs||[]).filter(sg=>sg.kind!=="film").forEach(sg=>{
   /* a public-domain poem ships its text (text: in course.js): its lines are ordinary course items and go into the main file */
   const builtin=!ALYR[sg.id]&&!RLYR[sg.id]&&!!sg.text;
   const txt=ALYR[sg.id]||RLYR[sg.id]||sg.text||"",lines=[...new Set(lyrLines(txt))];

@@ -1636,7 +1636,20 @@ words: [
 ["ка́рточка","card (small)","بطاقة","songs","","monopoly"],
 ["депута́т","member of parliament","نائب في البرلمان","songs","","work"],
 ["взя́тка","bribe","رشوة","songs","","shop"],
-["рэ́кет","racket (extortion)","ابتزاز، إتاوة","songs","","ideas"]
+["рэ́кет","racket (extortion)","ابتزاز، إتاوة","songs","","ideas"],
+["шампа́нское","champagne, sparkling wine","شمبانيا","songs","","food"],
+["ёлка","New Year tree, fir tree","شجرة رأس السنة","songs","","months"],
+["сча́стье","happiness","سعادة","songs","","people"],
+["друзья́","friends","أصدقاء","songs","","people"],
+["ба́ня","banya, bathhouse","حمّام روسي","songs","","city"],
+["Ленингра́д","Leningrad (now St Petersburg)","لينينغراد (سانت بطرسبرغ اليوم)","songs","","city"],
+["подожди́те","wait! (polite)","انتظروا! (للاحترام)","songs","","hello"],
+["ничего́","it's nothing, never mind","لا بأس، لا شيء","songs","","hello"],
+["почему́","why","لماذا","songs","","hello"],
+["неве́ста","fiancée, bride","خطيبة، عروس","songs","","people"],
+["жени́х","fiancé, groom","خطيب، عريس","songs","","people"],
+["хиру́рг","surgeon","جرّاح","songs","","work"],
+["уходи́те","go away! leave! (polite)","اذهبوا! ارحلوا! (للاحترام)","songs","","hello"]
 ],
 
 /* ============ phrases: same shape ============ */
@@ -1834,7 +1847,28 @@ phrases: [
 ["Кот по и́мени Ба́рсик.","A cat called Barsik.","قطّ اسمه بارسيك.","songs","chunks"],
 ["Война́ — э́то пло́хо.","War is bad.","الحرب شيء سيّئ.","songs","no-is"],
 ["Мо́жно на ты?","Can we say ты to each other?","هل يمكن أن نتخاطب بـ«ты»؟","songs","ty-vy"],
-["Как я тебя́ люблю́!","How I love you!","كم أحبّك!","songs","acc-masc:pron"]
+["Как я тебя́ люблю́!","How I love you!","كم أحبّك!","songs","acc-masc:pron"],
+["С наступа́ющим!","Happy New Year! (before midnight)","سنة سعيدة مقدّمًا!","songs",""],
+["За любо́вь!","To love! (a toast)","نخب الحبّ!","songs",""],
+["С лёгким па́ром!","Hope you enjoyed your bath!","نعيمًا!","songs",""],
+["Счастли́вого пути́!","Have a good trip!","رحلة سعيدة!","songs",""],
+["Мне пора́.","I have to go.","عليّ أن أذهب.","songs",""],
+["Что вы здесь де́лаете?","What are you doing here?","ماذا تفعلون هنا؟","songs",""],
+["Я здесь живу́.","I live here.","أنا أسكن هنا.","songs","ya-form"],
+["Э́то моя́ кварти́ра!","This is my flat!","هذه شقّتي!","songs","moy-tvoy"],
+["Кто вы?","Who are you?","من أنتم؟","songs",""],
+["Како́й кошма́р!","What a nightmare!","يا للكابوس!","songs",""],
+["Подожди́те, пожа́луйста!","Wait, please!","انتظروا من فضلكم!","songs",""],
+["Не волну́йтесь!","Don't worry!","لا تقلقوا!","songs",""],
+["Не на́до!","Don't! No need!","لا داعي!","songs",""],
+["Что случи́лось?","What happened?","ماذا حدث؟","songs",""],
+["Я вам всё объясню́.","I'll explain everything to you.","سأشرح لكم كلّ شيء.","songs",""],
+["Она́ учи́тельница, а он хиру́рг.","She's a teacher, and he's a surgeon.","هي معلّمة وهو جرّاح.","songs","no-is"],
+["Э́то мой жени́х.","This is my fiancé.","هذا خطيبي.","songs","moy-tvoy"],
+["Алло́! Э́то Москва́?","Hello! Is this Moscow?","ألو! هل هذه موسكو؟","songs","no-is"],
+["Кака́я га́дость!","How disgusting!","يا للقرف!","songs",""],
+["Не уходи́те!","Don't leave!","لا ترحلوا!","songs",""],
+["Я вас люблю́.","I love you. (with вы)","أحبّكم. (بصيغة вы)","songs","acc-masc:pron"]
 ],
 
 /* ============ easy readings ============ */
@@ -2184,6 +2218,13 @@ gloss: {
  "него́":["him (after a preposition: у него́, he has)","ه (بعد حرف جرّ: у него́، عنده)"],
  "нра́вятся":["are liked (мне нра́вятся цветы́: I like flowers)","تعجب (мне нра́вятся цветы́: تعجبني الزهور)"],
  "цветы́":["flowers","زهور"],
+ "наступа́ющим":["coming, about to begin (С наступа́ющим! said before midnight)","القادم (С наступа́ющим! تُقال قبل منتصف الليل)"],
+ "лёгким":["light (С лёгким па́ром! said after a bath)","خفيف (С лёгким па́ром! تُقال بعد الحمّام)"], "па́ром":["steam (С лёгким па́ром!)","بخار (С лёгким па́ром!)"],
+ "счастли́вого":["happy (Счастли́вого пути́! Have a good trip!)","سعيد (Счастли́вого пути́! رحلة سعيدة!)"], "пути́":["way, trip","طريق، رحلة"],
+ "пора́":["it's time (Мне пора́: I have to go)","حان الوقت (Мне пора́: عليّ أن أذهب)"],
+ "де́лаете":["(you) do, are doing","تفعلون"], "кошма́р":["nightmare","كابوس"], "га́дость":["something disgusting","شيء مقرف"],
+ "волну́йтесь":["worry (Не волну́йтесь! Don't worry!)","تقلقوا (Не волну́йтесь! لا تقلقوا!)"],
+ "случи́лось":["happened","حدث"], "объясню́":["(I) will explain","سأشرح"],
  "чита́й":["read! (to a friend)","اقرئي / اقرأْ (لصديقة أو صديق)"], "иди́":["go! (to a friend)","اذهبي / اذهبْ (لصديقة أو صديق)"], "говори́":["speak! say! (to a friend)","تكلّمي / تكلّمْ (لصديقة أو صديق)"], "пиши́":["write! (to a friend)","اكتبي / اكتبْ (لصديقة أو صديق)"], "жди":["wait! (to a friend)","انتظري / انتظرْ (لصديقة أو صديق)"], "отдыха́й":["rest! (to a friend)","ارتاحي / ارتحْ (لصديقة أو صديق)"], "учи́":["learn! (to a friend)","تعلّمي / تعلّمْ (لصديقة أو صديق)"], "ду́май":["think! (to a friend)","فكّري / فكّرْ (لصديقة أو صديق)"], "ваш":["your (polite, or to many; with a masculine word)","ـكم، حضرتك (مع كلمة مذكّرة)"], "ва́ша":["your (polite, or to many; with a feminine word)","ـكم، حضرتك (مع كلمة مؤنثة)"], "во":["in, on (в before some clusters: во вто́рник)","في (в قبل بعض الحروف المتجمّعة: во вто́рник)"], "со":["with (с before some clusters: со студе́нткой)","مع (с قبل بعض الحروف المتجمّعة: со студе́нткой)"], "и́мя":["name","اسم"], "э́ти":["these","هؤلاء، هذه"], "биоло́гию":["biology (as the object)","علم الأحياء (مفعولًا به)"]
 },
 
@@ -2528,7 +2569,18 @@ means: {
  "депута́т":["deputy|mp|member of parliament|parliamentarian|congressman","نائب|عضو برلمان"],
  "взя́тка":["bribery","الرشوة"],
  "ка́рточка":["card|small card","بطاقة صغيرة|كارت"],
- "монопо́лия":["monopoly","احتكار|مونوبولي"]
+ "монопо́лия":["monopoly","احتكار|مونوبولي"],
+ "шампа́нское":["sparkling wine|champagne","شامبانيا"],
+ "ёлка":["christmas tree|tree|fir|new year tree","شجرة|شجرة الميلاد|شجرة عيد الميلاد"],
+ "сча́стье":["joy","السعادة|فرح"],
+ "друзья́":["friends","الأصدقاء|صديقات|أصحاب"],
+ "ба́ня":["sauna|bath house|russian bath|bath","حمام|حمام بخار|ساونا"],
+ "Ленингра́д":["leningrad|st petersburg|saint petersburg","لينينغراد|سانت بطرسبرغ"],
+ "подожди́те":["wait|wait please|hold on","انتظر|انتظري|انتظروا"],
+ "ничего́":["nothing|its ok|its fine|no problem","لا شيء|لا بأس|ولا يهمك"],
+ "неве́ста":["bride|fiancee","عروس|خطيبة|العروس"],
+ "жени́х":["groom|bridegroom|fiance","عريس|خطيب|العريس"],
+ "уходи́те":["leave|go away|get out|go","اذهب|ارحل|اذهبي|ارحلي|اخرج"]
 },
 noType: ["а", "пусть", "ходи́", "тебя́", "твой", "меня́", "тебе́", "ход", "ку́бик", "фи́шка", "отча́янно", "неопра́вданно", "неосо́знанно", "всё равно́", "око́шко", "ми́лый", "ми́лая", "со́лнышко", "что тако́е", "по и́мени", "ко́сти", "дубль", "рэ́кет", "переле́й", "неве́сты", "вы́ше"],
 /* bank: real words that are not on the path, to work out in Practice from a part she knows and a rule she has:
@@ -2571,7 +2623,7 @@ bank: [
 reuse: [
  ["next","needs the past tense, which the course leaves for later","вчера́"],
  ["never","set expressions and little words learnt inside phrases","до свида́ния · пока́ · спаси́бо · пожа́луйста · да · извини́те · вот · коне́чно · всё"],
- ["never","songs' own words: drilled in their song's sentences","мечта́ · душа́ · уби́ть · отча́янно · неопра́вданно · неосо́знанно · ого́нь · огни́ · отпусти́ · обними́ · всё равно́ · вме́сто · око́шко · живи́ · звук · вы́ше · кры́ша · где́-то · неве́сты · ми́лый · ме́сто · му́ха · нелегко́ · немно́жко · тебе́ · помогу́ · пожале́й · переле́й · всегда́ · пусть · бу́дет · мир · слон · алло́ · шокола́д · что тако́е · о́сенью · дождь · фона́рь · свет · ваго́н · голубо́й · си́ний · ме́дленно · медве́дь · медве́ди · моро́з · ми́лая · со́лнышко · лес · рай · ка́ша · ка́шка · гре́чневая · по и́мени · война́ · монопо́лия · ме́тод · ко́сти · дубль · ка́рточка · депута́т · взя́тка · рэ́кет"]
+ ["never","songs' own words: drilled in their song's sentences","мечта́ · душа́ · уби́ть · отча́янно · неопра́вданно · неосо́знанно · ого́нь · огни́ · отпусти́ · обними́ · всё равно́ · вме́сто · око́шко · живи́ · звук · вы́ше · кры́ша · где́-то · неве́сты · ми́лый · ме́сто · му́ха · нелегко́ · немно́жко · тебе́ · помогу́ · пожале́й · переле́й · всегда́ · пусть · бу́дет · мир · слон · алло́ · шокола́д · что тако́е · о́сенью · дождь · фона́рь · свет · ваго́н · голубо́й · си́ний · ме́дленно · медве́дь · медве́ди · моро́з · ми́лая · со́лнышко · лес · рай · ка́ша · ка́шка · гре́чневая · по и́мени · война́ · монопо́лия · ме́тод · ко́сти · дубль · ка́рточка · депута́т · взя́тка · рэ́кет · шампа́нское · ёлка · сча́стье · ба́ня · Ленингра́д · подожди́те · ничего́ · почему́ · неве́ста · жени́х · хиру́рг · уходи́те"]
 ],
 
 /* ============ fun facts ============
@@ -2656,6 +2708,31 @@ facts: [
  {id:"irony", k:"cul", p:"nravitsya", w:"кварти́ра", s:"mne-nravitsya",
   en:"Nearly every New Year's Eve since 1976, TV shows «Иро́ния судьбы́». A Moscow doctor goes to the banya with friends, ends up on a plane to Leningrad by mistake, and finds the same street, the same building, the same flat number, and his key fits: Soviet blocks were all alike. Inside lives Nadya, a teacher. By morning they're in love, to the song «Мне нра́вится».",
   ar:"منذ عام 1976 يعرض التلفزيون في ليلة رأس السنة كل عام تقريبًا فيلم «Иро́ния судьбы́». طبيب من موسكو يذهب إلى الحمّام الروسي مع أصدقائه، فيجد نفسه بالخطأ في طائرة إلى لينينغراد، ويصل إلى الشارع نفسه والمبنى نفسه ورقم الشقة نفسه، ومفتاحه يفتح الباب: كانت المباني السوفيتية كلها متشابهة. وفي الشقة تعيش ناديا، وهي معلّمة. وبحلول الصباح يقعان في الحب، على أنغام «Мне нра́вится»."},
+ /* ---- «Ирония судьбы»: the film explained ---- */
+ {id:"film-steam", k:"par", w:"ба́ня", s:"ironiya",
+  en:"The film's full title ends in «С лёгким па́ром!», “with light steam!”. You say it to someone fresh from the banya or a shower. Arabic has the same custom: نعيمًا! English has nothing like it, so subtitles struggle.",
+  ar:"ينتهي عنوان الفيلم الكامل بعبارة «С лёгким па́ром!»، حرفيًا «مع بخار خفيف!». تُقال لمن خرج للتوّ من الحمّام، تمامًا مثل «نعيمًا!» بالعربية. لا مقابل لها بالإنجليزية، لذلك تحتار الترجمات."},
+ {id:"film-flats", k:"his", s:"ironiya",
+  en:"The joke that makes the plot possible: from the late 1950s the USSR built the same blocks of flats everywhere, and named streets alike too. Both flats are at «Тре́тья у́лица Строи́телей», Third Builders' Street, building 25, flat 12. The cartoon at the start shows officials stripping an architect's design until only a box is left. People laughed at the sameness, and yet for millions such a box was their first home of their own.",
+  ar:"النكتة التي تقوم عليها القصة: منذ أواخر الخمسينيات بنى الاتحاد السوفيتي المباني نفسها في كل مكان، وتشابهت أسماء الشوارع أيضًا. الشقّتان كلتاهما في «Тре́тья у́лица Строи́телей»، شارع البنّائين الثالث، المبنى 25، الشقة 12. وفي الرسوم المتحرّكة في البداية يجرّد الموظفون تصميم المهندس حتى لا يبقى منه إلا صندوق. ضحك الناس من هذا التشابه، مع أن هذا الصندوق كان لملايين منهم أول بيت خاص بهم."},
+ {id:"film-true", k:"his", s:"ironiya",
+  en:"It grew out of a story the writers were told: a man came to a New Year party straight from the banya, got drunk, and his friends put him on a train to Kyiv as a prank. Emil Braginsky and Eldar Ryazanov first made it a stage play, then the film.",
+  ar:"وُلدت القصة من حكاية سمعها الكاتبان: رجل جاء إلى سهرة رأس السنة من الحمّام مباشرة، فسكر، فوضعه أصدقاؤه في قطار إلى كييف على سبيل المزاح. جعلها إميل براغينسكي وإلدار ريازانوف مسرحية أولًا، ثم فيلمًا."},
+ {id:"film-voices", k:"cul", s:"ironiya",
+  en:"Nadya is three women. On screen it's the Polish actress Barbara Brylska. Because of her accent, the actress Valentina Talyzina speaks for her, and Alla Pugacheva sings for her. The credits didn't mention the dubbing.",
+  ar:"ناديا ثلاث نساء في واحدة. على الشاشة الممثلة البولندية باربارا بريلسكا، وبسبب لهجتها تتكلّم بدلًا منها الممثلة فالنتينا تاليزينا، وتغنّي بدلًا منها آلا بوغاتشيفا. ولم تذكر شارة الفيلم هذه الدبلجة."},
+ {id:"film-fish", k:"cul", w:"ры́ба", s:"ironiya",
+  en:"The most quoted line is about dinner: «Кака́я га́дость э́та ва́ша заливна́я ры́ба!», “How disgusting, this fish in aspic of yours!” Fish set in cold jelly was a proud holiday dish. The actor is said to have made the line up, because the fish on set had stood for days.",
+  ar:"أشهر جملة في الفيلم عن العشاء: «Кака́я га́дость э́та ва́ша заливна́я ры́ба!»، أي «يا للقرف، سمككم هذا في الهلام!». السمك في هلام بارد كان طبق أعياد يُفتخر به. ويُقال إن الممثل ارتجل الجملة لأن السمك بقي أيامًا في موقع التصوير."},
+ {id:"film-ty-vy", k:"how", p:"ty-vy", s:"ironiya",
+  en:"Subtitles can't show the most romantic thing in «Иро́ния судьбы́». Zhenya and Nadya shout, fight and sing at each other with the polite вы for most of the night. Listen for ты: every slip or switch means the distance between them has changed.",
+  ar:"لا تستطيع الترجمة أن تُظهر أكثر ما في «Иро́ния судьбы́» رومانسية. يصرخ جينيا وناديا ويتشاجران ويغنّيان بصيغة вы المهذّبة معظم الليل. انتبه⟦ي|⟧ لـ ты: كلما ظهرت، تغيّرت المسافة بينهما."},
+ {id:"film-poems", k:"cul", s:"ironiya",
+  en:"The songs in this comedy are serious poems by Tsvetaeva, Pasternak, Akhmadulina and others. Pasternak had been hounded in 1958 over his novel «До́ктор Жива́го»; here the whole country heard his lines sung on New Year's night. Much of what the characters can't say to each other, they sing.",
+  ar:"أغاني هذه الكوميديا قصائد جادّة لتسفيتايفا وباسترناك وأحمدولينا وغيرهم. كان باسترناك قد تعرّض لحملة عام 1958 بسبب روايته «До́ктор Жива́го»، وهنا سمع البلد كله أبياته مغنّاة في ليلة رأس السنة. وكثير ممّا لا تستطيع الشخصيات قوله، تغنّيه."},
+ {id:"film-ippolit", k:"cul", w:"жени́х", s:"ironiya",
+  en:"Russians still argue about this film every winter. Is it a fairy tale about two lonely people, or about a drunk stranger who won't leave a woman's flat when she tells him to? Many viewers today take the side of Ippolit, the punctual fiancé with the present, or simply of Nadya, whom nobody lets have a quiet evening.",
+  ar:"ما زال الروس يتجادلون حول هذا الفيلم كل شتاء. أهو حكاية خيالية عن شخصين وحيدين، أم عن غريب سكران لا يغادر شقة امرأة تطلب منه الرحيل؟ كثيرون اليوم يتعاطفون مع إيبوليت، الخطيب الدقيق في مواعيده وفي يده هدية، أو ببساطة مع ناديا التي لا يتركها أحد تقضي مساءً هادئًا."},
  {id:"new-year", k:"cul", w:"янва́рь дека́брь",
   en:"The big family holiday is New Year, not Christmas: a ёлка (tree), mandarins, оливье́ salad, and presents from Дед Моро́з and his granddaughter Снегу́рочка. Orthodox Christmas comes after, on 7 January. The Christmas tree was banned in the late 1920s and came back in 1935 as a New Year tree.",
   ar:"العيد العائلي الكبير هو رأس السنة لا الميلاد: ёлка (شجرة)، ويوسفي، وسلطة оливье́، وهدايا من Дед Моро́з وحفيدته Снегу́рочка. ويأتي عيد الميلاد الأرثوذكسي بعده في 7 يناير. مُنعت شجرة الميلاد في أواخر العشرينيات، ثم عادت عام 1935 شجرةً لرأس السنة."},
@@ -2914,6 +2991,80 @@ facts: [
    «Муха», «Ночь, улица, фонарь, аптека» (short but rare words), «Жить в твоей голове», «Монополия», «Выше крыш»,
    «Что такое хорошо и что такое плохо?» (long, old-fashioned words). */
 songs: [
+/* a film (kind:"film"): no text to paste and nothing to play; its page always shows all its facts. First, for New Year's Eve */
+{id:"ironiya", kind:"film", ru:"Иро́ния судьбы́", by:"Эльда́р Ряза́нов", en:"The Irony of Fate", ar:"سخرية القدر", year:1975,
+ ps:["ty-vy","no-is","moy-tvoy","chunks"],
+ notes:[
+  {id:"before", en:"Before you watch", ar:"قبل المشاهدة",
+   body:{en:`<p>A New Year fairy tale for adults, in two parts, about three hours. On 31 December the Moscow surgeon {Же́ня} goes to the banya with his friends, as every year. They drink too much, and he is put on a plane to Leningrad by mistake. He gives a taxi his address, and the street, the building and even the key all fit. Then the woman who lives there, {На́дя}, comes home, and her fiancé {Ипполи́т} is on his way.</p>
+<p>It starts slowly and stays in two flats. Don't wait for action: it's all in the talk, the pauses and the songs.</p>`,
+         ar:`<p>حكاية رأس سنة للكبار، في جزأين ونحو ثلاث ساعات. في 31 ديسمبر يذهب الجرّاح {Же́ня} من موسكو إلى الحمّام الروسي مع أصدقائه، ككل عام. يفرطون في الشرب، فيوضع بالخطأ في طائرة إلى لينينغراد. يعطي سائق التاكسي عنوانه، فإذا الشارع والمبنى وحتى المفتاح كلها مطابقة. ثم تعود صاحبة الشقة {На́дя}، وخطيبها {Ипполи́т} في الطريق.</p>
+<p>يبدأ الفيلم ببطء ويبقى في شقّتين. لا تنتظر⟦ي|⟧ الأحداث السريعة: كل شيء في الكلام والصمت والأغاني.</p>`}},
+  {id:"listen", en:"Catch these by ear", ar:"⟦التقطيها|التقطها⟧ بالسمع",
+   body:{en:`<p>Short lines that come back again and again: {С наступа́ющим!}, {С Но́вым го́дом!}, {Подожди́те!}, {Не на́до!}, {Что вы здесь де́лаете?}, {Како́й кошма́р!}, {спаси́бо}, {коне́чно}.</p>`,
+         ar:`<p>جمل قصيرة تتكرّر مرة بعد مرة: {С наступа́ющим!} و{С Но́вым го́дом!} و{Подожди́те!} و{Не на́до!} و{Что вы здесь де́лаете?} و{Како́й кошма́р!} و{спаси́бо} و{коне́чно}.</p>`}},
+  {id:"why", en:"Why every New Year", ar:"لماذا كل رأس سنة",
+   body:{en:`<p>It was first shown on 1 January 1976, to about 100 million people, and has been part of the holiday ever since: it plays while the salads are cut, and everyone knows the lines. The idea is the one in the title. Life is arranged to be the same for everybody, everything is planned, even the wedding, and then one absurd accident lets two people choose for themselves.</p>`,
+         ar:`<p>عُرض أول مرة في 1 يناير 1976 وشاهده نحو 100 مليون شخص، وصار منذ ذلك الحين جزءًا من العيد: يعمل في الخلفية أثناء تقطيع السلطات، والجميع يحفظون جمله. والفكرة في العنوان، «سخرية القدر»: الحياة مرتّبة لتكون متشابهة للجميع، وكل شيء مخطّط حتى الزواج، ثم تأتي مصادفة عبثية تتيح لشخصين أن يختارا بنفسيهما.</p>`}}
+ ],
+ lessons:[
+  {en:"It's New Year's Eve", ar:"إنها ليلة رأس السنة",
+   body:{en:`<ul><li>{С наступа́ющим!} = Happy New Year, said before midnight: “with the coming one”. After midnight: {С Но́вым го́дом!}</li>
+<li>{За любо́вь!} = To love! {за} opens a toast. They also drink to {сча́стье}, happiness.</li>
+<li>{ёлка} is the New Year tree. {шампа́нское} is opened at midnight.</li></ul>`,
+         ar:`<ul><li>{С наступа́ющим!} = سنة سعيدة، تُقال قبل منتصف الليل: «بالعام القادم». وبعد منتصف الليل: {С Но́вым го́дом!}</li>
+<li>{За любо́вь!} = نخب الحبّ! بكلمة {за} يبدأ النخب. ويشربون أيضًا نخب {сча́стье}، السعادة.</li>
+<li>{ёлка} شجرة رأس السنة. و{шампа́нское} تُفتح عند منتصف الليل.</li></ul>`},
+   words:["но́вый","год","ёлка","шампа́нское","сча́стье","любо́вь"],
+   phrases:["С наступа́ющим!","С Но́вым го́дом!","За любо́вь!"]},
+  {en:"The banya and the plane", ar:"الحمّام والطائرة",
+   body:{en:`<ul><li>{С лёгким па́ром!} is said to someone who has just washed: “with light steam”. It's in the film's title.</li>
+<li>{Мне пора́.} = I have to go. {Счастли́вого пути́!} = Have a good trip!</li>
+<li>{Ленингра́д} was the Soviet name of {Петербу́рг}, until 1991.</li></ul>`,
+         ar:`<ul><li>{С лёгким па́ром!} تُقال لمن اغتسل للتوّ، حرفيًا «مع بخار خفيف». وهي في عنوان الفيلم.</li>
+<li>{Мне пора́.} = عليّ أن أذهب. {Счастли́вого пути́!} = رحلة سعيدة!</li>
+<li>{Ленингра́д} هو الاسم السوفيتي لمدينة {Петербу́рг} حتى عام 1991.</li></ul>`},
+   bridge:{en:`{С лёгким па́ром!} is <ar>نعيمًا!</ar>`,
+           ar:`{С лёгким па́ром!} هي <ar>نعيمًا!</ar>`},
+   words:["ба́ня","друзья́","самолёт","аэропо́рт","Москва́","Ленингра́д"],
+   phrases:["С лёгким па́ром!","Мне пора́.","Счастли́вого пути́!"]},
+  {en:"Whose flat is it?", ar:"لمن هذه الشقة؟",
+   body:{en:`<ul><li>Two people, one flat. Each asks the other: {Что вы здесь де́лаете?} What are you doing here?</li>
+<li>Each is sure: {Я здесь живу́.} I live here. {Э́то моя́ кварти́ра!}</li>
+<li>{Како́й кошма́р!} = What a nightmare! {како́й} makes an exclamation: what a…!</li></ul>`,
+         ar:`<ul><li>شخصان وشقة واحدة. كلّ منهما يسأل الآخر: {Что вы здесь де́лаете?} ماذا تفعلون هنا؟</li>
+<li>وكلّ منهما متأكّد: {Я здесь живу́.} أنا أسكن هنا. {Э́то моя́ кварти́ра!}</li>
+<li>{Како́й кошма́р!} = يا للكابوس! و{како́й} للتعجّب: يا له من…!</li></ul>`},
+   words:["кварти́ра","у́лица","дом","дверь","ключ","здесь"],
+   phrases:["Кто вы?","Что вы здесь де́лаете?","Я здесь живу́.","Э́то моя́ кварти́ра!","Како́й кошма́р!"]},
+  {en:"Wait, I'll explain!", ar:"انتظروا، سأشرح!",
+   body:{en:`<ul><li>The words of the whole night: {подожди́те}, wait; {извини́те}, sorry; {Я вам всё объясню́.} I'll explain everything.</li>
+<li>{Не на́до!} = Don't! or No need! {Не волну́йтесь!} = Don't worry!</li>
+<li>{ничего́} is nothing, and also “it's all right”. г sounds like в: “nichevo”.</li></ul>`,
+         ar:`<ul><li>كلمات الليلة كلها: {подожди́те} انتظروا، و{извини́те} عذرًا، و{Я вам всё объясню́.} سأشرح لكم كلّ شيء.</li>
+<li>{Не на́до!} = لا تفعل! أو لا داعي! و{Не волну́йтесь!} = لا تقلقوا!</li>
+<li>{ничего́} تعني «لا شيء»، وأيضًا «لا بأس». وحرف г فيها يُلفظ в.</li></ul>`},
+   words:["подожди́те","извини́те","пожа́луйста","спаси́бо","коне́чно","ничего́","почему́"],
+   phrases:["Подожди́те, пожа́луйста!","Что случи́лось?","Не на́до!","Не волну́йтесь!","Я вам всё объясню́."]},
+  {en:"Who's who", ar:"من هو من",
+   body:{en:`<ul><li>{Же́ня} is a surgeon in Moscow and lives with his {ма́ма}. {Га́ля} hopes to be his {неве́ста}.</li>
+<li>{На́дя} is a teacher in Leningrad. {Ипполи́т} is her {жени́х}, or nearly.</li>
+<li>They keep phoning the other city: {Алло́! Э́то Москва́?}</li></ul>`,
+         ar:`<ul><li>{Же́ня} جرّاح في موسكو ويسكن مع {ма́ма}. و{Га́ля} تأمل أن تكون {неве́ста}، خطيبته.</li>
+<li>{На́дя} معلّمة في لينينغراد. و{Ипполи́т} هو {жени́х}، خطيبها، أو يكاد.</li>
+<li>ويتّصلون دائمًا بالمدينة الأخرى: {Алло́! Э́то Москва́?}</li></ul>`},
+   words:["ма́ма","неве́ста","жени́х","хиру́рг","врач","учи́тельница","подру́га"],
+   phrases:["Она́ учи́тельница, а он хиру́рг.","Э́то мой жени́х.","Алло́! Э́то Москва́?"]},
+  {en:"Go! No, stay!", ar:"ارحلوا! لا، ابقوا!",
+   body:{en:`<ul><li>{Уходи́те!} = Go away! With {не} it turns around: {Не уходи́те!} Don't leave! The root is {ход}, as in {вы́ход}.</li>
+<li>{Кака́я га́дость!} = How disgusting! It's about the fish.</li>
+<li>{Я вас люблю́.} = I love you, still with {вы}.</li></ul>`,
+         ar:`<ul><li>{Уходи́те!} = ارحلوا! ومع {не} ينقلب المعنى: {Не уходи́те!} لا ترحلوا! والجذر {ход} كما في {вы́ход}.</li>
+<li>{Кака́я га́дость!} = يا للقرف! والكلام عن السمك.</li>
+<li>{Я вас люблю́.} = أحبّكم، وما زالت بصيغة {вы}.</li></ul>`},
+   words:["уходи́те","ры́ба","люблю́","жизнь","у́тро","хорошо́"],
+   phrases:["Не уходи́те!","Кака́я га́дость!","Я вас люблю́."]}
+ ]},
 {id:"solntse", ru:"Пусть всегда́ бу́дет со́лнце", by:"Тама́ра Миансаро́ва", en:"May there always be sunshine", ar:"لتكن الشمس دائمًا", year:1962,
  video:"paxlqGUxffw",
  ps:["no-is","chunks"],

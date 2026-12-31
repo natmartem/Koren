@@ -959,7 +959,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.41";
+const APP_VERSION="1.42";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -1823,7 +1823,7 @@ function songHits(test){
   });
   return out;
 }
-const songHead=s=>`<a class="li sgl" href="#song/${esc(s.id)}"><span class="sgi" aria-hidden="true">${isPoem(s)?"❝":"♪"}</span><div class="grow"><div class="t ru">${esc(s.ru)}</div><div class="s">${isPoem(s)?T("Poem","قصيدة"):T("Song","أغنية")} · <span class="ru">${esc(s.by)}</span></div></div>${CHEV}</a>`;
+const songHead=s=>`<a class="li sgl" href="#song/${esc(s.id)}"><span class="sgi" aria-hidden="true">${TK(s,"♪","❝","▷")}</span><div class="grow"><div class="t ru">${esc(s.ru)}</div><div class="s">${kindOf(s)} · <span class="ru">${esc(s.by)}</span></div></div>${CHEV}</a>`;
 function songsCard(hits,label,hit){
   if(!hits.length)return "";
   return `<div class="card"><span class="label">${label}</span><div class="sgs">${hits.map(({s,line})=>`<div class="sg">${songHead(s)}${line?`<div class="reading">${wkLine(line.ru,line.m,line.k,hit)}</div>`:""}</div>`).join("")}</div></div>`;
@@ -2011,7 +2011,7 @@ function vForm(raw){
    <span class="tap-hint">${T("Tap the word to see its meaning.","اضغط⟦ي|⟧ على الكلمة لتر⟦ي|ى⟧ معناها.")}</span>
    <p class="count">${T("A little word you meet inside phrases and sentences.","كلمة صغيرة ⟦تقابلينها|تقابلها⟧ داخل العبارات والجمل.")}</p>
    ${cards.length||rootOfWord(ru)?`<div class="chips">${cards.map(t=>`<a class="pill root" href="#p/${esc(cardId(t.split(":")[0]))}">${esc(pname(t))}</a>`).join("")}${rootPill(rootOfWord(ru))}${(W.afOf.get(n)||[]).map(afPill).join("")}</div>`:""}</div>
-  ${songsCard(songs,T("In songs and poems","في الأغاني والقصائد"),tokHit)}
+  ${songsCard(songs,T("In songs, poems and films","في الأغاني والقصائد والأفلام"),tokHit)}
   ${factsCard(facts)}
   ${phr.length?`<div class="card"><span class="label">${T("In phrases","في عبارات")}</span><div class="reading">${phr.slice(0,6).map(x=>wkLine(x.ru,M(x),x.key,tokHit)).join("")}</div></div>`:""}
   ${reads.length?`<div class="card"><span class="label">${T("In readings","في القراءات")}</span><div class="sgs">${reads.slice(0,4).map(({r,l})=>`<div class="sg"><a class="li" href="#r/${esc(r.id)}"><div class="grow"><div class="t">${esc(L(r))}</div></div>${CHEV}</a><div class="reading">${wkLine(l[0],esc(S.lang==="ar"?l[2]:l[1]),"S:"+plain(l[0]),tokHit)}</div></div>`).join("")}</div></div>`:""}
@@ -2080,7 +2080,7 @@ function vWord(key,form){
   ${knowCard(it)}
   ${topics.length||rules.length||afs.length||rootOfWord(it.ru)?`<div class="card"><div class="chips">${topics.map(t=>`<a class="pill" href="#topic/${esc(t)}">${esc(tname(t))}</a>`).join("")}${rootPill(rootOfWord(it.ru))}${afs.map(afPill).join("")}${rules.map(x=>`<a class="pill root" href="#p/${esc(x)}">${esc(pshort(cardPids(x)[0]))}</a>`).join("")}</div></div>`:""}
   ${forms?`<div class="card"><span class="label">${T("Its forms","صيغها")}</span><span class="tap-hint">${T("Tap a form to hear it. The coloured part is the ending.","⟦اضغطي|اضغط⟧ على صيغة لتسمع⟦ي|⟧ها. الجزء الملوّن هو النهاية.")}</span><div class="fgrid">${forms}</div></div>`:""}
-  ${songsCard(songs,T("In songs and poems","في الأغاني والقصائد"),tokHit)}
+  ${songsCard(songs,T("In songs, poems and films","في الأغاني والقصائد والأفلام"),tokHit)}
   ${synCard(key)}
   ${fam.length?`<div class="card"><span class="label">${T(`Same root: ${pat.root}`,`الجذر نفسه: ${pat.root}`)}</span>${fam.map(famRow).join("")}</div>`:""}
   ${lines.length||later?`<div class="card"><span class="label">${T("In sentences","في جمل")}</span><div class="reading">${lines.map(x=>wkLine(x.ru,x.m,x.k,tokHit)).join("")}</div>${later?`<p class="count">${T(`${later} more sentences open up as you learn more.`,`${later} جملة أخرى تنفتح كلما تعلّمت أكثر.`)}</p>`:""}</div>`:""}
@@ -2583,7 +2583,7 @@ function vPrinciple(id){
   const nb=(lab,x)=>x?`<a class="li" href="#p/${esc(x)}"><div class="grow"><div class="s">${lab}</div><div class="t">${esc(pname(cardPids(x)[0]))}</div></div>${CHEV}</a>`:"";
   const rts=wd().roots.filter(r=>r.list.some(x=>mine(x.pid)||(x.it&&x.it.ps.some(mine))));
   const afs=wd().affixes.filter(a=>mine(a.ps));
-  const onward=`${p.kind==="words"&&(rts.length||afs.length)?`<div class="card"><span class="label">${T("Roots and word parts","الجذور وأجزاء الكلمات")}</span><div class="chips">${rts.map(rootPill).join("")}${afs.map(afPill).join("")}</div></div>`:""}${mixCard(m=>(m.g||[]).some(mine))}${songsCard(sg,T("In songs and poems","في الأغاني والقصائد"),useTok)}${factsCard(facts)}${prevP||nextP?`<div class="card"><span class="label">${T("On the path","في المسار")}</span><div class="list">${nb(T("Before this","قبل هذا"),prevP)}${nb(T("Next","التالي"),nextP)}</div></div>`:""}`;
+  const onward=`${p.kind==="words"&&(rts.length||afs.length)?`<div class="card"><span class="label">${T("Roots and word parts","الجذور وأجزاء الكلمات")}</span><div class="chips">${rts.map(rootPill).join("")}${afs.map(afPill).join("")}</div></div>`:""}${mixCard(m=>(m.g||[]).some(mine))}${songsCard(sg,T("In songs, poems and films","في الأغاني والقصائد والأفلام"),useTok)}${factsCard(facts)}${prevP||nextP?`<div class="card"><span class="label">${T("On the path","في المسار")}</span><div class="list">${nb(T("Before this","قبل هذا"),prevP)}${nb(T("Next","التالي"),nextP)}</div></div>`:""}`;
   return `<p class="kind">${T("Rule","قاعدة")} · ${esc(T(...ruleGroup(pids[0])))}</p><h1 style="margin-top:2px">${esc(L(p))}</h1>
   <p class="lead">${esc(L(p.can))}</p>
   <div class="card body">${md(L(p.body))}</div>
@@ -2614,12 +2614,14 @@ const songPhrases=s=>[...new Set(s.lessons.flatMap(l=>l.phrases||[]))].map(r=>IT
 const songItems=s=>[...songWords(s),...songPhrases(s)];
 const sdKey=(id,i)=>`s:${id}:${i+1}`;
 const isPoem=s=>s&&s.kind==="poem";
-const TK=(s,song,poem)=>isPoem(s)?poem:song; /* the same sentence for a song or a poem */
+const isFilm=s=>s&&s.kind==="film";
+const TK=(s,song,poem,film)=>isPoem(s)?poem:isFilm(s)&&film!==undefined?film:song; /* the same sentence for a song, a poem or a film */
+const kindOf=s=>TK(s,T("Song","أغنية"),T("Poem","قصيدة"),T("Film","فيلم"));
 const songNext=s=>s.lessons.findIndex((_,i)=>!S.done[sdKey(s.id,i)]);
 function vSongs(){
   return `<h1>${T("Culture","ثقافة")}</h1>
   <div class="card">${SONGS.length?`<div class="list">${SONGS.map(s=>{const d=s.lessons.filter((_,i)=>S.done[sdKey(s.id,i)]).length;
-    return `<a class="li" href="#song/${esc(s.id)}"><div class="grow"><div class="t ru">${esc(s.ru)}</div><div class="s">${isPoem(s)?T("Poem","قصيدة"):T("Song","أغنية")} · <span class="ru">${esc(s.by)}</span></div>${d?`<div class="meter"><i style="width:${Math.round(d/s.lessons.length*100)}%"></i></div>`:""}</div>${d===s.lessons.length?`<span class="pill good">✓</span>`:""}${CHEV}</a>`}).join("")}</div>`
+    return `<a class="li" href="#song/${esc(s.id)}"><div class="grow"><div class="t ru">${esc(s.ru)}</div><div class="s">${kindOf(s)} · <span class="ru">${esc(s.by)}</span></div>${d?`<div class="meter"><i style="width:${Math.round(d/s.lessons.length*100)}%"></i></div>`:""}</div>${d===s.lessons.length?`<span class="pill good">✓</span>`:""}${CHEV}</a>`}).join("")}</div>`
    :`<p class="lead">${T("Nothing here yet.","لا شيء هنا بعد.")}</p>`}</div>`;
 }
 /* a public-domain poem can ship its text in course.js (text:); the learner's own pasted text wins */
@@ -2746,19 +2748,19 @@ function vSong(id){
   ${s.video?`<div class="card"><div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(s.video)}" title="${esc(plain(s.ru))}, ${esc(plain(s.by))}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
    <a href="https://www.youtube.com/watch?v=${encodeURIComponent(s.video)}" target="_blank" rel="noopener">${T("If the video doesn't load, open it on YouTube","إذا لم يعمل الفيديو، افتح⟦ي|⟧ه على يوتيوب")}</a></div>`:""}
   ${(s.notes||[]).map(n=>`<div class="card body"><span class="label">${esc(L(n))}</span>${md(L(n.body))}</div>`).join("")}
-  <div class="card"><span class="label">${TK(s,T("Learn the song's words","تعلّم⟦ي|⟧ كلمات الأغنية"),T("Learn the poem's words","تعلّم⟦ي|⟧ كلمات القصيدة"))}</span>
-   ${nx<0?`<button type="button" class="btn primary wide" data-act="songpractice" data-id="${esc(id)}">${TK(s,T("Practise this song","تدرّب⟦ي|⟧ على هذه الأغنية"),T("Practise this poem","تدرّب⟦ي|⟧ على هذه القصيدة"))}</button>`
+  <div class="card"><span class="label">${TK(s,T("Learn the song's words","تعلّم⟦ي|⟧ كلمات الأغنية"),T("Learn the poem's words","تعلّم⟦ي|⟧ كلمات القصيدة"),T("Learn the film's words","تعلّم⟦ي|⟧ كلمات الفيلم"))}</span>
+   ${nx<0?`<button type="button" class="btn primary wide" data-act="songpractice" data-id="${esc(id)}">${TK(s,T("Practise this song","تدرّب⟦ي|⟧ على هذه الأغنية"),T("Practise this poem","تدرّب⟦ي|⟧ على هذه القصيدة"),T("Practise this film","تدرّب⟦ي|⟧ على هذا الفيلم"))}</button>`
      :`<button type="button" class="btn primary wide" data-act="song" data-id="${esc(id)}" data-li="${nx}">${started?T("Continue","تابع⟦ي|⟧"):T("Start","⟦ابدئي|ابدأ⟧")}: ${esc(L(s.lessons[nx]))}</button>`}
    <div class="list">${s.lessons.map(lessonRow).join("")}</div>
   </div>
-  ${lyricsCard(s)}
+  ${isFilm(s)?"":lyricsCard(s)}
   <div class="card"><span class="label">${T("Words","الكلمات")}</span><div>${ws.map(wordRow).join("")}</div></div>
   ${ph.length?`<div class="card"><span class="label">${T("Sentences","الجمل")}</span><div>${ph.map(x=>{const need=x.ps.filter(p=>!unlocked(p));
     return wordRow(x)+(need.length?`<div class="chips" style="margin:-4px 0 6px">${need.map(p=>`<a class="pill root" href="#p/${esc(p.split(":")[0])}">${T("Practised after:","يُتدرَّب عليها بعد:")} ${esc(pname(p))}</a>`).join("")}</div>`:"")}).join("")}</div></div>`:""}
   ${more.length?`<div class="card"><span class="label">${T("More by","المزيد من")} <span class="ru" style="text-transform:none">${esc(s.by)}</span></span><div class="list">${more.map(songHead).join("")}</div></div>`:""}
-  ${(s.ps||[]).length?`<div class="card"><span class="label">${TK(s,T("Grammar in this song","القواعد في هذه الأغنية"),T("Grammar in this poem","القواعد في هذه القصيدة"))}</span>${pchips(s.ps)}</div>`:""}
-  ${factsCard(factsBy(f=>wList(f.s).includes(id)))}
-  ${fbBox("s:"+id,()=>({kind:"song",src:`${isPoem(s)?"Poem":"Song"} “${plain(s.ru)}” by ${plain(s.by)} (id ${id})`}))}`;
+  ${(s.ps||[]).length?`<div class="card"><span class="label">${TK(s,T("Grammar in this song","القواعد في هذه الأغنية"),T("Grammar in this poem","القواعد في هذه القصيدة"),T("Grammar in this film","القواعد في هذا الفيلم"))}</span>${pchips(s.ps)}</div>`:""}
+  ${factsCard(FACTS.filter(f=>wList(f.s).includes(id)&&(isFilm(s)||factOpen(f))))}
+  ${fbBox("s:"+id,()=>({kind:"song",src:`${TK(s,"Song","Poem","Film")} “${plain(s.ru)}” by ${plain(s.by)} (id ${id})`}))}`;
 }
 function songQs(s,li){ /* the lesson's words and lines are what it teaches; everything else must already be known */
   const l=s.lessons[li],ws=(l.words||[]).map(r=>ITEMS[wkey(r)]).filter(Boolean),ph=(l.phrases||[]).map(r=>ITEMS[pkey(r)]).filter(Boolean);
@@ -2780,7 +2782,7 @@ function songQs0(s,li,l,ws,ph){
 }
 function startSong(id,li){
   const s=SONGm[id];if(!s||!s.lessons[li])return;
-  startQ(songQs(s,li),"song",`Song “${plain(s.ru)}” lesson ${li+1}: ${s.lessons[li].en} (${id}:${li+1})`);
+  startQ(songQs(s,li),"song",`${TK(s,"Song","Poem","Film")} “${plain(s.ru)}” lesson ${li+1}: ${s.lessons[li].en} (${id}:${li+1})`);
   if(Q)Q.song={id,li};
 }
 function vMore(){
@@ -2804,7 +2806,7 @@ function vMore(){
 `)}
   ${SONGS.length?foldCard("m-lyr",T("Lyrics and poem texts","كلمات الأغاني ونصوص القصائد"),`
    ${fs(T("Lyrics are copyrighted: paste them once, and they stay on this phone.","كلمات الأغاني محمية بحقوق النشر: الصق⟦ي|⟧ها مرة واحدة، وتبقى على هذا الهاتف."))}
-   <div class="list">${SONGS.map(s=>`<a class="li" href="#song/${esc(s.id)}/lyrics"><div class="grow"><div class="t ru">${esc(s.ru)}</div><div class="s">${LYR[s.id]?T("Added on this phone","مضافة على هذا الهاتف"):s.text?T("Built in (public domain)","مضمّنة (ملك عام)"):T("Not added yet: tap to add","لم تُضف بعد: اضغط⟦ي|⟧ للإضافة")}</div></div>${CHEV}</a>`).join("")}</div>`):""}
+   <div class="list">${SONGS.filter(s=>!isFilm(s)).map(s=>`<a class="li" href="#song/${esc(s.id)}/lyrics"><div class="grow"><div class="t ru">${esc(s.ru)}</div><div class="s">${LYR[s.id]?T("Added on this phone","مضافة على هذا الهاتف"):s.text?T("Built in (public domain)","مضمّنة (ملك عام)"):T("Not added yet: tap to add","لم تُضف بعد: اضغط⟦ي|⟧ للإضافة")}</div></div>${CHEV}</a>`).join("")}</div>`):""}
   ${foldCard("m-bak",T("Backup","النسخة الاحتياطية"),`
    ${fs(T("Progress lives on this phone. Updates never erase it.","التقدم محفوظ على هذا الهاتف ولا تمسحه التحديثات."))}
    <div class="row"><button type="button" class="btn small" data-act="backup">${T("Save a backup file","حفظ نسخة احتياطية")}</button><label class="btn small">${T("Restore from backup","استعادة من نسخة")}<input type="file" accept=".json,application/json" data-act="restore" class="sr"></label></div><p class="msg" id="bkmsg"></p>`)}
@@ -3195,7 +3197,7 @@ function vListen(){
    <div class="switch"><span>${T("Hear each item","سماع كل عنصر")}</span>${seg("aureps",A.reps,[[1,"1×"],[2,"2×"],[3,"3×"]])}</div>
    <div class="switch"><span>${T("Songs in the mix","أغانٍ في المزيج")}</span>${seg("ausong",A.song?1:0,[[1,T("On","تشغيل")],[0,T("Off","إيقاف")]])}</div>`)}
   ${rs.length?foldCard("l-read",T("Texts and dialogues","النصوص والحوارات"),`<div class="list">${rs.map(r=>row("r",r.id,L0(r),isDialog(r)?T("Dialogue","حوار"):"")).join("")}</div>`):""}
-  ${SONGS.length?foldCard("l-song",T("Songs and poems","الأغاني والقصائد"),`<div class="list">${SONGS.map(s=>row("s",s.id,s.ru,`<span class="ru">${esc(s.by)}</span>${songLines(s).length?"":" · "+T("no text yet: add it on its page","بلا نص بعد: ⟦أضيفيه|أضفه⟧ في صفحتها")}`,1)
+  ${SONGS.length?foldCard("l-song",T("Songs and poems","الأغاني والقصائد"),`<div class="list">${SONGS.filter(s=>!isFilm(s)).map(s=>row("s",s.id,s.ru,`<span class="ru">${esc(s.by)}</span>${songLines(s).length?"":" · "+T("no text yet: add it on its page","بلا نص بعد: ⟦أضيفيه|أضفه⟧ في صفحتها")}`,1)
      +(isPoem(s)||!FOLDS.has("own")&&!SONGF[s.id]?"":`<div class="row" style="margin:0 0 8px"><label class="btn small">${SONGF[s.id]?T("Replace my audio file","استبدال ملفي الصوتي"):T("Use my own audio file","استخدام ملفي الصوتي")}<input type="file" accept="audio/*" data-act="songfile" data-id="${esc(s.id)}" class="sr"></label>${SONGF[s.id]?`<button type="button" class="btn small" data-act="songfilerm" data-id="${esc(s.id)}">${T("Remove","إزالة")}</button><span class="count">${esc(SONGF[s.id])}</span>`:""}</div>`)).join("")}</div>
    <p class="count">${T("A song plays from its video, with the screen on. Your own audio file plays with the screen locked too, and stays on this phone.","تُسمع الأغنية من الفيديو والشاشة مفتوحة. أمّا ملفك الصوتي فيعمل والشاشة مقفلة أيضًا، ويبقى على هذا الهاتف.")}</p>
    ${FOLDS.has("own")?"":`<button type="button" class="btn small" data-act="ownfiles" style="align-self:flex-start">${T("Use my own audio files","استخدام ملفاتي الصوتية")}</button>`}`):""}
@@ -3457,7 +3459,7 @@ const VOWS="аоеиуыэюя",CONS="бпвфдтгкхзсжшщчцлмнр";
 const oneWord=it=>it&&it.kind==="w"&&!/[\s-]/.test(plain(it.ru));
 const realForm=w=>{const n=tn(w);return FWD.has(n)||FWT.has(n)||FREE.has(n)};
 /* swaps that would spell another real Russian word, found with the dictionary by tools/drill-audit.mjs */
-const REALSWAP=new Set(["шашка","голод","вольно","бремя","жесть","девать","копить","обить","картошка"]);
+const REALSWAP=new Set(["шашка","голод","вольно","бремя","жесть","девать","копить","обить","картошка","нечего"]);
 function missQ(it){
   const w=plain(it.ru).toLowerCase();if(!oneWord(it)||w.length<4||/ё/.test(w))return null;
   for(const i of shuffle([...w].map((_,i)=>i).slice(1))){const c=w[i],near=NEARL[c];if(!near)continue;
@@ -3953,7 +3955,7 @@ function renderQ(){
      <div class="card body" style="margin:0">${md(L(p.body))}</div>${p.bridge?`<div class="card bridge body" style="margin:0"><span class="label">${T("From what you already know","ممّا تعرف⟦ين|⟧ه أصلًا")}</span><p>${md(L(p.bridge))}</p></div>`:""}
      <button type="button" class="btn primary wide" data-act="next">${T("Got it, let's practise","فهمت، لنتدرّب")}</button>`;
   }else if(q.t==="snote"){const s=SONGm[q.sid],l=s.lessons[q.li];
-    body=`<p class="prompt">${isPoem(s)?T("Poem","قصيدة"):T("Song","أغنية")} · <span class="ru">${esc(s.ru)}</span> · ${T(`lesson ${q.li+1} of ${s.lessons.length}`,`الدرس ${q.li+1} من ${s.lessons.length}`)}</p><h1 style="margin:0">${esc(L(l))}</h1>
+    body=`<p class="prompt">${kindOf(s)} · <span class="ru">${esc(s.ru)}</span> · ${T(`lesson ${q.li+1} of ${s.lessons.length}`,`الدرس ${q.li+1} من ${s.lessons.length}`)}</p><h1 style="margin:0">${esc(L(l))}</h1>
      <div class="card body" style="margin:0">${md(L(l.body))}</div>${l.bridge?`<div class="card bridge body" style="margin:0"><span class="label">${T("From what you already know","ممّا تعرف⟦ين|⟧ه أصلًا")}</span><p>${md(L(l.bridge))}</p></div>`:""}
      <button type="button" class="btn primary wide" data-act="next">${T("Got it, let's practise","فهمت، لنتدرّب")}</button>`;
   }else if(q.t==="intro"){const it=q.it;S.seen[it.key]=1;save();
@@ -4117,9 +4119,9 @@ function renderEnd(){
      <button type="button" class="btn primary wide" data-act="step" data-id="${esc(nx.id)}">${T("Next","التالي")}</button></div>`:""}
    ${sg&&snx>=0?`<div class="card"><span class="label">${T(`Next: lesson ${snx+1} of ${sg.lessons.length}`,`التالي: الدرس ${snx+1} من ${sg.lessons.length}`)}</span><h2>${esc(L(sg.lessons[snx]))}</h2>
      <button type="button" class="btn primary wide" data-act="song" data-id="${esc(sg.id)}" data-li="${snx}">${T("Next","التالي")}</button></div>`:""}
-   ${sg&&snx<0?`<div class="card"><h2>${TK(sg,T("You've learned the song's words","تعلّمت كلمات الأغنية"),T("You've learned the poem's words","تعلّمت كلمات القصيدة"))}</h2><p class="lead">${TK(sg,T("Play the song again: you'll recognise much more now.","شغّل⟦ي|⟧ الأغنية مرة أخرى: ستعرف⟦ين|⟧ أكثر بكثير الآن."),T("Read the poem again: you'll recognise much more now.","⟦اقرئي|اقرأ⟧ القصيدة مرة أخرى: ستعرف⟦ين|⟧ أكثر بكثير الآن."))}</p></div>`:""}
+   ${sg&&snx<0?`<div class="card"><h2>${TK(sg,T("You've learned the song's words","تعلّمت كلمات الأغنية"),T("You've learned the poem's words","تعلّمت كلمات القصيدة"),T("You've learned the film's words","تعلّمت كلمات الفيلم"))}</h2><p class="lead">${TK(sg,T("Play the song again: you'll recognise much more now.","شغّل⟦ي|⟧ الأغنية مرة أخرى: ستعرف⟦ين|⟧ أكثر بكثير الآن."),T("Read the poem again: you'll recognise much more now.","⟦اقرئي|اقرأ⟧ القصيدة مرة أخرى: ستعرف⟦ين|⟧ أكثر بكثير الآن."),T("Now the film: catch them as they go by.","والآن إلى الفيلم: التقط⟦يها|ها⟧ وهي تمرّ."))}</p></div>`:""}
    ${Q.title==="practice"?`<button type="button" class="btn primary wide" data-act="again">${T("Another round","جولة أخرى")}</button>`:""}
-   <button type="button" class="btn wide" data-act="quit">${Q.back?T("Back to the page","العودة إلى الصفحة"):fromPath?T("Back to the path","العودة إلى المسار"):sg?TK(sg,T("Back to the song","العودة إلى الأغنية"),T("Back to the poem","العودة إلى القصيدة")):Q.title==="practice"?T("Back to Practice","العودة إلى التدريب"):T("Back","رجوع")}</button>
+   <button type="button" class="btn wide" data-act="quit">${Q.back?T("Back to the page","العودة إلى الصفحة"):fromPath?T("Back to the path","العودة إلى المسار"):sg?TK(sg,T("Back to the song","العودة إلى الأغنية"),T("Back to the poem","العودة إلى القصيدة"),T("Back to the film","العودة إلى الفيلم")):Q.title==="practice"?T("Back to Practice","العودة إلى التدريب"):T("Back","رجوع")}</button>
    ${fbBox("d:"+Q.qid,()=>{const qs=Q.list.filter(q=>q.t!=="intro"&&q.t!=="card"&&q.t!=="text"),wr=Q.list.map((q,i)=>Q.res[i]===false?(q.t==="match"?q.items.filter(it=>q.miss.has(it.key)).map(it=>it.ru).join(", "):q.x&&q.x.full?q.x.full:(q.x||q.it).ru):null).filter(Boolean);return {kind:"drill",src:Q.src,score:`${Q.right}/${qs.length} right`,wrong:wr.join(", ")}})}</div>`;
 }
 
