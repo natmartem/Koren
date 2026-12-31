@@ -153,7 +153,8 @@ const songIds = new Set();
   if (n[5] && !/^(в|во|на) /.test(n[5])) err(w, "where must start with в, во or на");
   [0, 5, 6, 7, 8, 9, 10].forEach(k => n[k] && checkStress(n[k], w));
 });
-(C.adjs || []).forEach((a, i) => { if (a.length !== 7) err(`adjective ${i + 1}`, "needs 7 fields"); a.slice(0, 4).forEach(f => checkStress(f, `adjective ${a[0]}`)); });
+(C.adjs || []).forEach((a, i) => { if (a.length !== 7 && a.length !== 8) err(`adjective ${i + 1}`, "needs 7 fields (8 with the exact nouns)");
+  if (a.length === 8) a[7].split("|").forEach(x => { if (!(C.nouns || []).some(n => n[0] === x)) err(`adjective ${a[0]}`, `“${x}” is not in nouns`); }); a.slice(0, 4).forEach(f => checkStress(f, `adjective ${a[0]}`)); });
 (C.verbs || []).forEach((v, i) => {
   if (v.length !== 10) err(`verb ${i + 1} (${v[0]})`, "needs 10 fields");
   v.slice(0, 1).concat(v.slice(3, 9)).forEach(f => checkStress(f, `verb ${v[0]}`));

@@ -582,7 +582,8 @@ const itemFits=(x,K)=>fits(itemText(x),K);
 function generate(c){
   const INS=new Map();(c.withForms||[]).join("\n").split(/\s*[·\n]\s*/).forEach(x=>{const [a,b]=x.trim().split(/\s+/);if(a&&b)INS.set(a,b)});
   N=(c.nouns||[]).map(a=>({nom:a[0],en:a[1],ar:a[2],g:a[3],cat:a[4],where:a[5]||"",acc:a[6]||"",gen:a[7]||"",dat:a[8]||"",gpl:a[9]||"",pl:a[10]||"",ins:INS.get(a[0])||"",song:isSongWord(ITEMS[wkey(a[0])])}));
-  ADJ=(c.adjs||[]).map(a=>({f:{m:a[0],f:a[1],n:a[2],pl:a[3]},en:a[4],ar:a[5],cats:a[6]||""}));
+  ADJ=(c.adjs||[]).map(a=>({f:{m:a[0],f:a[1],n:a[2],pl:a[3]},en:a[4],ar:a[5],cats:a[6]||"",only:a[7]?new Set(a[7].split("|")):null}));
+  const suits=(a,n)=>a.only?a.only.has(n.nom):a.cats.includes(n.cat); /* the kinds of noun it goes with, or the exact nouns */
   VERBS=(c.verbs||[]).map(a=>({inf:a[0],en:a[1],ar:a[2],forms:a.slice(3,9),compl:String(a[9]||"").split("|").filter(Boolean)}));
   FORMIDX=new Map();BASEIDX={};
   const addSet=set=>{set=[...new Set(set.filter(Boolean))];if(set.length<3)return;set.forEach(f=>{const k=plain(f).toLowerCase();if(!FORMIDX.has(k))FORMIDX.set(k,set)})};
@@ -761,7 +762,7 @@ function generate(c){
       const r=ar(n);
       if(n.cat!=="W"&&myOK(n))[POSS,TPOSS].forEach(P2=>gi("moy-tvoy","Э́то … "+n.nom+".",P2.m,P2[n.g],Object.values(P2),n,null,odd&&n.g!=="pl"?"tricky":"",
         [(plN(n)?"These are ":"This is ")+(P2===POSS?"my ":"your ")+nb(n)+".",r?dem(r)+" "+poss(r,P2===POSS?"ي":"ك","nom")+".":""]));
-      ADJ.filter(a=>a.cats.includes(n.cat)).forEach(a=>{
+      ADJ.filter(a=>suits(a,n)).forEach(a=>{
         const ae=EB(a.en),an=(plN(n)?"These are ":"This is ")+(bare(n)?ae+" "+nb(n):aan(ae+" "+nb(n)))+".",sub=n.cat==="P"?capE(who(n)):capE(theN(n));
         const aa=r?adjA(a,r):"";
         gi("moy-tvoy","Э́то … "+n.nom+".",a.f.m,a.f[n.g],Object.values(a.f),n,null,"adj",[an,aa?dem(r)+" "+r.s+" "+aa+".":""]);
@@ -771,7 +772,7 @@ function generate(c){
     }
     /* many: мои́ ключи́, но́вые ключи́ */
     if(n.pl){const r=ar(n),ok2=r&&r.pl;if(myOK(n))gi("moy-tvoy","Э́то мои́ … .",n.nom,n.pl,[n.nom,n.gen,n.gpl,n.acc],n,null,"pl",["These are my "+enPl(nb(n))+".",ok2?dem(r,true)+" "+poss(r,"ي","nom",true)+".":""]);
-      ADJ.filter(a=>a.cats.includes(n.cat)).forEach(a=>{const aa=ok2?adjA(a,r,true):"";gi("moy-tvoy","Э́то … "+n.pl+".",a.f.m,a.f.pl,Object.values(a.f),n,null,"adj",["These are "+EB(a.en)+" "+enPl(nb(n))+".",aa?dem(r,true)+" "+r.pl+" "+aa+".":""])})}
+      ADJ.filter(a=>suits(a,n)).forEach(a=>{const aa=ok2?adjA(a,r,true):"";gi("moy-tvoy","Э́то … "+n.pl+".",a.f.m,a.f.pl,Object.values(a.f),n,null,"adj",["These are "+EB(a.en)+" "+enPl(nb(n))+".",aa?dem(r,true)+" "+r.pl+" "+aa+".":""])})}
     /* school subjects and fields: what you love, study, like */
     if(n.cat==="I")ADJ.filter(a=>a.cats.includes("I")).forEach(a=>{const ae=EB(a.en),r=ar(n),aa=r?adjA(a,r):"";gi("moy-tvoy","Э́то … "+n.nom+".",a.f.m,a.f[n.g],Object.values(a.f),n,null,"adj",["This is "+ae+" "+nb(n)+".",aa?dem(r)+" "+r.s+" "+aa+".":""]);gi("moy-tvoy",cap(n.nom)+" … .",a.f.m,a.f[n.g],Object.values(a.f),n,null,"adj",[capE(nb(n))+" is "+ae+".",aa?aDef(r)+" "+aa+".":""])});
     if(n.g==="pl")return;
@@ -796,7 +797,7 @@ function generate(c){
       const rp=ar(n);
       things.forEach(t=>{const tn2=N.find(y=>y.nom===t),rt=ar(tn2);gi("nravitsya","… нра́вится "+t+".",n.nom,cap(n.dat),C3,n,null,"",[capE(who(n))+" likes "+(bare(tn2)?nb(tn2):"the "+nb(tn2))+".",rp&&rt?(rt.g==="f"?"تعجب ":"يعجب ")+whoA(n,"ي","acc")+" "+aDef(rt)+".":""])});
       STATES.forEach((st,i)=>gi("nravitsya","… "+st+".",n.nom,cap(n.dat),C3,n,null,"state",[capE(who(n))+" is "+["cold","warm","in pain"][i]+".",rp?whoA(n,"ي","nom")+(rp.g==="f"?" تشعر ":" يشعر ")+["بالبرد","بالدفء","بالألم"][i]+".":""]))}
-    if((["F","L","C","T","I","S"].includes(n.cat)&&n.acc)||n.nom==="еда́")gi("nravitsya","Мне нра́вится … .",n.nom,n.nom,[n.acc,n.gen,n.dat],n,null,"",["I like "+theN(n)+".",ar(n)?(ar(n).g==="f"?"تعجبني ":"يعجبني ")+aDef(ar(n))+".":""]);
+    if((["F","L","C","T","I","S"].includes(n.cat)&&n.acc)||["еда́","пе́сня","расска́з"].includes(n.nom))gi("nravitsya","Мне нра́вится … .",n.nom,n.nom,[n.acc,n.gen,n.dat],n,null,"",["I like "+theN(n)+".",ar(n)?(ar(n).g==="f"?"تعجبني ":"يعجبني ")+aDef(ar(n))+".":""]);
     /* numbers */
     if(n.gpl&&n.gen&&n.cat!=="C"){
       const one={m:"оди́н",f:"одна́",n:"одно́"}[n.g],two={m:"два",f:"две",n:"два"}[n.g],cs=[n.nom,n.gen,n.gpl,n.dat];
@@ -958,7 +959,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.40";
+const APP_VERSION="1.41";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
