@@ -3336,8 +3336,10 @@ function stressPosQ(x){
   const me=stressPos(x.ru);if(!me.at||me.n<2)return null;
   const last=me.at===me.n,label=last?"last":me.at;
   const hit=y=>{const o=stressPos(y.ru);return label==="last"?o.at===o.n:o.at===label};
-  const others=shuffle(PRm.stress.list.filter(y=>y!==x&&!/\s/.test(y.ru)&&stressPos(y.ru).n>=2&&!hit(y)&&itemFits(y,QK))).slice(0,3);
-  if(others.length<2)return null;
+  const others=shuffle(PRm.stress.list.filter(y=>y!==x&&!/\s/.test(y.ru)&&stressPos(y.ru).n>=2&&!hit(y)&&itemFits(y,QK)));
+  /* a name is never the only option with a capital: another name comes along, or the question is asked another way */
+  const capd=y=>/^[А-ЯЁ]/.test(y.ru);if(capd(x)){const i=others.findIndex(capd);if(i<0)return null;others.unshift(...others.splice(i,1))}
+  others.splice(3);if(others.length<2)return null;
   return {t:"spos",x,label,opts:shuffle([x,...others])};
 }
 /* which kind of question a principle item gets: the one that asks its weakest way */
