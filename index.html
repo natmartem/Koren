@@ -955,6 +955,53 @@ function generate(c){
   /* ideas in sentences of their own */
   [["Я понима́ю …","ситуа́ция","I understand the situation.","أفهم الوضع."],["Она́ понима́ет …","ситуа́ция","She understands the situation.","هي تفهم الوضع."],["Я понима́ю …","реа́кция","I understand the reaction.","أفهم ردّ الفعل."],["Я зна́ю …","тради́ция","I know this tradition.","أعرف التقليد."],["Я люблю́ …","жизнь","I love life.","أحبّ الحياة."],["Мы лю́бим …","жизнь","We love life.","نحبّ الحياة."],["Я чита́ю …","информа́ция","I'm reading the information.","أقرأ المعلومات."],["Ты зна́ешь …","профе́ссия","","" ],["Я хочу́ …","профе́ссия","I want a profession.","أريد مهنة."],["Я ви́жу …","эмо́ция","I see the emotion.","أرى العاطفة."]].forEach(([f,x,e,a])=>{const n=nn(x);if(!n||!e)return;
     gi("acc-fem",f+" .",n.nom,n.acc,[n.nom,n.gen,n.ins],n,null,/ь$/.test(x)?"tricky":"",[e.replace("this tradition","the tradition"),a])});
+  /* ---- joining words (1.49): потому́ что, е́сли, пото́м; уже́, ещё, то́лько; без, для, по́сле. Each sentence is asked twice: for the joining
+     word, on its own card, and for the ending next to it, on that ending's card ---- */
+  const JW={};[["потому́ что","because","لأنّ"],["е́сли","if","إذا"],["пото́м","then","ثمّ"],["то́лько","only","فقط"],["уже́","already","بالفعل"],["ещё","still","ما زال"],["почему́","why","لماذا"]].forEach(([a,b,d])=>JW[a]={nom:a,en:b,ar:d});
+  const gj=(frame,w,sen,part,others)=>{if(sen[0]&&sen[1])gi("join",frame,"",w,others,JW[w],null,part||"",sen)};
+  const J1=["потому́ что","е́сли","пото́м","почему́"],J2=["уже́","ещё","то́лько","пото́м"],WA=w=>PRO[pnOf(w)][1],noS=a=>a.replace(/^\S+ /,""),cl=(w,inf,c,n)=>`${n?"не ":""}${fOf(w,inf)}${c?" "+c:""}`;
+  const eAdv=(e,x)=>e.replace(/^(I'm|You're|We're|They're|She's|He's|Mum's|My brother's|(?:Mum|My brother) is|My \w+|\S+) /,"$1 "+x+" "),eVerb=e=>e.replace(/^(My \w+|\S+) /,"");
+  /* потому́ что: Ма́ма не спит, потому́ что рабо́тает. */
+  const LI=["لأنني","لأنكِ","لأنها","لأنه","لأننا","لأنكم","لأنهم"],STILL=["ما زلتُ","ما زلتِ","ما زالت","ما زال","ما زلنا","ما زلتم","ما زالوا"];
+  [[["спать","",1,true],["рабо́тать","",0,true]],[["идти́","на рабо́ту",1,true],["отдыха́ть","до́ма",0,true]],[["идти́","домо́й",0,true],["хоте́ть","спать",0,false]],[["пить","ко́фе",0,false],["рабо́тать","но́чью",0,false]],[["говори́ть","по-ру́сски",0,false],["жить","в Москве́",0,false]],[["учи́ть","ру́сский язы́к",0,true],["жить","в Москве́",0,false]]]
+    .forEach(([[i1,c1,n1,t1],[i2,c2,n2,t2]])=>["Я","Ты","Она́","Он","Мы","Они́","Ма́ма","Брат"].forEach(w=>{if(w==="Ты")return;
+      const sen=[`${vE(w,i1,c1,n1,t1)} because ${lcE(vE(NS[w]?NS[w][0]:w,i2,c2,n2,t2))}.`,`${vA(w,i1,c1,n1)} ${LI[WA(w)]} ${noS(vA(w,i2,c2,n2))}.`];
+      gj(`${w} ${cl(w,i1,c1,n1)}, … ${cl(w,i2,c2,n2)}.`,"потому́ что",sen,"",["а пото́м","но е́сли","е́сли"]);
+      gv(`${w} ${cl(w,i1,c1,n1)}, потому́ что …${c2?" "+c2:""}.`,w,i2,sen)}));
+  /* почему́: Почему́ ты не спишь? */
+  [["спать","",true],["рабо́тать","",true],["идти́","домо́й",true],["пить","ко́фе",false],["говори́ть","по-ру́сски",false]].forEach(([inf,c,t])=>Object.keys(PQ).forEach(p=>{const P=PQ[p][0],sen=["Why "+lc(verbE(inf,P,true,c,true,t)).replace(/\?$/,p==="вы"?"? (polite)":"?"),verbA(inf,P,true,c,true).replace(/^ألا ([^\s؟]+)/,(m,v)=>"لماذا لا "+v+(/^(она́|он)$/.test(p)?" "+PQ[p][2]:""))];
+    gj(`… ${p} ${cl(P,inf,c,1)}?`,"почему́",sen,"",["когда́","е́сли","где"]);gv(`Почему́ ${p} не …${c?" "+c:""}?`,P,inf,sen)}));
+  /* е́сли: Е́сли хо́лодно, мы пьём чай. */
+  [["хо́лодно","If it's cold","إذا كان الجوّ باردًا",[["пить","чай"],["отдыха́ть","до́ма"],["е́хать","на такси́"]]],["тепло́","If it's warm","إذا كان الجوّ دافئًا",[["отдыха́ть","в па́рке"],["идти́","в парк"]]],["темно́","If it's dark","إذا حلّ الظلام",[["е́хать","на такси́"],["идти́","домо́й"]]]]
+    .forEach(([st,e,a,vs])=>vs.forEach(([inf,c])=>["Я","Она́","Он","Мы","Они́","Ма́ма","Брат"].forEach(w=>{const sen=[`${e}, ${lcE(vE(w,inf,c,false,false))}.`,`${a}، ${NS[w]?"ف"+vA(w,inf,c):noS(vA(w,inf,c))}.`];
+      gj(`… ${st}, ${lcR(w)} ${cl(w,inf,c)}.`,"е́сли",sen,"",["потому́ что","пото́м","почему́"]);
+      gv(`Е́сли ${st}, ${lcR(w)} … ${c}.`,w,inf,sen)})));
+  /* пото́м: Она́ обе́дает, а пото́м отдыха́ет. */
+  [[["обе́дать",""],["отдыха́ть",""]],[["рабо́тать",""],["идти́","домо́й"]],[["пить","ко́фе"],["идти́","на рабо́ту"]],[["есть","суп"],["пить","чай"]],[["чита́ть","кни́гу"],["спать",""]],[["обе́дать","в кафе́"],["идти́","в кино́"]]]
+    .forEach(([[i1,c1],[i2,c2]])=>["Я","Она́","Он","Мы","Они́","Ма́ма","Брат"].forEach(w=>{const sen=[`${vE(w,i1,c1,false,false)}, and then ${eVerb(vE(w,i2,c2,false,false))}.`,`${vA(w,i1,c1)} ثمّ ${noS(vA(w,i2,c2))}.`];
+      gj(`${w} ${cl(w,i1,c1)}, а … ${cl(w,i2,c2)}.`,"пото́м",sen,"",["потому́ что","е́сли","почему́"]);
+      gv(`${w} ${cl(w,i1,c1)}, а пото́м …${c2?" "+c2:""}.`,w,i2,sen)}));
+  /* то́лько, уже́, ещё, ещё не */
+  const WJ=["Я","Она́","Он","Мы","Они́","Ма́ма","Брат"],oth=x=>J2.filter(y=>y!==x);
+  [["пить","во́ду"],["есть","суп"],["говори́ть","по-ру́сски"],["рабо́тать","до́ма"],["люби́ть","ко́фе"],["игра́ть","до́ма"]].forEach(([inf,c])=>WJ.forEach(w=>{const sen=[eAdv(vE(w,inf,c,false,false),"only")+".",`${vA(w,inf,c)} فقط.`];
+    gj(`${w} ${fOf(w,inf)} … ${c}.`,"то́лько",sen,"time",oth("то́лько"));gv(`${w} … то́лько ${c}.`,w,inf,sen)}));
+  [["спать","",true],["рабо́тать","",true],["идти́","домо́й",true],["говори́ть","по-ру́сски",false]].forEach(([inf,c,t])=>WJ.forEach(w=>{const sen=[eAdv(vE(w,inf,c,false,t),"already")+".",`${vA(w,inf,c)} بالفعل.`];
+    gj(`${w} … ${cl(w,inf,c)}.`,"уже́",sen,"time",oth("уже́"));gv(`${w} уже́ …${c?" "+c:""}.`,w,inf,sen)}));
+  [["спать","",true],["рабо́тать","",true],["обе́дать","",true],["ждать","авто́бус",true],["жить","в Москве́",false]].forEach(([inf,c,t])=>WJ.forEach(w=>{const a=vA(w,inf,c),sen=[eAdv(vE(w,inf,c,false,t),"still")+".",`${a.split(" ")[0]} ${STILL[WA(w)]} ${noS(a)}.`];
+    gj(`${w} … ${cl(w,inf,c)}.`,"ещё",sen,"time",oth("ещё"));gv(`${w} ещё …${c?" "+c:""}.`,w,inf,sen)}));
+  [["говори́ть","по-ру́сски",false],["спать","",true],["понима́ть","по-ру́сски",false],["знать","отве́т",false]].forEach(([inf,c,t])=>WJ.forEach(w=>{const sen=[vE(w,inf,c,true,t)+" yet.",`${vA(w,inf,c,true)} بعد.`];
+    gj(`${w} … ${cl(w,inf,c,1)}.`,"ещё",sen,"time",["уже́","то́лько","пото́м"]);gv(`${w} ещё не …${c?" "+c:""}.`,w,inf,sen)}));
+  [["до́ма","at home","في البيت"],["на рабо́те","at work","في العمل"],["в шко́ле","at school","في المدرسة"]].forEach(([c,e,a])=>[["Я","I'm","أنا",0],["Она́","She's","هي",2],["Он","He's","هو",3],["Мы","We're","نحن",4],["Они́","They're","هم",6],["Ма́ма","Mum's","أمّي",2]].forEach(([w,we,wa,k])=>{
+    gj(`${w} … ${c}.`,"уже́",[`${we} already ${e}.`,`${wa} ${a} بالفعل.`],"time",oth("уже́"));gj(`${w} … ${c}.`,"ещё",[`${we} still ${e}.`,`${wa} ${STILL[k]} ${a}.`],"time",oth("ещё"))}));
+  /* без, для, по́сле: the ending of нет */
+  const go3=(frame,n,sen)=>{if(n&&n.gen&&sen[0]&&sen[1])gi("u-menya",frame,n.nom,n.gen,[n.nom,n.acc,n.dat,n.ins],n,null,"of",sen)};
+  [["Чай","tea","شاي",["са́хар","молоко́"]],["Ко́фе","coffee","قهوة",["са́хар","молоко́"]],["Пи́цца","pizza","بيتزا",["мя́со","сыр"]],["Суп","soup","حساء",["мя́со","соль","ры́ба"]],["Рис","rice","أرز",["соль","мя́со"]]].forEach(([a,e,d,ns])=>ns.forEach(b=>{const n=nn(b);if(n)go3(`${a} без … .`,n,[`${capE(e)} without ${nb(n)}.`,`${d} بدون ${ar(n).s}.`])}));
+  ["са́хар","молоко́"].forEach(b=>{const n=nn(b);if(n)go3("Я не пью ко́фе без … .",n,[`I don't drink coffee without ${nb(n)}.`,`لا أشرب القهوة بدون ${ar(n).s}.`])});
+  [["маши́на","a car"],["телефо́н","a phone"],["компью́тер","a computer"],["интерне́т","the internet"],["холоди́льник","a fridge"]].forEach(([b,e])=>{const n=nn(b);if(n)[["Я живу́","I live","أعيش"],["Мы живём","We live","نعيش"]].forEach(([r,re,ra])=>go3(`${r} без … .`,n,[`${re} without ${e}.`,`${ra} بدون ${ar(n).s}.`]))});
+  const li=w=>/^ال/.test(w)?"لل"+w.slice(2):"ل"+w;
+  N.filter(n=>n.cat==="P"&&n.gen&&n.g!=="pl"&&!n.song).forEach(n=>{const wa=whoA(n,"ي","gen");if(!wa)return;[["Э́то","This is","هذا"],["Письмо́","A letter","رسالة"],["Кни́га","A book","كتاب"]].forEach(([r,e,a])=>go3(`${r} для … .`,n,[`${e} for ${who(n)}.`,`${a} ${li(wa)}.`]))});
+  [["рабо́та","work"],["уро́к","the lesson"],["обе́д","lunch"],["у́жин","dinner"],["за́втрак","breakfast"]].forEach(([b,e])=>{const n=nn(b);if(!n)return;[["Я","отдыха́ть",""],["Мы","идти́","в парк"],["Она́","идти́","домо́й"],["Я","пить","чай"],["Брат","спать",""],["Они́","игра́ть",""]].forEach(([w,inf,c])=>{const x=vE(w,inf,c,false,false),y=vA(w,inf,c).replace(/^(أنا|نحن) /,"");
+    go3(`${w} ${cl(w,inf,c)} по́сле … .`,n,[`${x} after ${e}.`,`${y} بعد ${aDef(ar(n))}.`]);go3(`По́сле … ${lcR(w)} ${cl(w,inf,c)}.`,n,[`After ${e} ${lcE(x)}.`,`بعد ${aDef(ar(n))} ${NS[w]?noS(vA(w,inf,c)).replace(/^\S+/,"$& "+NS[w][2]):noS(vA(w,inf,c))}.`])})});
   /* ---- which answer fits? a question and four true-looking answers, one of which answers it ---- */
   RPL=[];
   const TE={"в сре́ду":["on Wednesday","يوم الأربعاء"],"в понеде́льник":["on Monday","يوم الاثنين"],"в суббо́ту":["on Saturday","يوم السبت"],"в воскресе́нье":["on Sunday","يوم الأحد"],"за́втра":["tomorrow","غدًا"],"у́тром":["in the morning","في الصباح"],"ве́чером":["in the evening","في المساء"]};
@@ -972,7 +1019,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.48";
+const APP_VERSION="1.49";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -1325,7 +1372,7 @@ function gradeOf(q,ok,ms,close){
   return ms>line?2:typed&&ms<line/2?4:3;
 }
 /* which form of which word a sentence asks: the answer word, read through the form tables */
-const RULEP=new Set(["no-is","ty-vy","idu-edu","chunks","stress","lookalike"]);
+const RULEP=new Set(["no-is","join","ty-vy","idu-edu","chunks","stress","lookalike"]);
 function formOf(x){
   if(!x)return null;if(x._fm!==undefined)return x._fm;
   const base=x.base?tn(plain(x.base)):"",want=WANT[x.pid]||[],kw=VERBP.has(x.pid)?"v":x.pid==="moy-tvoy"?"a":CASEP.has(x.pid)?"n":"";
@@ -1363,8 +1410,8 @@ function fxTarget(q){
 }
 /* the words of a sentence that have a memory */
 function sentWords(text){
-  const out=[],all=new Set(tk(text).map(tn)); /* “что тако́е” is in a sentence only with both its words */
-  tk(text).forEach(t=>{const n=tn(t),ks=new Set([...(FWD.get(n)||[]),...(FWT.get(n)||[])]);ks.forEach(k=>{const it=ITEMS[k];if(it&&it.kind==="w"&&!out.includes(it)&&(it.ru!=="что тако́е"||tk(it.ru).every(x=>all.has(tn(x)))))out.push(it)})});
+  const out=[],all=new Set(tk(text).map(tn)); /* “что тако́е”, “потому́ что” are in a sentence only with both their words */
+  tk(text).forEach(t=>{const n=tn(t),ks=new Set([...(FWD.get(n)||[]),...(FWT.get(n)||[])]);ks.forEach(k=>{const it=ITEMS[k];if(it&&it.kind==="w"&&!out.includes(it)&&(!/\s/.test(it.ru)||tk(it.ru).every(x=>all.has(tn(x)))))out.push(it)})});
   return out;
 }
 /* an answer: its own memory, then down credit (only to memories already below 90%, so fresh ones don't inflate). A miss stays where it slipped. */
@@ -2449,6 +2496,7 @@ const rpG={
   board:(x,y,w,h,t)=>`<rect x="${x-3}" y="${y-3}" width="${w+6}" height="${h+6}" fill="#5a4030"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#2c3a33"/><text x="${x+w/2}" y="${y+h/2+6}" text-anchor="middle" style="font:400 18px 'Oranienbaum',serif" fill="#d6d2c6">${t}</text>`,
 };
 const RP_PIC={
+  evening:["night",1,p=>`${rpG.win(p,36,14,66,50)}${rpG.carpet(236,16,66,56)}${rpG.lamp(p,170)}${rpG.table(p,116,66,110)}${rpG.floor()}${rpG.tea(140,66)}${rpG.books(188,66)}<ellipse cx="72" cy="107" rx="15" ry="3" fill="#d6d2c6"/><path d="M62 105q9 -6 17 0q-8 5 -17 0zM79 105l5 -3v6z" fill="#8b959c"/>${rpG.cat(104,108,1.2)}`],
   kazan:["dusk",0,p=>`${rpG.flakes(12,9)}<path d="M0 84q60 -10 130 -6t190 -4v46H0z" fill="#8f8c84"/><path d="M104 82V54h112v28z" fill="#a9a69c"/><path d="M134 54q0 -22 26 -30q26 8 26 30z" fill="#4f6f7a"/><path d="M160 24v-8" stroke="#cdb070" stroke-width="1.6"/><path d="M162.6 12.4a3 3 0 1 0 0 4.4a2.4 2.4 0 1 1 0 -4.4z" fill="#cdb070"/>${[92,112,202,222].map((x,j)=>`<rect x="${x}" y="${j%3?34:28}" width="6" height="${j%3?48:54}" fill="#b6b3a8"/><path d="M${x-1} ${j%3?34:28}l4 -14l4 14z" fill="#4f6f7a"/>`).join("")}${[122,142,162,182].map(x=>`<path d="M${x} 82V68q7 -9 14 0v14z" fill="#cdb37c"/>`).join("")}<path d="M0 96h320v24H0z" fill="#5d6770"/><path d="M20 103h60M130 108h80M230 102h50" stroke="#8b959c" stroke-width="1.4"/>`],
   krym:["dusk",0,p=>`<path d="M0 62l60 -26l40 14l60 -34l70 36l50 -16l40 20v64H0z" fill="#55585c"/><path d="M0 78h320v18H0z" fill="#4d6470"/><path d="M14 84h44M250 88h56" stroke="#8b959c" stroke-width="1.4"/><path d="M64 98V62h128v36z" fill="#a9a69c"/><path d="M56 64l14 -14h116l14 14z" fill="#7a4a3a"/>${[76,100,124,148,172].map(x=>`<path d="M${x} 88V74q6 -8 12 0v14z" fill="#cdb37c"/>`).join("")}<rect x="206" y="40" width="9" height="58" fill="#b6b3a8"/><path d="M204 40l6.5 -16l6.5 16z" fill="#4f6f7a"/>${rpG.ground(98)}<path d="M240 104h40l-5 9h-30z" fill="#b6b3a8"/><path d="M257 104V92h6v12z" fill="#a09d92"/><path d="M260 92q-12 -10 -14 10M260 92q12 -10 14 10M260 92q-5 -12 -7 10M260 92q5 -12 7 10" stroke="#a9c0cc" stroke-width="1.3" fill="none"/>`],
   bazar:["dusk",0,p=>`<path d="M0 78l46 -44l30 26l44 -46l50 50l36 -32l50 40l30 -22l34 28v42H0z" fill="#55585c"/><path d="M120 14l-16 17l10 3l8 -5l8 7l7 -5z M46 34l-11 11l8 2l6 -4l7 3z M206 32l-10 9l8 2l6 -3l7 3z" fill="#cfccc2"/>${[[24,"#7a3a32"],[124,"#3f5a52"],[224,"#8a6a3a"]].map(([x,c])=>`<path d="M${x} 50h76l-6 12h-64z" fill="${c}"/><path d="M${x+6} 60v44M${x+70} 60v44" stroke="#2b2c2f" stroke-width="2"/><rect x="${x+4}" y="86" width="68" height="18" fill="#5a4a3a"/>`).join("")}${[36,50,64,80].map(x=>`<ellipse cx="${x}" cy="81" rx="7" ry="6" fill="#3f6a4a"/><path d="M${x-3} 76q-3 5 0 10M${x+3} 76q3 5 0 10" stroke="#2c4a34" stroke-width="1.2" fill="none"/>`).join("")}<path d="M138 64h16l4 22h-24z" fill="#6a4a7a"/><path d="M164 64h16l4 22h-24z" fill="#8a4a3a"/><path d="M240 86v-8h20v8zM266 86v-11h16v11z" fill="#6a4030"/>${rpG.ground(104)}`],
@@ -2571,7 +2619,7 @@ function vPath(){
    its dots, the words are on the card. #topics and #principles still open it at their section. */
 const RULEG=[["change",["Change a word","تغيير الكلمة"],["moy-tvoy","v-prep","acc-masc","u-menya","nravitsya","with","numbers","ya-form"]],
   ["make",["Make new words","صنع كلمات جديدة"],["roots","hod","doer","ism-ist","tion","logy"]],
-  ["sent",["Whole sentences","جمل كاملة"],["no-is","ty-vy","idu-edu","chunks"]],
+  ["sent",["Whole sentences","جمل كاملة"],["no-is","join","ty-vy","idu-edu","chunks"]],
   ["sound",["Sound and script","الصوت والكتابة"],["stress","lookalike"]]];
 /* a rule added by a lesson pack joins the group of its kind */
 const ruleGroups=()=>{const placed=new Set(RULEG.flatMap(g=>g[2]).flatMap(cardPids)),to=p=>p.kind==="words"?"make":p.kind==="sound"?"sound":"change";
@@ -3889,7 +3937,7 @@ function caseHint(c,pid,g,lem,part){
   if(c==="acc"&&pid==="v-prep")return ["Going somewhere: в / на + the object form, в парк, на рабо́ту.","للذهاب إلى مكان: в / на + صيغة المفعول به، в парк، на рабо́ту."];
   if(c==="prep")return ["After в / на for where, the noun mostly takes -е: в па́рке, на рабо́те.","بعد в / на للمكان، يأخذ الاسم غالبًا ‎-е: в па́рке، на рабо́те."];
   if(c==="acc")return caseCard("acc",g,lem)==="acc-fem"?["An object: -а becomes -у, -я becomes -ю.","المفعول به: ‎-а تصبح ‎-у، و‎-я تصبح ‎-ю."]:["A masculine object: people and animals take -а (ви́жу бра́та), things stay as they are.","المفعول به المذكّر: الناس والحيوانات تأخذ ‎-а (ви́жу бра́та)، والأشياء تبقى كما هي."];
-  if(c==="gen")return pid==="numbers"?["After 2, 3 and 4, the noun takes the of-form: два бра́та.","بعد 2 و3 و4 يأخذ الاسم صيغة الإضافة: два бра́та."]:["After нет and у, the noun takes the of-form, like the second word of an idafa.","بعد нет وу يأخذ الاسم صيغة الإضافة، كالكلمة الثانية في الإضافة العربية."];
+  if(c==="gen")return pid==="numbers"?["After 2, 3 and 4, the noun takes the of-form: два бра́та.","بعد 2 و3 و4 يأخذ الاسم صيغة الإضافة: два бра́та."]:["After нет, у, без, для and по́сле, the noun takes the of-form, like the second word of an idafa.","بعد нет وу وбез وдля وпо́сле يأخذ الاسم صيغة الإضافة، كالكلمة الثانية في الإضافة العربية."];
   if(c==="gpl")return ["After 5 and up, the noun takes the of-form plural.","بعد 5 فما فوق يأخذ الاسم صيغة الإضافة في الجمع."];
   if(c==="dat")return ["The one who likes, or feels cold, is ‘to whom’: мне, ма́ме, as in يعجبني.","مَن يُعجبه الشيء أو يشعر بالبرد يأتي بصيغة «لِمَن»: мне، ма́ме، كما في «يعجبني»."];
   if(c==="ins")return ["After с ‘with’, and for a job (рабо́тает врачо́м), the with-form.","بعد с «مع»، وللمهنة (рабо́тает врачо́м)، صيغة «مع»."];

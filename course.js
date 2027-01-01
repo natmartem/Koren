@@ -40,7 +40,8 @@ path: [
  "p:ya-form:inf","r:razgovor","t:city","p:v-prep:to","r:amira","p:moy-tvoy:this","t:days:1","t:describe:3","r:walk","r:pharmacy",
  "p:v-prep:tricky","t:transport","p:idu-edu","r:metro","p:chunks:more","p:with",
  "p:nravitsya","r:flat","p:nravitsya:state",
- "t:work","p:with:job","t:days:2","p:u-menya","r:family","r:grandma","p:u-menya:net","r:commute","r:neighbour","t:body","r:doctor",
+ "t:work","p:with:job","t:days:2","p:u-menya","r:family","r:grandma","p:u-menya:net","r:commute","r:neighbour","t:links:1","p:join","t:body","r:doctor",
+ "t:links:2","p:join:time","p:u-menya:of","r:evening",
  "t:numbers","p:numbers","p:numbers:age","r:bodyread","t:shop","r:keys","r:cafe","r:market","p:ya-form:imp","t:monopoly","r:monopoly","r:taxi","r:airport",
  "t:days","p:acc-fem:days","r:week","r:day","t:months","r:seasons","r:year","r:birthdays","p:acc-fem:tricky",
  "t:regions","r:kazan","r:bazar","r:krym",
@@ -64,6 +65,7 @@ topics: [
  {id:"numbers", en:"Numbers",              ar:"الأرقام"},
  {id:"verbs",   en:"Everyday verbs",       ar:"أفعال يومية"},
  {id:"describe",en:"Describing things",    ar:"الوصف"},
+ {id:"links",   en:"Joining words",         ar:"كلمات الربط"},
  {id:"shop",    en:"Shopping and money",   ar:"التسوّق والمال"},
  {id:"work",    en:"Work and study",       ar:"العمل والدراسة"},
  {id:"ideas",   en:"International words",  ar:"كلمات عالمية"},
@@ -519,7 +521,14 @@ principles: [
    body:{en:`<p>Not having: {У меня́ нет вре́мени.} After {нет} the thing takes the “of” form: {вре́мя → вре́мени}, {маши́на → маши́ны}.</p>
 <p>The same form for a person: {у ма́мы}, {у бра́та}. And for what hurts: {У меня́ боли́т голова́.}</p>`,
          ar:`<p>النفي: {У меня́ нет вре́мени.} ليس عندي وقت. بعد {нет} تأخذ الكلمة صيغة الإضافة: {вре́мя → вре́мени}، {маши́на → маши́ны}.</p>
-<p>والصيغة نفسها للشخص: {у ма́мы} عند أمي، {у бра́та} عند أخي. وللألم: {У меня́ боли́т голова́.} رأسي يؤلمني.</p>`}}
+<p>والصيغة نفسها للشخص: {у ма́мы} عند أمي، {у бра́та} عند أخي. وللألم: {У меня́ боли́т голова́.} رأسي يؤلمني.</p>`}},
+  {id:"of", en:"без, для, по́сле: the same ending", ar:"без وдля وпо́сле: النهاية نفسها",
+   body:{en:`<p>Three little words take the same “of” form as {нет}:</p>
+<ul><li>{без}, without: {са́хар → без са́хара}</li><li>{для}, for: {ма́ма → для ма́мы}</li><li>{по́сле}, after: {рабо́та → по́сле рабо́ты}</li></ul>
+<p>With people: {для меня́}, {для тебя́}, the same words as in {у меня́}, {у тебя́}.</p>`,
+         ar:`<p>ثلاث كلمات صغيرة تأخذ صيغة الإضافة نفسها التي بعد {нет}:</p>
+<ul><li>{без} بدون: {са́хар → без са́хара}</li><li>{для} من أجل: {ма́ма → для ма́мы}</li><li>{по́сле} بعد: {рабо́та → по́сле рабо́ты}</li></ul>
+<p>ومع الضمائر: {для меня́} لي، {для тебя́} لك، بالكلمات نفسها كما في {у меня́} و{у тебя́}.</p>`}}
  ],
  bridge:{
   en:`Word for word this is <ar>عندي سيارة</ar>: “at me, a car”. Same logic, same order. {нет} works like <ar>ليس عندي</ar>. English “I have” is the odd one out.`,
@@ -534,7 +543,11 @@ principles: [
   ["У меня́ … вре́мени.","","нет","не","есть","да","I don't have time.","ليس عندي وقت.","net"],
   ["У … есть кот.","ма́ма","ма́мы","ма́ма","ма́му","ма́ме","Mum has a cat.","عند أمي قطّ.","net"],
   ["У … есть маши́на.","брат","бра́та","брат","бра́ту","бра́те","My brother has a car.","عند أخي سيارة.","net"],
-  ["У меня́ … голова́.","","боли́т","боли́","боля́т","боле́ть","I have a headache.","رأسي يؤلمني.","net"]
+  ["У меня́ … голова́.","","боли́т","боли́","боля́т","боле́ть","I have a headache.","رأسي يؤلمني.","net"],
+  ["Чай без … , пожа́луйста.","са́хар","са́хара","са́хар","са́хару","са́харом","Tea without sugar, please.","شاي بدون سكّر من فضلك.","of"],
+  ["Э́то для … .","ма́ма","ма́мы","ма́ма","ма́му","ма́ме","This is for Mum.","هذا لأمي.","of"],
+  ["По́сле … я иду́ домо́й.","рабо́та","рабо́ты","рабо́та","рабо́ту","рабо́те","After work I go home.","بعد العمل أذهب إلى البيت.","of"],
+  ["Э́то для … .","","тебя́","ты","тебе́","твоя́","This is for you.","هذا ⟦لكِ|لك⟧.","of"]
  ]},
 
 {id:"numbers", kind:"grammar", drill:"form",
@@ -621,6 +634,7 @@ principles: [
   ["Обе́д … .","","в час","в часу́","в ча́са","в ча́сом","Lunch is at one o'clock.","الغداء في الساعة الواحدة.","more"]
  ]},
 
+{"id": "join", "kind": "grammar", "drill": "form", "en": "Joining sentences: because, if, then", "ar": "ربط الجمل: لأنّ، إذا، ثمّ", "can": {"en": "Say why, if, and what comes next", "ar": "تقول⟦ين|⟧ لماذا، وإذا، وماذا بعد ذلك"}, "body": {"en": "<p>Three small words turn two short sentences into a longer one:</p>\n<ul><li>{потому́ что}, because: {Я не сплю, потому́ что рабо́таю.}</li>\n<li>{е́сли}, if: {Е́сли хо́лодно, я пью чай.}</li>\n<li>{пото́м}, then or later: {Я обе́даю, а пото́м отдыха́ю.}</li></ul>\n<p>Nothing else changes: each verb keeps its ordinary ending. To ask for the reason, say {почему́}.</p>", "ar": "<p>ثلاث كلمات صغيرة تجعل من جملتين قصيرتين جملة أطول:</p>\n<ul><li>{потому́ что} لأنّ: {Я не сплю, потому́ что рабо́таю.}</li>\n<li>{е́сли} إذا: {Е́сли хо́лодно, я пью чай.}</li>\n<li>{пото́м} ثمّ أو لاحقًا: {Я обе́даю, а пото́м отдыха́ю.}</li></ul>\n<p>لا يتغيّر شيء آخر: يحتفظ كل فعل بنهايته المعتادة. وللسؤال عن السبب: {почему́}.</p>"}, "parts": [{"id": "time", "en": "Already, still, only: уже́, ещё, то́лько", "ar": "بالفعل، ما زال، فقط: уже́, ещё, то́лько", "body": {"en": "<ul><li>{уже́}, already: {Он уже́ спит.}</li>\n<li>{ещё}, still: {Он ещё спит.} With {не} it is “not yet”: {Он ещё не спит.} Before a thing it is “more”: {Ещё чай, пожа́луйста.}</li>\n<li>{то́лько}, only. It stands right before the word it limits: {Я пью то́лько во́ду.}</li></ul>", "ar": "<ul><li>{уже́} بالفعل: {Он уже́ спит.}</li>\n<li>{ещё} ما زال: {Он ещё спит.} ومع {не} تعني «ليس بعد»: {Он ещё не спит.} وقبل اسم الشيء تعني «المزيد»: {Ещё чай, пожа́луйста.}</li>\n<li>{то́лько} فقط. تأتي قبل الكلمة التي تحدّدها مباشرة: {Я пью то́лько во́ду.}</li></ul>"}}], "bridge": {"en": "They stand where <ar>لأنّ</ar>, <ar>إذا</ar> and <ar>ثمّ</ar> stand, and two things are simpler. <ar>لأنّ</ar> takes an ending for the person (<ar>لأنني</ar>, <ar>لأنها</ar>); {потому́ что} never changes. After <ar>إذا</ar> Arabic goes to the past (<ar>إذا كان</ar>); after {е́сли} Russian stays in the present, like English.", "ar": "تقع في مواضع <ar>لأنّ</ar> و<ar>إذا</ar> و<ar>ثمّ</ar> نفسها، مع أمرين أسهل: <ar>لأنّ</ar> تتّصل بها الضمائر (<ar>لأنني</ar>، <ar>لأنها</ar>)، أما {потому́ что} فلا تتغيّر أبدًا. وبعد <ar>إذا</ar> تستخدم العربية الماضي (<ar>إذا كان</ar>)، أما بعد {е́сли} فتبقى الروسية في الحاضر."}, "ex": [["Ма́ма не спит, потому́ что рабо́тает.", "Mum isn't sleeping because she's working.", "أمي لا تنام لأنها تعمل."], ["Е́сли тепло́, мы отдыха́ем в па́рке.", "If it's warm, we rest in the park.", "إذا كان الجوّ دافئًا، نرتاح في الحديقة."], ["Я пью ко́фе, а пото́м иду́ на рабо́ту.", "I drink coffee, and then I go to work.", "أشرب القهوة ثمّ أذهب إلى العمل."]], "items": [["Я не сплю, … рабо́таю.", "", "потому́ что", "а пото́м", "но е́сли", "е́сли", "I'm not sleeping because I'm working.", "لا أنام لأنني أعمل."], ["Ма́ма не идёт на рабо́ту, … отдыха́ет.", "", "потому́ что", "а пото́м", "но е́сли", "и́ли", "Mum isn't going to work because she's resting.", "أمي لا تذهب إلى العمل لأنها ترتاح."], ["… хо́лодно, я пью чай.", "", "Е́сли", "Потому́ что", "Пото́м", "Но", "If it's cold, I drink tea.", "إذا كان الجوّ باردًا، أشرب الشاي."], ["… тепло́, мы идём в парк.", "", "Е́сли", "Почему́", "Пото́м", "Но", "If it's warm, we go to the park.", "إذا كان الجوّ دافئًا، نذهب إلى الحديقة."], ["Я обе́даю, а … отдыха́ю.", "", "пото́м", "потому́ что", "е́сли", "почему́", "I have lunch, and then I rest.", "أتغدّى ثمّ أرتاح."], ["Она́ пьёт ко́фе, а … идёт на рабо́ту.", "", "пото́м", "потому́ что", "е́сли", "почему́", "She drinks coffee, and then she goes to work.", "هي تشرب القهوة ثمّ تذهب إلى العمل."], ["— … ты не спишь? — Потому́ что рабо́таю.", "", "Почему́", "Когда́", "Где", "Е́сли", "— Why aren't you sleeping? — Because I'm working.", "— لماذا لا ⟦تنامين|تنام⟧؟ — لأنني أعمل."], ["Мы е́дем на такси́, … хо́лодно.", "", "потому́ что", "а е́сли", "но е́сли", "и́ли", "We're going by taxi because it's cold.", "نذهب بالتاكسي لأنّ الجوّ بارد."], ["Сейча́с у́тро, а брат … спит.", "", "ещё", "уже́", "то́лько", "пото́м", "It's morning, and my brother is still sleeping.", "الوقت صباح، وأخي ما زال نائمًا.", "time"], ["Ма́ма … до́ма.", "", "уже́", "ещё", "то́лько", "почему́", "Mum is already at home.", "أمي في البيت بالفعل.", "time"], ["Я пью … во́ду.", "", "то́лько", "уже́", "ещё", "е́сли", "I drink only water.", "أشرب الماء فقط.", "time"], ["… чай, пожа́луйста.", "", "Ещё", "Уже́", "То́лько", "Пото́м", "More tea, please.", "المزيد من الشاي من فضلك.", "time"], ["Я … не говорю́ по-ру́сски.", "", "ещё", "уже́", "то́лько", "потому́ что", "I don't speak Russian yet.", "لا أتكلّم الروسية بعد.", "time"], ["Он говори́т … по-ара́бски.", "", "то́лько", "уже́", "ещё", "почему́", "He speaks only Arabic.", "هو يتكلّم العربية فقط.", "time"], ["Сейча́с ве́чер, а мы … на рабо́те.", "", "ещё", "уже́", "то́лько", "е́сли", "It's evening, and we're still at work.", "الوقت مساء، ونحن ما زلنا في العمل.", "time"], ["Я … иду́!", "", "уже́", "ещё", "то́лько", "е́сли", "I'm already on my way!", "أنا ⟦قادمة|قادم⟧ الآن!", "time"]]},
 {id:"with", kind:"grammar", drill:"form",
  en:"The with-form: с молоко́м, ка́ртой, врачо́м", ar:"صيغة «مع»: с молоко́м، ка́ртой، врачо́м",
  can:{en:"Say who you're with, what with, and what someone works as", ar:"تقول⟦ين|⟧ مع من، وبماذا، وماذا يعمل شخص ما"},
@@ -1542,6 +1556,17 @@ words: [
 ["интере́сно","it is interesting","مثير للاهتمام","describe","nravitsya"],
 ["темно́","it's dark","الجو مظلم","describe",""],
 ["лу́чше","better","أفضل","describe",""],
+ /* joining words (1.49) */
+ ["почему́", "why", "لماذا", "links", ""],
+ ["потому́ что", "because", "لأنّ", "links", "join"],
+ ["е́сли", "if", "إذا", "links", "join"],
+ ["пото́м", "then, later", "ثمّ، لاحقًا", "links", "join"],
+ ["то́лько", "only, just", "فقط", "links", "join"],
+ ["уже́", "already", "بالفعل", "links", "join"],
+ ["ещё", "still, more", "ما زال، المزيد", "links", "join"],
+ ["без", "without", "بدون", "links", "u-menya"],
+ ["для", "for", "من أجل", "links", "u-menya"],
+ ["по́сле", "after", "بعد", "links", "u-menya"],
 
 /* shop */
 ["де́ньги","money","مال / نقود","shop",""],
@@ -1761,7 +1786,6 @@ words: [
 ["Ленингра́д","Leningrad (now St Petersburg)","لينينغراد (سانت بطرسبرغ اليوم)","songs","","city"],
 ["подожди́те","wait! (polite)","انتظروا! (للاحترام)","songs","","hello"],
 ["ничего́","it's nothing, never mind","لا بأس، لا شيء","songs","","hello"],
-["почему́","why","لماذا","songs","","hello"],
 ["неве́ста","fiancée, bride","خطيبة، عروس","songs","","people"],
 ["жени́х","fiancé, groom","خطيب، عريس","songs","","people"],
 ["хиру́рг","surgeon","جرّاح","songs","","work"],
@@ -1840,6 +1864,14 @@ phrases: [
 
 ["Здесь хо́лодно.","It's cold here.","الجو بارد هنا.","describe","nravitsya:state"],
 ["Э́то о́чень интере́сно.","That's very interesting.","هذا مثير جدًّا للاهتمام.","describe","no-is nravitsya:state"],
+ ["Почему́ ты не спишь?", "Why aren't you sleeping?", "لماذا لا ⟦تنامين|تنام⟧؟", "links", "ya-form"],
+ ["Потому́ что я рабо́таю.", "Because I'm working.", "لأنني أعمل.", "links", "join ya-form"],
+ ["Е́сли хо́чешь.", "If you like.", "إن ⟦شئتِ|شئت⟧.", "links", "join ya-form"],
+ ["Я ещё не зна́ю.", "I don't know yet.", "لا أعرف بعد.", "links", "join:time ya-form"],
+ ["Я уже́ иду́!", "I'm on my way!", "أنا ⟦قادمة|قادم⟧ الآن!", "links", "join:time ya-form"],
+ ["Ещё чай, пожа́луйста.", "More tea, please.", "المزيد من الشاي من فضلك.", "links", "join:time"],
+ ["Ко́фе без са́хара, пожа́луйста.", "Coffee without sugar, please.", "قهوة بدون سكّر من فضلك.", "links", "u-menya:of"],
+ ["Э́то для тебя́.", "This is for you.", "هذا ⟦لكِ|لك⟧.", "links", "u-menya:of"],
 
 ["Ско́лько сто́ит?","How much is it?","بكم؟","shop","chunks:more"],
 ["Э́то до́рого.","That's expensive.","هذا غالٍ.","shop","no-is"],
@@ -2259,6 +2291,14 @@ readings: [
  ["Там го́ры, ста́рый дворе́ц и фонта́н.","There are mountains there, an old palace and a fountain.","هناك جبال وقصر قديم ونافورة."],
  ["Мы еди́м шашлы́к и пьём ко́фе.","We eat shashlik and drink coffee.","نأكل شيش كباب ونشرب القهوة."],
  ["Ба́бушка говори́т: «Я хочу́ домо́й, в Крым!»","Grandma says: “I want to go home, to Crimea!”","تقول الجدّة: «أريد العودة إلى البيت، إلى القرم!»"]]},
+{id:"evening", en:"After work", ar:"بعد العمل", topic:"links", lines:[
+  ["Уже́ ве́чер, а я ещё на рабо́те.", "It's already evening, and I'm still at work.", "حلّ المساء، وأنا ما زلتُ في العمل."],
+  ["По́сле рабо́ты я иду́ домо́й.", "After work I go home.", "بعد العمل أذهب إلى البيت."],
+  ["До́ма я пью чай без са́хара, а пото́м чита́ю.", "At home I drink tea without sugar, and then I read.", "في البيت أشرب الشاي بدون سكّر ثمّ أقرأ."],
+  ["Ко́шка не спит, потому́ что хо́чет ры́бу.", "The cat isn't sleeping because she wants fish.", "القطّة لا تنام لأنها تريد السمك."],
+  ["Ры́ба то́лько для ко́шки!", "The fish is only for the cat!", "السمك للقطّة فقط!"],
+  ["Е́сли ко́шка не спит, я то́же не сплю.", "If the cat isn't sleeping, I'm not sleeping either.", "إذا كانت القطّة لا تنام، فأنا أيضًا لا أنام."]
+ ]},
 {id:"bazar", en:"A bazaar in Dagestan", ar:"بازار في داغستان", topic:"regions", lines:[
  ["Мы на база́ре в Дагеста́не.","We're at a bazaar in Dagestan.","نحن في بازار في داغستان."],
  ["Здесь краси́вые го́ры.","There are beautiful mountains here.","هنا جبال جميلة."],
@@ -2396,6 +2436,10 @@ gloss: {
    situ: [a course phrase, the situation in English, in Arabic, group]. Wrong options come from other groups.
    replies: [a course phrase someone says to you, the course phrases that answer it]. Every phrase must be in phrases. */
 situ: [
+ ["Ко́фе без са́хара, пожа́луйста.","The café puts two spoons of sugar in everything. You don't take any.","المقهى يضع ملعقتي سكّر في كل شيء، و⟦أنتِ لا تريدين|أنت لا تريد⟧ أيًّا منها.","order"],
+ ["Ещё чай, пожа́луйста.","Your glass is empty, and the tea was lovely.","كأسك فارغة، والشاي كان لذيذًا.","order"],
+ ["Э́то для тебя́.","You hand your friend a present.","⟦تقدّمين لصديقتك هدية|تقدّم لصديقك هدية⟧.","gift"],
+ ["Я уже́ иду́!","Your friend calls: everyone is waiting, where are you?","صديقتك تتّصل: الجميع ينتظر، أين أنت؟","late"],
  ["Я не понима́ю.","Someone talks fast and you're lost.","يتكلّم أحدهم بسرعة و⟦أنتِ لا تتابعين|أنت لا تتابع⟧.","lost"],
  ["Повтори́те, пожа́луйста.","You didn't catch it. Ask them to say it again.","⟦لم تسمعي جيّدًا، وتطلبين|لم تسمع جيّدًا، وتطلب⟧ الإعادة.","lost"],
  ["Я не зна́ю.","A stranger asks the way, and you have no idea.","يسألك غريب عن الطريق، وليست عندك فكرة.","lost"],
@@ -2423,6 +2467,7 @@ situ: [
  ["Твой ход!","You've moved your piece. Now it's your friend's turn.","⟦حرّكتِ|حرّكت⟧ قطعتك، والآن دور صديقتك.","game"]
 ],
 replies: [
+ ["Почему́ ты не спишь?",["Потому́ что я рабо́таю."]],
  ["Как дела́?",["Хорошо́, спаси́бо."]],
  ["Как тебя́ зову́т?",["Меня́ зову́т Ами́ра."]],
  ["Меня́ зову́т Ами́ра.",["О́чень прия́тно."]],
@@ -2437,6 +2482,15 @@ replies: [
 /* means: other answers accepted when she types a word's meaning, on top of its own English and Arabic: [English, Arabic], split by |.
    noType: words whose meaning is not one definite thing to type; they are only recognised. */
 means: {
+ "потому́ что":["cause|since|it's because","لأنه|لأنها|لأني|بسبب"],
+ "е́сли":["whether","لو|إن"],
+ "пото́м":["later on|afterwards|after that|next","بعدها|بعد ذلك|بعدين"],
+ "то́лько":["just|nothing but","بس|فحسب"],
+ "уже́":["by now","قد|خلاص|سلفا"],
+ "ещё":["yet|another|some more","لا يزال|ما زالت|بعد|مزيد|أيضا"],
+ "без":["with no","بلا|دون|من دون|من غير"],
+ "для":["meant for","لـ|ل|لأجل"],
+ "по́сле":["afterwards|following","بعد ما|عقب"],
  "дворе́ц":["a palace","القصر"],
  "ро́дина":["motherland|native land|home country","الوطن|بلدي"],
  "шашлы́к":["kebab|shish kebab|shashlyk|barbecue","كباب|مشاوي"],
@@ -2816,7 +2870,7 @@ reuse: [
  ["next","needs the past tense, which the course leaves for later","вчера́"],
  ["never","set expressions and little words learnt inside phrases","до свида́ния · пока́ · спаси́бо · пожа́луйста · да · извини́те · вот · коне́чно · всё"],
  ["never","names of peoples and states: used only in the sentences written for them","тата́рка · наро́д · респу́блика · ро́дина"],
- ["never","songs' own words: drilled in their song's sentences","мечта́ · душа́ · уби́ть · отча́янно · неопра́вданно · неосо́знанно · ого́нь · огни́ · отпусти́ · обними́ · всё равно́ · вме́сто · око́шко · живи́ · звук · вы́ше · кры́ша · где́-то · неве́сты · ми́лый · ме́сто · му́ха · нелегко́ · немно́жко · тебе́ · помогу́ · пожале́й · переле́й · всегда́ · пусть · бу́дет · мир · слон · алло́ · шокола́д · что тако́е · о́сенью · дождь · фона́рь · свет · ваго́н · голубо́й · си́ний · ме́дленно · медве́дь · медве́ди · моро́з · ми́лая · со́лнышко · лес · рай · больна́ · аллилу́йя · игра́ть слова́ми · ка́ша · ка́шка · гре́чневая · по и́мени · война́ · монопо́лия · ме́тод · ко́сти · дубль · ка́рточка · депута́т · взя́тка · рэ́кет · шампа́нское · ёлка · сча́стье · ба́ня · Ленингра́д · подожди́те · ничего́ · почему́ · неве́ста · жени́х · хиру́рг · уходи́те"]
+ ["never","songs' own words: drilled in their song's sentences","мечта́ · душа́ · уби́ть · отча́янно · неопра́вданно · неосо́знанно · ого́нь · огни́ · отпусти́ · обними́ · всё равно́ · все звёзды · вме́сто · око́шко · живи́ · звук · вы́ше · кры́ша · где́-то · неве́сты · ми́лый · ме́сто · му́ха · нелегко́ · немно́жко · тебе́ · помогу́ · пожале́й · переле́й · всегда́ · пусть · бу́дет · мир · слон · алло́ · шокола́д · что тако́е · о́сенью · дождь · фона́рь · свет · ваго́н · голубо́й · си́ний · ме́дленно · медве́дь · медве́ди · моро́з · ми́лая · со́лнышко · лес · рай · больна́ · аллилу́йя · игра́ть слова́ми · ка́ша · ка́шка · гре́чневая · по и́мени · война́ · монопо́лия · ме́тод · ко́сти · дубль · ка́рточка · депута́т · взя́тка · рэ́кет · шампа́нское · ёлка · сча́стье · ба́ня · Ленингра́д · подожди́те · ничего́ · неве́ста · жени́х · хиру́рг · уходи́те"]
 ],
 
 /* ============ fun facts ============
@@ -2826,6 +2880,11 @@ reuse: [
    k = kind: par (parallels with Arabic and other languages), cul (culture), how (how Russian works), his (history), cas (casual speech).
    tools/check.mjs checks the homes. Never tie a fact to a rule or topic it only resembles. */
 facts: [
+ {id:"pochemu-potomu", k:"how", w:"почему́", p:"join", en:"The question and its answer are one pair: почему́ is по + чему́, “for what”, and потому́ is по + тому́, “for that”. Arabic does it too: لماذا is لِـ + ماذا, and لذلك is لِـ + ذلك.", ar:"السؤال وجوابه زوج واحد: почему́ هي по + чему́، «لأي شيء»، وпотому́ هي по + тому́، «لذاك». والعربية تفعل الشيء نفسه: لماذا = لِـ + ماذا، ولذلك = لِـ + ذلك."},
+ {id:"potomu-potomu", k:"cul", w:"почему́", p:"join", en:"When a child asks почему́ for the tenth time, Russian grown-ups answer «Потому́ что потому́!», “Because because!”", ar:"حين يسأل طفل почему́ للمرة العاشرة، يجيب الكبار بالروسية «Потому́ что потому́!»، أي «لأنّه لأنّه!»."},
+ {id:"esli-by", k:"par", w:"е́сли", p:"join", en:"A proverb for people who live on ifs: «Е́сли бы да кабы́, во рту росли́ бы грибы́», if “if” came true, mushrooms would grow in your mouth. Arabic plants them instead: زرعنا لو طلعت يا ريت, “we planted if, and I-wish came up”.", ar:"مثل لمن يعيش على كلمة «لو»: «Е́сли бы да кабы́, во рту росли́ бы грибы́»، أي لو تحقّقت كل «لو» لنبت الفطر في الفم. وفي العربية نزرعها: «زرعنا لو طلعت يا ريت»."},
+ {id:"eshche-by", k:"cul", w:"ещё", p:"join:time", en:"«Ещё бы!» means “of course!”, with feeling. — Ты хо́чешь ко́фе? — Ещё бы!", ar:"«Ещё бы!» تعني «طبعًا!» بحماسة. — Ты хо́чешь ко́фе? — Ещё бы!"},
+ {id:"bez-prefix", k:"how", w:"без", p:"u-menya:of", en:"без also sticks to the front of words, like English -less: безопа́сный, “without danger”, is safe. In the metro you will see безопа́сность, safety.", ar:"تلتصق без أيضًا ببداية الكلمات، مثل «بلا» أو «لا»: безопа́сный «بلا خطر» أي آمن. وفي المترو ⟦سترين|سترى⟧ كلمة безопа́сность، السلامة."},
  {id:"saray", k:"his", w:"Бахчисара́й дворе́ц",
   en:"Бахчисара́й means “garden palace”; saray is the same word as سراي. Russian borrowed it too, but there it came down in the world: a сара́й is now just a shed.",
   ar:"Бахчисара́й تعني «قصر الحديقة»، وsaray هي نفسها «سراي». استعارتها الروسية أيضًا، لكن مكانتها تدهورت: сара́й اليوم مجرّد مخزن خشبي."},

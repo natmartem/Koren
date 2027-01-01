@@ -37,7 +37,9 @@ export function drillAudit() {
           if(!P.first||i){P.n++;P.k[q.t]=(P.k[q.t]||0)+1;if(i&&Q.list[i-1].t===q.t)P.twice++}
           if(q.t==="match")q.items.forEach(x=>matchRec(x,ok));else if(!q.guess){tally(it.key,ok);fxAnswer(q,ok,ok?3:1)}
           Q.res[i]=ok;comeBack();topUp()}}catch(e){P.err.push("Practice: "+e.message)}}
-      Q=null;STEPS.slice(0,${stage}).forEach(x=>{try{lessonQs(x).forEach(note)}catch(e){P.err.push("step "+x.id+": "+e.message)}});
+      /* lessons are built here without being answered, so the weakest thing she knows would open the review of every one: the same question counts four times at most */
+      const same={},few=q=>{const k=q&&q.t+"|"+((q.it||q.x||{}).key||"");if(!q||(same[k]=(same[k]||0)+1)<=4)note(q)};
+      Q=null;STEPS.slice(0,${stage}).forEach(x=>{try{lessonQs(x).forEach(few)}catch(e){P.err.push("step "+x.id+": "+e.message)}});
       TOP.forEach(t=>{try{practiceQs({topic:t.id},15).forEach(note)}catch(e){P.err.push("topic "+t.id+": "+e.message)}});
       wd().affixes.forEach(a=>{for(let i=0;i<2;i++)try{practiceQs({affix:a.id},15).forEach(note)}catch(e){P.err.push("part "+a.id+": "+e.message)}});
       for(let i=0;i<8;i++)try{practiceQs(null,15).forEach(note)}catch(e){P.err.push("Practice: "+e.message)}
