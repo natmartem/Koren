@@ -22,6 +22,7 @@ const scanAr = (v, where) => { if (typeof v === "string") { const m = v.match(MA
   else if (Array.isArray(v)) v.forEach((x, i) => scanAr(x, where)); else if (v && typeof v === "object") for (const k in v) scanAr(v[k], where); };
 RAW.principles.forEach(p => scanAr([p.ar, p.can?.ar, p.body?.ar, p.bridge?.ar, ...(p.parts || []).map(x => [x.ar, x.body?.ar])], `principle ${p.id}`));
 (RAW.songs || []).forEach(sg => scanAr([sg.ar, ...(sg.notes || []).map(n => [n.ar, n.body?.ar]), ...(sg.lessons || []).map(l => [l.ar, l.body?.ar, l.bridge?.ar])], `song ${sg.id}`));
+RAW.topics.forEach(t => scanAr([t.ar, ...(t.notes || []).map(n => [n.ar, n.body?.ar])], `topic ${t.id}`));
 (RAW.facts || []).forEach((f, i) => scanAr(f.ar, `fact ${i + 1}`));
 const unknown = new Map();
 
@@ -107,6 +108,12 @@ const topicOf = st => { const m = /^t:([^:]+)(?::(\d+))?$/.exec(st); return m ? 
 (C.path || []).forEach(st => { const t = topicOf(st);
   if (t && t.n) { if (!stepIds.has("t:" + t.id) || t.n > lessonsOf(t.id)) err("path", `unknown step “${st}”`); }
   else if (!stepIds.has(st)) err("path", `unknown step “${st}”`); });
+// a topic's notes: each opens one of its lessons, once, in both languages
+C.topics.forEach(t => { const at = new Set(); (t.notes || []).forEach(n => { const w = `topic ${t.id} note ${n.at}`;
+  if (!Number.isInteger(n.at) || n.at < 1 || n.at > lessonsOf(t.id) || at.has(n.at)) err(w, "needs its own lesson number"); at.add(n.at);
+  if (!n.en || !n.ar || !n.body?.en || !n.body?.ar) err(w, "needs en, ar and body");
+  for (const f of ["en", "ar"]) { const b = n.body?.[f] || ""; for (const m of b.matchAll(/\{([^}]+)\}/g)) checkStress(m[1], `${w} ${f}`);
+    if ((b.match(/<ar>/g) || []).length !== (b.match(/<\/ar>/g) || []).length) err(w, `unbalanced <ar> in ${f}`); } }); });
 const songTopics = new Set(C.topics.filter(t => t.song).map(t => "t:" + t.id)); // song words are taught in the Songs tab, not on the path
 const placed = st => C.path.includes(st) || (st.startsWith("t:") && C.path.some(x => x.startsWith(st + ":")));
 [...stepIds].forEach(st => { if (C.path && !placed(st) && !songTopics.has(st)) err("path", `“${st}” is not on the path`); });

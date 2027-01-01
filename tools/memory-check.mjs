@@ -63,7 +63,7 @@ export function memoryCheck() {
     if(q.it&&where==="review"&&ITEMS[q.it.key]&&/[wp]/.test(ITEMS[q.it.key].kind)&&!learnt(q.it.key)&&!q.pair&&q.t!=="gw")E.push("review: “"+q.it.ru+"” asked before it was learnt");
   };
   const sim=(q,okP,where)=>{
-    if(!q)return;if(["intro","card","text","snote"].includes(q.t)){if(q.t==="intro")S.seen[q.it.key]=1;return}
+    if(!q)return;if(["intro","card","text","snote","tnote"].includes(q.t)){if(q.t==="intro")S.seen[q.it.key]=1;return}
     qs++;check(q,where);if(where==="review"){revN++;if(TYPES.has(q.t))typedN++}
     if(q.t==="match"){q.items.forEach(it=>matchRec(it,Math.random()<okP));return}
     const ok=Math.random()<okP,item=q.it||q.x,key=item.key,right=String(ansOf(q));

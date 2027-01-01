@@ -43,12 +43,14 @@ path: [
  "t:work","p:with:job","t:days:2","p:u-menya","r:family","r:grandma","p:u-menya:net","r:commute","r:neighbour","t:body","r:doctor",
  "t:numbers","p:numbers","p:numbers:age","r:bodyread","t:shop","r:keys","r:cafe","r:market","p:ya-form:imp","t:monopoly","r:monopoly","r:taxi","r:airport",
  "t:days","p:acc-fem:days","r:week","r:day","t:months","r:seasons","r:year","r:birthdays","p:acc-fem:tricky",
+ "t:regions","r:kazan","r:bazar",
  "p:tion","p:ism-ist","p:logy","t:ideas","p:tion:sion","r:brat","r:tourist","r:discussion","r:optimist",
  "p:roots","p:doer","p:roots:more","r:office","p:moy-tvoy:tricky","r:teacher","r:writer",
  "p:hod","p:lookalike"
 ],
 
 /* also: words from other topics that this topic reuses; they show on its page and join its Practice */
+/* notes: a short text at the start of the topic's lesson number `at`, and on the topic's page */
 topics: [
  {id:"hello",   en:"Hello and basics",     ar:"التحية والأساسيات"},
  {id:"people",  en:"People and family",    ar:"الناس والعائلة"},
@@ -66,6 +68,31 @@ topics: [
  {id:"work",    en:"Work and study",       ar:"العمل والدراسة"},
  {id:"ideas",   en:"International words",  ar:"كلمات عالمية"},
  {id:"monopoly",en:"Playing Monopoly",     ar:"لعب المونوبولي", also:"у́лица дом банк де́ньги рубль"},
+ {id:"regions", en:"Muslim regions of Russia", ar:"مناطق المسلمين في روسيا", also:"язы́к ры́нок де́ньги", notes:[
+  {at:1, en:"On the Volga", ar:"على نهر الفولغا",
+   body:{en:`<p>By common estimates, seven of Russia's republics have a Muslim majority. Two lie on the Volga and in the Urals: {Татарста́н}, with its capital {Каза́нь}, and {Башкортоста́н}, with its capital {Уфа́}.</p>
+<p>Islam came here from Baghdad. In 922 the caliph's embassy reached the Volga Bulgars, and their state became Muslim, 66 years before Kyivan Rus became Christian. The embassy's secretary, Ibn Fadlan, described the journey in a famous book.</p>
+<p>In 1552 Ivan the Terrible conquered {Каза́нь}, the Tatar capital, and its mosques were destroyed. In 1788 Catherine the Great recognised Islam officially, under state control. The great mosque {Кул-Шари́ф} stands in the Kazan Kremlin again since 2005.</p>`,
+         ar:`<p>بحسب التقديرات الشائعة، في روسيا سبع جمهوريات أغلبية سكّانها من المسلمين. اثنتان منها على الفولغا وفي الأورال: {Татарста́н} وعاصمتها {Каза́нь}، و{Башкортоста́н} وعاصمتها {Уфа́}.</p>
+<p>جاء الإسلام إلى هنا من بغداد. ففي عام 922 وصلت سفارة الخليفة إلى بلغار الفولغا، فصارت دولتهم مسلمة، قبل أن تعتنق روس كييف المسيحية بستّ وستين سنة. وكان كاتب السفارة ابن فضلان، ووصف الرحلة في رسالته الشهيرة.</p>
+<p>في عام 1552 احتلّ إيفان الرهيب {Каза́нь} عاصمة التتار، ودُمّرت مساجدها. وفي عام 1788 اعترفت كاترين الثانية بالإسلام رسميًّا، تحت رقابة الدولة. ومنذ عام 2005 يقف المسجد الكبير {Кул-Шари́ф} من جديد في كرملين قازان.</p>`}},
+  {at:2, en:"The Caucasus", ar:"القوقاز",
+   body:{en:`<p>{Кавка́з} is a wall of mountains between two seas. Five republics with a Muslim majority lie on its northern side: {Дагеста́н}, {Чечня́}, {Ингуше́тия}, {Кабарди́но-Балка́рия} and {Карача́ево-Черке́сия}.</p>
+<p>Islam reached Derbent in {Дагеста́н} with the Arab armies in the 7th century. More than thirty peoples live in this one republic, and before Soviet times Arabic was a shared written language among them.</p>
+<p>Russia took the Caucasus in a long war. Imam Shamil held out until 1859, and in the 1860s hundreds of thousands of Circassians were driven out to the Ottoman Empire. In February 1944 Stalin deported all the Chechens and Ingush, almost half a million people; they began to return only in 1956–57. Two more wars in {Чечня́} followed after 1994.</p>
+<p>Crimea, home of the Crimean Tatars, isn't on this list: it is part of Ukraine, occupied by Russia since 2014.</p>`,
+         ar:`<p>{Кавка́з} سور من الجبال بين بحرين. وعلى جانبه الشمالي خمس جمهوريات أغلبية سكّانها من المسلمين: {Дагеста́н} و{Чечня́} و{Ингуше́тия} و{Кабарди́но-Балка́рия} و{Карача́ево-Черке́сия}.</p>
+<p>وصل الإسلام إلى دربند في {Дагеста́н} مع جيوش العرب في القرن السابع. وفي هذه الجمهورية وحدها يعيش أكثر من ثلاثين شعبًا، وكانت العربية قبل العهد السوفييتي لغة كتابة مشتركة بينهم.</p>
+<p>استولت روسيا على القوقاز في حرب طويلة. صمد الإمام شامل حتى عام 1859، وفي ستينيات القرن التاسع عشر هُجّر مئات الآلاف من الشركس إلى الدولة العثمانية. وفي فبراير 1944 رحّل ستالين كلّ الشيشان والإنغوش، نحو نصف مليون إنسان، ولم يبدؤوا بالعودة إلا في 1956–1957. ثم جاءت حربان في {Чечня́} بعد عام 1994.</p>
+<p>أما القرم، موطن تتار القرم، فليست في هذه القائمة: إنها جزء من أوكرانيا، تحتلّه روسيا منذ عام 2014.</p>`}},
+  {at:3, en:"Words that came with the caravans", ar:"كلمات جاءت مع القوافل",
+   body:{en:`<p>For a thousand years Russians traded, fought and lived side by side with speakers of Turkic languages. Hundreds of everyday words came from them, and some carried Persian or Arabic inside.</p>
+<ul><li>{база́р}: Persian <ar>بازار</ar></li><li>{сунду́к}: the same word as <ar>صندوق</ar></li><li>{хала́т}: from Arabic <ar>خلعة</ar>, a robe of honour</li><li>{арбу́з}: Persian <ar>خربزه</ar>, a melon</li><li>{каранда́ш}: usually explained as Turkic “black stone”</li><li>{ло́шадь}: from a Turkic word for a small horse</li><li>{карма́н}: from Turkic too</li></ul>
+<p>You already know one more: {де́ньги}.</p>`,
+         ar:`<p>على مدى ألف سنة تاجر الروس مع الناطقين باللغات التركية وحاربوهم وعاشوا إلى جانبهم. ومنهم جاءت مئات الكلمات اليومية، وبعضها يحمل في داخله كلمة فارسية أو عربية.</p>
+<ul><li>{база́р}: من الفارسية <ar>بازار</ar></li><li>{сунду́к}: هي نفسها <ar>صندوق</ar></li><li>{хала́т}: من العربية <ar>خلعة</ar>، ثوب يُهدى تكريمًا</li><li>{арбу́з}: من الفارسية <ar>خربزه</ar>، أي شمّام</li><li>{каранда́ш}: تُفسَّر عادةً بـ«حجر أسود» بالتركية</li><li>{ло́шадь}: من كلمة تركية تعني حصانًا صغيرًا</li><li>{карма́н}: من اللغات التركية أيضًا</li></ul>
+<p>و⟦تعرفين|تعرف⟧ كلمة أخرى منها: {де́ньги}.</p>`}}
+ ]},
  {id:"songs",   en:"Words from songs",     ar:"كلمات من الأغاني", song:true}
 ],
 
@@ -832,7 +859,7 @@ withForms:`ма́ма ма́мой · па́па па́пой · брат бра
 янва́рь январём · февра́ль февралём · март ма́ртом · апре́ль апре́лем · май ма́ем · ию́нь ию́нем · ию́ль ию́лем · а́вгуст а́вгустом · сентя́брь сентябрём · октя́брь октябрём · ноя́брь ноябрём · дека́брь декабрём
 семья́ семьёй · ребёнок ребёнком · челове́к челове́ком · мужчи́на мужчи́ной · же́нщина же́нщиной · учени́ца учени́цей · писа́тельница писа́тельницей · писа́тель писа́телем · колле́га колле́гой · рис ри́сом · са́хар са́харом · соль со́лью · фру́кты фру́ктами · о́вощи овоща́ми · за́втрак за́втраком · обе́д обе́дом · у́жин у́жином · еда́ едо́й · ва́нная ва́нной · туале́т туале́том · вход вхо́дом · вы́ход вы́ходом · доро́га доро́гой · перехо́д перехо́дом · рейс ре́йсом · ка́сса ка́ссой · глаз гла́зом · рот ртом · во́лосы волоса́ми · ше́я ше́ей · плечо́ плечо́м · цена́ цено́й · информа́ция информа́цией · ситуа́ция ситуа́цией · револю́ция револю́цией · эмо́ция эмо́цией · реа́кция реа́кцией · тради́ция тради́цией · организа́ция организа́цией · диску́ссия диску́ссией · оптими́зм оптими́змом · техноло́гия техноло́гией · профе́ссия профе́ссией · интерне́т интерне́том · жизнь жи́знью · разгово́р разгово́ром · ход хо́дом · счёт счётом
 понеде́льник понеде́льником · вто́рник вто́рником · среда́ средо́й · четве́рг четверго́м · пя́тница пя́тницей · суббо́та суббо́той · воскресе́нье воскресе́ньем
-Москва́ Москво́й · Росси́я Росси́ей · Пари́ж Пари́жем · Петербу́рг Петербу́ргом · Ки́ев Ки́евом
+Москва́ Москво́й · Росси́я Росси́ей · Пари́ж Пари́жем · Петербу́рг Петербу́ргом · Ки́ев Ки́евом · Каза́нь Каза́нью · ло́шадь ло́шадью · река́ реко́й · гора́ горо́й · база́р база́ром · карма́н карма́ном · сунду́к сундуко́м · хала́т хала́том · каранда́ш карандашо́м · арбу́з арбу́зом · мече́ть мече́тью
 не́бо не́бом · со́лнце со́лнцем · ла́мпа ла́мпой · ча́шка ча́шкой · ло́жка ло́жкой · вино́ вино́м · ку́бик ку́биком · фи́шка фи́шкой · оте́ль оте́лем · тюрьма́ тюрьмо́й · аре́нда аре́ндой · игра́ игро́й · океа́н океа́ном · звезда́ звездо́й · пе́сня пе́сней · расска́з расска́зом · апельси́н апельси́ном · мо́ре мо́рем · луна́ луно́й · шар ша́ром · сло́во сло́вом · и́мя и́менем · тишина́ тишино́й`,
 
 /* ============ combination tables: the app mixes these with the principles ============
@@ -1067,7 +1094,24 @@ nouns: [
 ["шар","ball","كرة","m","T","","шар","ша́ра","ша́ру","","шары́"],
 ["сло́во","word","كلمة","n","T","","сло́во","сло́ва","сло́ву","слов","слова́"],
 ["и́мя","name","اسم","n","A","","и́мя","и́мени","и́мени","",""],
-["тишина́","silence","هدوء","f","S","","тишину́","","","",""]
+["тишина́","silence","هدوء","f","S","","тишину́","","","",""],
+["Каза́нь","Kazan","قازان","f","C","в Каза́ни","Каза́нь","Каза́ни","Каза́ни",""],
+["Татарста́н","Tatarstan","تتارستان","m","C","в Татарста́не","Татарста́н","Татарста́на","Татарста́ну",""],
+["Башкортоста́н","Bashkortostan","باشكورتوستان","m","C","в Башкортоста́не","Башкортоста́н","Башкортоста́на","Башкортоста́ну",""],
+["река́","river","نهر","f","E","","реку́","реки́","реке́","рек","ре́ки"],
+["мече́ть","mosque","مسجد","f","L","в мече́ти","мече́ть","мече́ти","мече́ти","мече́тей","мече́ти"],
+["Кавка́з","the Caucasus","القوقاز","m","C","на Кавка́зе","Кавка́з","Кавка́за","Кавка́зу",""],
+["Дагеста́н","Dagestan","داغستان","m","C","в Дагеста́не","Дагеста́н","Дагеста́на","Дагеста́ну",""],
+["Чечня́","Chechnya","الشيشان","f","C","в Чечне́","Чечню́","Чечни́","Чечне́",""],
+["Ингуше́тия","Ingushetia","إنغوشيا","f","C","в Ингуше́тии","Ингуше́тию","Ингуше́тии","Ингуше́тии",""],
+["гора́","mountain","جبل","f","E","","го́ру","горы́","горе́","гор","го́ры"],
+["база́р","bazaar, market","بازار","m","L","на база́ре","база́р","база́ра","база́ру","база́ров","база́ры"],
+["карма́н","pocket","جيب","m","T","в карма́не","карма́н","карма́на","карма́ну","карма́нов","карма́ны"],
+["сунду́к","chest (for storing things)","صندوق","m","T","в сундуке́","сунду́к","сундука́","сундуку́","сундуко́в","сундуки́"],
+["хала́т","dressing gown, robe","رداء","m","T","","хала́т","хала́та","хала́ту","хала́тов","хала́ты"],
+["каранда́ш","pencil","قلم رصاص","m","T","","каранда́ш","карандаша́","карандашу́","карандаше́й","карандаши́"],
+["арбу́з","watermelon","بطّيخة","m","T","","арбу́з","арбу́за","арбу́зу","арбу́зов","арбу́зы"],
+["ло́шадь","horse","حصان","f","P","","ло́шадь","ло́шади","ло́шади","лошаде́й","ло́шади"]
 ],
 adjs: [
 ["хоро́ший","хоро́шая","хоро́шее","хоро́шие","good","جيد","PLTFVWBISAE"],
@@ -1090,7 +1134,7 @@ adjs: [
 verbs: [
 ["знать","know","يعرف","зна́ю","зна́ешь","зна́ет","зна́ем","зна́ете","зна́ют","отве́т|Москву́|учи́теля"],
 ["понима́ть","understand","يفهم","понима́ю","понима́ешь","понима́ет","понима́ем","понима́ете","понима́ют","вопро́с|по-ру́сски"],
-["говори́ть","speak","يتكلّم","говорю́","говори́шь","говори́т","говори́м","говори́те","говоря́т","по-ру́сски|по-ара́бски|по-англи́йски"],
+["говори́ть","speak","يتكلّم","говорю́","говори́шь","говори́т","говори́м","говори́те","говоря́т","по-ру́сски|по-ара́бски|по-англи́йски|по-тата́рски"],
 ["жить","live","يسكن","живу́","живёшь","живёт","живём","живёте","живу́т","в Москве́|в Петербу́рге|в Пари́же"],
 ["рабо́тать","work","يعمل","рабо́таю","рабо́таешь","рабо́тает","рабо́таем","рабо́таете","рабо́тают","в о́фисе|до́ма|в больни́це"],
 ["чита́ть","read","يقرأ","чита́ю","чита́ешь","чита́ет","чита́ем","чита́ете","чита́ют","кни́гу|письмо́"],
@@ -1163,6 +1207,8 @@ arNouns:{
 "пя́тница":["الجمعة","f","","p"],"суббо́та":["السبت","m","","p"],"воскресе́нье":["الأحد","m","","p"],
 "Москва́":["موسكو","f","","p"],"Росси́я":["روسيا","f","","p"],
 "Пари́ж":["باريس","f","","p"],"Петербу́рг":["سانت بطرسبرغ","f","","p"],"Ки́ев":["كييف","f","","p"],
+"Каза́нь":["قازان","f","","p"],"Татарста́н":["تتارستان","f","","p"],"Башкортоста́н":["باشكورتوستان","f","","p"],"Кавка́з":["القوقاز","m","","p"],"Дагеста́н":["داغستان","f","","p"],"Чечня́":["الشيشان","f","","p"],"Ингуше́тия":["إنغوشيا","f","","p"],
+"река́":["نهر","m","أنهار"],"гора́":["جبل","m","جبال"],"мече́ть":["مسجد","m","مساجد"],"база́р":["بازار","m","بازارات"],"карма́н":["جيب","m","جيوب"],"сунду́к":["صندوق","m","صناديق"],"хала́т":["رداء","m","أردية"],"каранда́ш":["قلم رصاص","m","أقلام رصاص","i"],"арбу́з":["بطّيخة","f","بطّيخات","","بطّيخ"],"ло́шадь":["حصان","m","أحصنة"],
 "не́бо":["سماء","f",""],"со́лнце":["شمس","f",""],"ла́мпа":["مصباح","m","مصابيح"],"ча́шка":["فنجان","m","فناجين"],
 "ло́жка":["ملعقة","f","ملاعق"],"вино́":["نبيذ","m",""],"ку́бик":["حجر نرد","m","أحجار نرد","i"],"фи́шка":["قطعة لعب","f","قطع لعب","i"],
 "оте́ль":["فندق","m","فنادق"],"тюрьма́":["سجن","m",""],"аре́нда":["إيجار","m",""],"игра́":["لعبة","f","ألعاب"],
@@ -1560,6 +1606,29 @@ words: [
 ["аре́нда","rent","إيجار","monopoly",""],
 ["оте́ль","hotel","فندق","monopoly",""],
 
+
+/* Muslim regions of Russia: seven words a lesson, each lesson with its note (topics, above) */
+["Каза́нь","Kazan","قازان","regions","v-prep"],
+["Татарста́н","Tatarstan","تتارستان","regions","v-prep"],
+["Башкортоста́н","Bashkortostan","باشكورتوستان","regions","v-prep"],
+["река́","river","نهر","regions",""],
+["мече́ть","mosque","مسجد","regions","v-prep"],
+["тата́рка","Tatar (woman)","تترية","regions",""],
+["по-тата́рски","in Tatar","بالتترية","regions",""],
+["Кавка́з","the Caucasus","القوقاز","regions","v-prep"],
+["Дагеста́н","Dagestan","داغستان","regions","v-prep"],
+["Чечня́","Chechnya","الشيشان","regions","v-prep acc-fem"],
+["Ингуше́тия","Ingushetia","إنغوشيا","regions","v-prep"],
+["респу́блика","republic","جمهورية","regions",""],
+["гора́","mountain","جبل","regions",""],
+["наро́д","a people, nation","شعب","regions",""],
+["база́р","bazaar, market","بازار، سوق","regions","v-prep"],
+["карма́н","pocket","جيب","regions","v-prep"],
+["сунду́к","chest (for storing things)","صندوق","regions","v-prep"],
+["хала́т","dressing gown, robe","رداء، روب","regions",""],
+["каранда́ш","pencil","قلم رصاص","regions",""],
+["арбу́з","watermelon","بطّيخ","regions",""],
+["ло́шадь","horse","حصان","regions",""],
 /* songs: taught in the Songs tab, not on the path. Learned there, they count as known everywhere. */
 ["мечта́","dream","حلم","songs",""],
 ["душа́","soul","روح","songs",""],
@@ -1779,6 +1848,13 @@ phrases: [
 ["У меня́ два ку́бика.","I have two dice.","عندي حجرا نرد.","monopoly","u-menya numbers"],
 ["Где моя́ фи́шка?","Where's my piece?","أين قطعتي؟","monopoly","moy-tvoy"],
 ["Счёт, пожа́луйста!","The bill, please!","الحساب من فضلك!","monopoly","chunks"],
+/* Muslim regions of Russia */
+["Моя́ подру́га — тата́рка.","My friend is a Tatar.","صديقتي تترية.","regions","moy-tvoy no-is"],
+["Татарста́н — э́то респу́блика.","Tatarstan is a republic.","تتارستان جمهورية.","regions","no-is"],
+["На Кавка́зе краси́вые го́ры.","There are beautiful mountains in the Caucasus.","في القوقاز جبال جميلة.","regions","v-prep moy-tvoy:pl"],
+["В Дагеста́не мно́го наро́дов.","There are many peoples in Dagestan.","في داغستان شعوب كثيرة.","regions","v-prep numbers:age"],
+["Ско́лько сто́ит арбу́з?","How much is the watermelon?","كم سعر البطّيخة؟","regions",""],
+["У меня́ каранда́ш в карма́не.","I have a pencil in my pocket.","عندي قلم رصاص في جيبي.","regions","u-menya v-prep"],
 
 /* songs */
 ["Э́то мой ме́тод.","This is my method.","هذه طريقتي.","songs","moy-tvoy no-is"],
@@ -2142,7 +2218,24 @@ readings: [
  ["— У меня́ нет де́нег!","— I have no money!","— ليس عندي مال!"],
  ["— Иди́ в банк!","— Go to the bank!","— اذهب إلى البنك!"],
  ["— Мой ход? Пять… «Иди́ в тюрьму́»!","— My move? Five… “Go to jail”!","— دوري؟ خمسة… «اذهبي إلى السجن»!"],
- ["— Ами́ра в тюрьме́, а у меня́ оте́ль!","— Amira's in jail, and I have a hotel!","— أميرة في السجن، وعندي فندق!"]]}
+ ["— Ами́ра в тюрьме́, а у меня́ оте́ль!","— Amira's in jail, and I have a hotel!","— أميرة في السجن، وعندي فندق!"]]},
+{id:"kazan", en:"My friend from Kazan", ar:"صديقتي من قازان", topic:"regions", lines:[
+ ["Моя́ подру́га Али́я живёт в Каза́ни.","My friend Aliya lives in Kazan.","صديقتي عالية تسكن في قازان."],
+ ["Каза́нь — большо́й и о́чень краси́вый го́род.","Kazan is a big and very beautiful city.","قازان مدينة كبيرة وجميلة جدًّا."],
+ ["Здесь река́, ста́рая у́лица и мече́ть.","There's a river here, an old street and a mosque.","هنا نهر وشارع قديم ومسجد."],
+ ["Али́я — тата́рка.","Aliya is a Tatar.","عالية تترية."],
+ ["До́ма она́ говори́т по-тата́рски, а на рабо́те — по-ру́сски.","At home she speaks Tatar, and at work Russian.","في البيت تتكلّم التترية، وفي العمل الروسية."],
+ ["Мы пьём чай на ку́хне.","We drink tea in the kitchen.","نشرب الشاي في المطبخ."],
+ ["Мне нра́вится Каза́нь!","I like Kazan!","تعجبني قازان!"]]},
+{id:"bazar", en:"A bazaar in Dagestan", ar:"بازار في داغستان", topic:"regions", lines:[
+ ["Мы на база́ре в Дагеста́не.","We're at a bazaar in Dagestan.","نحن في بازار في داغستان."],
+ ["Здесь краси́вые го́ры.","There are beautiful mountains here.","هنا جبال جميلة."],
+ ["В Дагеста́не мно́го наро́дов.","There are many peoples in Dagestan.","في داغستان شعوب كثيرة."],
+ ["— Ско́лько сто́ит арбу́з?","— How much is the watermelon?","— كم سعر البطّيخة؟"],
+ ["— Сто рубле́й.","— A hundred roubles.","— مئة روبل."],
+ ["— Хорошо́! А э́тот хала́т?","— Good! And this robe?","— حسنًا! وهذا الرداء؟"],
+ ["— Ты́сяча рубле́й.","— A thousand roubles.","— ألف روبل."],
+ ["— Э́то до́рого! У меня́ в карма́не сто рубле́й и каранда́ш.","— That's expensive! In my pocket I have a hundred roubles and a pencil.","— هذا غالٍ! في جيبي مئة روبل وقلم رصاص."]]}
 ],
 
 /* cards: rules that share one card in the wiki. Their steps on the path stay separate, and their old addresses open the shared card. */
@@ -2237,6 +2330,7 @@ syn: [
  ["ми́лая","ми́лый","The same word: ми́лая to or about a woman, ми́лый to or about a man.","الكلمة نفسها: ми́лая للمرأة أو عنها، وми́лый للرجل أو عنه."]
 ],
 gloss: {
+ "наро́дов":["peoples (after many: мно́го наро́дов)","شعوب (بعد мно́го: мно́го наро́дов)"],
  "не":["not","لا، ليس"], "в":["in, to","في، إلى"], "на":["on, at","على، في"], "с":["with","مع"], "к":["to (a person)","إلى (شخص)"],
  "у":["at, by (у меня́: I have)","عند (у меня́: عندي)"],
  "мой":["my (with a masculine word)","ـي (مع كلمة مذكّرة)"], "моя́":["my (with a feminine word)","ـي (مع كلمة مؤنثة)"],
@@ -2311,6 +2405,16 @@ replies: [
 /* means: other answers accepted when she types a word's meaning, on top of its own English and Arabic: [English, Arabic], split by |.
    noType: words whose meaning is not one definite thing to type; they are only recognised. */
 means: {
+ "река́":["","النهر"],
+ "мече́ть":["masjid","جامع"],
+ "тата́рка":["tatar|tatar woman","تتارية"],
+ "по-тата́рски":["tatar|tatar language","التترية"],
+ "наро́д":["people|nation|folk","أمة|الشعب"],
+ "база́р":["market|bazaar","بازار|سوق"],
+ "сунду́к":["chest|trunk","خزانة"],
+ "хала́т":["robe|bathrobe|dressing gown|gown","روب|ثوب"],
+ "каранда́ш":["a pencil","قلم"],
+ "ло́шадь":["a horse","فرس|خيل"],
  "здра́вствуйте":["good day|good afternoon","السلام عليكم|أهلا"],
  "приве́т":["hello|hey","مرحبا|هلا|سلام"],
  "до свида́ния":["bye|good bye","إلى اللقاء|وداعا"],
@@ -2674,6 +2778,7 @@ bank: [
 reuse: [
  ["next","needs the past tense, which the course leaves for later","вчера́"],
  ["never","set expressions and little words learnt inside phrases","до свида́ния · пока́ · спаси́бо · пожа́луйста · да · извини́те · вот · коне́чно · всё"],
+ ["never","names of peoples and states: used only in the sentences written for them","тата́рка · наро́д · респу́блика"],
  ["never","songs' own words: drilled in their song's sentences","мечта́ · душа́ · уби́ть · отча́янно · неопра́вданно · неосо́знанно · ого́нь · огни́ · отпусти́ · обними́ · всё равно́ · вме́сто · око́шко · живи́ · звук · вы́ше · кры́ша · где́-то · неве́сты · ми́лый · ме́сто · му́ха · нелегко́ · немно́жко · тебе́ · помогу́ · пожале́й · переле́й · всегда́ · пусть · бу́дет · мир · слон · алло́ · шокола́д · что тако́е · о́сенью · дождь · фона́рь · свет · ваго́н · голубо́й · си́ний · ме́дленно · медве́дь · медве́ди · моро́з · ми́лая · со́лнышко · лес · рай · больна́ · аллилу́йя · игра́ть слова́ми · ка́ша · ка́шка · гре́чневая · по и́мени · война́ · монопо́лия · ме́тод · ко́сти · дубль · ка́рточка · депута́т · взя́тка · рэ́кет · шампа́нское · ёлка · сча́стье · ба́ня · Ленингра́д · подожди́те · ничего́ · почему́ · неве́ста · жени́х · хиру́рг · уходи́те"]
 ],
 
@@ -2684,6 +2789,34 @@ reuse: [
    k = kind: par (parallels with Arabic and other languages), cul (culture), how (how Russian works), his (history), cas (casual speech).
    tools/check.mjs checks the homes. Never tie a fact to a rule or topic it only resembles. */
 facts: [
+ /* ---- Muslim regions of Russia ---- */
+ {id:"kazan-pot", k:"his", w:"Каза́нь",
+  en:"Каза́нь sounds like каза́н, the big cauldron for pilaf, from the same Turkic word. Legend says a servant dropped a cauldron into the river there; perhaps the land around it simply looked like one.",
+  ar:"Каза́нь تشبه каза́н، القدر الكبيرة التي يُطبخ فيها الأرزّ، وهما من الكلمة التركية نفسها. تقول الأسطورة إن خادمًا أوقع قدرًا في النهر هناك؛ وربما كانت الأرض حولها تشبه القدر فقط."},
+ {id:"ufa-rock", k:"cul", w:"Башкортоста́н", s:"kofevino osen",
+  en:"Zemfira was born in Ufa, the capital of Башкортоста́н, and the rock band ДДТ began there too. Two of the strongest voices against the war in Russian music come from one city.",
+  ar:"وُلدت زيمفيرا في أوفا، عاصمة Башкортоста́н، وهناك بدأت فرقة الروك ДДТ أيضًا. صوتان من أقوى الأصوات ضد الحرب في الموسيقى الروسية جاءا من مدينة واحدة."},
+ {id:"rahmat", k:"par", w:"по-тата́рски",
+  en:"“Thank you” in Tatar is рәхмәт: the Arabic رحمة, mercy. A book is китап, كتاب. Arabic words came into Tatar together with Islam.",
+  ar:"«شكرًا» بالتترية рәхмәт، وهي كلمة «رحمة» العربية. والكتاب китап. دخلت الكلمات العربية إلى التترية مع الإسلام."},
+ {id:"dag-stan", k:"how", w:"Дагеста́н гора́",
+  en:"Дагеста́н means “land of mountains”: Turkic dağ, mountain, and Persian -stan, land. The same -стан is in Татарста́н and Пакиста́н.",
+  ar:"Дагеста́н تعني «بلاد الجبال»: dağ بالتركية جبل، و-stan بالفارسية بلاد. والنهاية نفسها في Татарста́н وПакиста́н."},
+ {id:"cranes", k:"cul", w:"Дагеста́н наро́д",
+  en:"«Журавли́», one of the best-loved Russian songs about the dead of war, was first a poem in Avar, a language of Dagestan. Rasul Gamzatov wrote it after seeing the paper cranes in Hiroshima.",
+  ar:"«Журавли́»، أي «الكراكي»، من أحبّ الأغاني الروسية عن قتلى الحرب، كانت أولًا قصيدة بالآفارية، إحدى لغات داغستان. كتبها رسول حمزاتوف بعد أن رأى طيور الكركي الورقية في هيروشيما."},
+ {id:"caucasus-books", k:"cul", w:"Кавка́з",
+  en:"Pushkin, Lermontov and Tolstoy all wrote about the Caucasus. In his late story «Хаджи́-Мура́т» Tolstoy shows the war through an Avar fighter caught between Shamil and the tsar, and spares neither of them.",
+  ar:"كتب بوشكين وليرمونتوف وتولستوي عن القوقاز. وفي قصته المتأخّرة «Хаджи́-Мура́т» يُظهر تولستوي الحرب من خلال مقاتل آفاري عالق بين شامل والقيصر، ولا يجامل أيًّا منهما."},
+ {id:"amman", k:"his", w:"Кавка́з",
+  en:"Modern Amman was begun in 1878 by Circassians, refugees from the Russian conquest of the Caucasus. In Arabic they are الشركس, in Russian черке́сы.",
+  ar:"عمّان الحديثة بدأها عام 1878 الشركس، لاجئون من الغزو الروسي للقوقاز. واسمهم بالروسية черке́сы."},
+ {id:"halat", k:"how", w:"хала́т",
+  en:"From хала́т Russian made хала́тный, “careless”: someone who does a job as if still in a dressing gown. Quite a fall for خلعة, a robe given as an honour!",
+  ar:"من хала́т صنعت الروسية хала́тный أي «مُهمِل»: كمن يعمل وهو ما زال في رداء البيت. يا له من سقوط للـ«خلعة» التي كانت تُهدى تكريمًا!"},
+ {id:"bez-bazara", k:"cas", w:"база́р",
+  en:"In slang база́р is also “talk”. «Без база́ра!» means “no question, agreed!” Only among friends.",
+  ar:"في العامية база́р تعني «الكلام» أيضًا. و«Без база́ра!» تعني «بلا نقاش، موافق!». بين الأصدقاء فقط."},
  /* ---- people, home, city, numbers, describe (the topics that had none) ---- */
  {id:"patronymic", k:"cul", p:"ty-vy", t:"people",
   en:"Every Russian has a middle name made from the father's name: Ива́н's daughter is А́нна Ива́новна, his son is Пётр Ива́нович. It works like bint and ibn. A teacher or a doctor is called by first name and patronymic, with вы: А́нна Ива́новна, вы…",

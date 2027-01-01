@@ -607,6 +607,7 @@ function generate(c){
     for(const x of cands){if(!x)continue;const k=plain(x).toLowerCase();if(seen.has(k))continue;seen.add(k);wrong.push(x);if(wrong.length===3)break}
     if(wrong.length<2)return;
     if(/револю́ци/.test(frame+ans)&&/(хоро́ш|плох)/.test(frame+ans))return; /* no opinions on revolutions */
+    if(/мече́т/i.test(frame+ans)&&/(хоро́ш|плох)/i.test(frame+ans))return; /* nor on mosques */
     const full=frame.replace("…",ans).replace(/\s+([.?!,])/g,"$1"),key="G:"+pid+":"+plain(full);if(PITEMS[key]||FULLS.has(plain(full)))return;FULLS.add(plain(full));
     const all=[];cands.forEach(x=>{if(x&&!all.some(y=>plain(y).toLowerCase()===plain(x).toLowerCase())&&plain(x).toLowerCase()!==plain(ans).toLowerCase())all.push(x)});
     part=part||"";const o={pid,part,tag:pid+(part?":"+part:""),frame,hint,ans,wrong,cands:all,full,key,akey:"S:"+plain(full),gen:1,base:base?base.nom:"",
@@ -648,7 +649,7 @@ function generate(c){
   /* verbs: present simple, or -ing for what is going on now */
   const VE={"знать":"know","понима́ть":"understand","говори́ть":"speak","жить":"live","рабо́тать":"work","чита́ть":"read*","писа́ть":"write*","учи́ть":"learn","идти́":"go*","е́хать":"go*","есть":"eat",
     "пить":"drink","ждать":"wait*","спать":"sleep","мочь":"can","ви́деть":"see","ду́мать":"think","люби́ть":"love","хоте́ть":"want","обе́дать":"have lunch","отдыха́ть":"rest","игра́ть":"play","покупа́ть":"buy","плати́ть":"pay","обнима́ть":"hug","целова́ть":"kiss"};
-  const CE={"в кино́":"to the cinema","на такси́":"by taxi","отве́т":"the answer","Москву́":"Moscow","учи́теля":"the teacher","вопро́с":"the question","по-ру́сски":"Russian","по-ара́бски":"Arabic","по-англи́йски":"English",
+  const CE={"в кино́":"to the cinema","на такси́":"by taxi","отве́т":"the answer","Москву́":"Moscow","учи́теля":"the teacher","вопро́с":"the question","по-ру́сски":"Russian","по-ара́бски":"Arabic","по-англи́йски":"English","по-тата́рски":"Tatar",
     "в Москве́":"in Moscow","в Петербу́рге":"in St Petersburg","в Пари́же":"in Paris","в о́фисе":"in an office","до́ма":"at home","в больни́це":"in a hospital","кни́гу":"a book","письмо́":"a letter",
     "ру́сский язы́к":"Russian","домо́й":"home","в парк":"to the park","на рабо́ту":"to work","на метро́":"by metro","в Москву́":"to Moscow","суп":"soup","ры́бу":"fish","хлеб":"bread",
     "чай":"tea","ко́фе":"coffee","во́ду":"water","авто́бус":"the bus","дру́га":"{p} friend","ребёнка":"the child","ма́му":"{p} mum","дом":"the house","го́род":"the city","ста́нцию":"the station",
@@ -735,7 +736,7 @@ function generate(c){
     return aDef(r)};
   /* verbs: أنا أعرف, هل تعرفين…؟, ألا تعرفين…؟; a verb after мочь / хоте́ть takes أن + its short form (أن تنامي) */
   const PRO={"Я":["أنا",0,"ي"],"Ты":["أنتِ",1,"ك"],"Она́":["هي",2,"ها"],"Он":["هو",3,"ه"],"Мы":["نحن",4,"نا"],"Вы":["أنتم",5,"كم"],"Они́":["هم",6,"هم"],"2":["أنتما",7,"كما"]};
-  const CA={"в кино́":"إلى السينما","на такси́":"بالتاكسي","отве́т":"الجواب","Москву́":"موسكو","учи́теля":"المعلّم","вопро́с":"السؤال","по-ру́сски":"الروسية","по-ара́бски":"العربية","по-англи́йски":"الإنجليزية",
+  const CA={"в кино́":"إلى السينما","на такси́":"بالتاكسي","отве́т":"الجواب","Москву́":"موسكو","учи́теля":"المعلّم","вопро́с":"السؤال","по-ру́сски":"الروسية","по-ара́бски":"العربية","по-англи́йски":"الإنجليزية","по-тата́рски":"التترية",
     "в Москве́":"في موسكو","в Петербу́рге":"في سانت بطرسبرغ","в Пари́же":"في باريس","в о́фисе":"في مكتب","до́ма":"في البيت","в больни́це":"في مستشفى","кни́гу":"كتابًا","письмо́":"رسالة",
     "ру́сский язы́к":"اللغة الروسية","домо́й":"إلى البيت","в парк":"إلى الحديقة","на рабо́ту":"إلى العمل","на метро́":"بالمترو","в Москву́":"إلى موسكو","суп":"الحساء","ры́бу":"السمك","хлеб":"الخبز",
     "чай":"الشاي","ко́фе":"القهوة","во́ду":"الماء","авто́бус":"الحافلة","дру́га":"صديق+","ребёнка":"الطفل","ма́му":"أمّ+","дом":"البيت","го́род":"المدينة","ста́нцию":"المحطة",
@@ -934,7 +935,7 @@ function generate(c){
     if(n.cat==="S"&&n.nom!=="тишина́")put("Сейча́с",`It's ${nb(n)} now.`,/^(у́тро|ве́чер|ночь)$/.test(n.nom)?`الوقت الآن ${n.nom==="ночь"?"ليل":r.s}.`:`نحن الآن في ${aDef(r)}.`)});
   /* у ма́мы есть но́вая маши́на: having, with a describing word */
   const PPL=N.filter(n=>n.cat==="P"&&n.gen&&n.g!=="pl"&&!n.song);
-  PPL.forEach(n=>{const wa=whoA(n,"ي","gen");if(!wa)return;[["но́вая маши́на","a new car","سيارة جديدة"],["больша́я кварти́ра","a big flat","شقّة كبيرة"],["ста́рый телефо́н","an old phone","هاتف قديم"],["вопро́с","a question","سؤال"],["краси́вая ко́шка","a beautiful cat","قطّة جميلة"]].forEach(([x,e,a])=>
+  PPL.forEach(n=>{const wa=whoA(n,"ي","gen");if(!wa||n.nom==="ло́шадь")return;[["но́вая маши́на","a new car","سيارة جديدة"],["больша́я кварти́ра","a big flat","شقّة كبيرة"],["ста́рый телефо́н","an old phone","هاتف قديم"],["вопро́с","a question","سؤال"],["краси́вая ко́шка","a beautiful cat","قطّة جميلة"]].forEach(([x,e,a])=>
     gi("u-menya",`У … есть ${x}.`,n.nom,n.gen,[n.nom,n.acc,n.dat,n.ins],n,null,"net",[`${capE(who(n))} has ${e}.`,`عند ${wa} ${a}.`]))});
   gi("u-menya","У меня́ нет … .","интерне́т","интерне́та",["интерне́т","интерне́ту","интерне́том"],nn("интерне́т"),null,"net",["I have no internet.","ليس عندي إنترنت."]);
   /* Бра́ту нра́вится но́вая кварти́ра. Ма́ме интере́сно. */
@@ -971,7 +972,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.45";
+const APP_VERSION="1.46";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -1568,11 +1569,14 @@ function stepSub(x){
 function lessonQs(x){ /* built against what she knows plus what this step teaches */
   return withK(x.k==="t"?KT([...x.words,...x.phrases].map(w=>w.key),[]):x.k==="p"?KT(x.phrases.map(w=>w.key),[x.pid+(x.part?":"+x.part:"")]):KT(x.phrases.map(w=>w.key),[]),()=>lessonQs0(x));
 }
+/* a topic may open its lessons with a short text: history, a place (notes in course.js) */
+const topicNote=x=>(TOPm[x.topic].notes||[]).find(n=>n.at===x.part);
 function lessonQs0(x){
   const q=[];
   if(x.k==="p"){q.push({t:"card",pid:x.pid,part:x.part});q.push(...principleQs(x.pid,8,x.part))}
   else if(x.k==="r"){q.push({t:"text",rid:x.rid});q.push(...readingQs(x.rid))}
   else{
+    const nt=topicNote(x);if(nt)q.push({t:"tnote",topic:x.topic,part:x.part});
     const set=x.words;set.filter(w=>!seenOrDrilled(w)).forEach(w=>q.push({t:"intro",it:w})); /* already learned (in a song, say): no new-word card, just practice */
     /* each word's meaning first, then a second question about it two words later, so the kinds take turns */
     kindsFrom([]);const put=z=>{if(z){KUSE[z.t]=(KUSE[z.t]||0)+1;lad.push(z)}},lad=[],ws=shuffle(set),
@@ -2411,6 +2415,8 @@ const rpG={
   board:(x,y,w,h,t)=>`<rect x="${x-3}" y="${y-3}" width="${w+6}" height="${h+6}" fill="#5a4030"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#2c3a33"/><text x="${x+w/2}" y="${y+h/2+6}" text-anchor="middle" style="font:400 18px 'Oranienbaum',serif" fill="#d6d2c6">${t}</text>`,
 };
 const RP_PIC={
+  kazan:["dusk",0,p=>`${rpG.flakes(12,9)}<path d="M0 84q60 -10 130 -6t190 -4v46H0z" fill="#8f8c84"/><path d="M104 82V54h112v28z" fill="#a9a69c"/><path d="M134 54q0 -22 26 -30q26 8 26 30z" fill="#4f6f7a"/><path d="M160 24v-8" stroke="#cdb070" stroke-width="1.6"/><path d="M162.6 12.4a3 3 0 1 0 0 4.4a2.4 2.4 0 1 1 0 -4.4z" fill="#cdb070"/>${[92,112,202,222].map((x,j)=>`<rect x="${x}" y="${j%3?34:28}" width="6" height="${j%3?48:54}" fill="#b6b3a8"/><path d="M${x-1} ${j%3?34:28}l4 -14l4 14z" fill="#4f6f7a"/>`).join("")}${[122,142,162,182].map(x=>`<path d="M${x} 82V68q7 -9 14 0v14z" fill="#cdb37c"/>`).join("")}<path d="M0 96h320v24H0z" fill="#5d6770"/><path d="M20 103h60M130 108h80M230 102h50" stroke="#8b959c" stroke-width="1.4"/>`],
+  bazar:["dusk",0,p=>`<path d="M0 78l46 -44l30 26l44 -46l50 50l36 -32l50 40l30 -22l34 28v42H0z" fill="#55585c"/><path d="M120 14l-16 17l10 3l8 -5l8 7l7 -5z M46 34l-11 11l8 2l6 -4l7 3z M206 32l-10 9l8 2l6 -3l7 3z" fill="#cfccc2"/>${[[24,"#7a3a32"],[124,"#3f5a52"],[224,"#8a6a3a"]].map(([x,c])=>`<path d="M${x} 50h76l-6 12h-64z" fill="${c}"/><path d="M${x+6} 60v44M${x+70} 60v44" stroke="#2b2c2f" stroke-width="2"/><rect x="${x+4}" y="86" width="68" height="18" fill="#5a4a3a"/>`).join("")}${[36,50,64,80].map(x=>`<ellipse cx="${x}" cy="81" rx="7" ry="6" fill="#3f6a4a"/><path d="M${x-3} 76q-3 5 0 10M${x+3} 76q3 5 0 10" stroke="#2c4a34" stroke-width="1.2" fill="none"/>`).join("")}<path d="M138 64h16l4 22h-24z" fill="#6a4a7a"/><path d="M164 64h16l4 22h-24z" fill="#8a4a3a"/><path d="M240 86v-8h20v8zM266 86v-11h16v11z" fill="#6a4030"/>${rpG.ground(104)}`],
   kot:["night",1,p=>`${rpG.carpet(20,14,90,64)}${rpG.win(p,214,16,62,48)}${rpG.lamp(p,160)}${rpG.table(p,120,66,110)}${rpG.floor()}${rpG.tea(150,66)}${rpG.cat(196,98,1.15)}<rect x="186" y="84" width="22" height="2" fill="#2a2522" opacity=".6"/>`],
   amira:["dusk",0,p=>`${rpG.flakes(10,2)}${rpG.facade(10,16,150,84,2)}${rpG.facade(196,30,124,70,5)}${rpG.postlamp(p,176,26)}${rpG.ground()}${rpG.pers(120,106,1.15,"#3b4a5a","#a8925f")}${rpG.books(126,82)}`],
   cafe:["night",0,p=>`${rpG.flakes(10,4)}<rect x="40" y="18" width="240" height="84" fill="#3e3f42"/>${rpG.sign(110,22,100,"КАФЕ","#3e2e26","#e2d6b4",9)}<rect x="56" y="42" width="208" height="56" fill="#d8c89e" opacity=".85"/>${rpG.glow(p,160,70,120,40,"#d8b880",.3)}
@@ -2481,7 +2487,7 @@ const RP_PIC={
     <rect x="150" y="64" width="6" height="5" fill="#3f6a4a"/><path d="M149 64l4 -3l4 3z" fill="#3f6a4a"/><rect x="170" y="66" width="8" height="6" fill="#7a3a32"/><path d="M169 66l5 -4l5 4z" fill="#7a3a32"/>`)}
     <rect x="236" y="70" width="10" height="10" rx="2" fill="#efeae0"/><circle cx="239" cy="73" r="1" fill="#2a2b2e"/><circle cx="243" cy="77" r="1" fill="#2a2b2e"/><circle cx="241" cy="75" r="1" fill="#2a2b2e"/><rect x="250" y="72" width="9" height="9" rx="2" fill="#efeae0"/><circle cx="252.5" cy="74.5" r=".9" fill="#2a2b2e"/><circle cx="256.5" cy="78.5" r=".9" fill="#2a2b2e"/>`],
 };
-const RP_TOPIC={hello:"amira",people:"family",food:"cafe",home:"kitchen",city:"walk",transport:"commute",body:"bodyread",days:"day",months:"seasons",shop:"market",work:"office",ideas:"tourist",monopoly:"monopoly"};
+const RP_TOPIC={hello:"amira",people:"family",food:"cafe",home:"kitchen",city:"walk",transport:"commute",body:"bodyread",days:"day",months:"seasons",shop:"market",work:"office",ideas:"tourist",monopoly:"monopoly",regions:"kazan"};
 function readPic(r,pre="rp",cls="rpic"){
   const P=RP_PIC[r.id]||RP_PIC[RP_TOPIC[r.topic]]||RP_PIC.kitchen;
   const [sk,indoor,draw]=P,p=pre+String(r.id).replace(/\W/g,"_"),c=RP_SKY[sk];
@@ -2574,6 +2580,7 @@ function vTopic(id){
    ${ways.length?`<div class="ways">${ways.map(r=>`<span class="wn${r.f===hb?" hb":""}">${T(WAYN[r.f][0],WAYN[r.f][1])}${r.f===hb?` · ${T("what holds it back","ما يؤخّره")}`:""}</span><span class="wv">${lvPill(r.lv)}</span>`).join("")}</div>`:""}
    ${pz?`<button type="button" class="btn primary wide" data-act="practice" data-topic="${esc(id)}">${PLAYI.replace('width="30" height="30"','width="16" height="16"')} ${T("Practise what you've learned here","تدرّب⟦ي|⟧ على ما تعلّمته هنا")}</button>`:t.song?`<a class="btn wide" href="#songs">${T("Taught in Culture: open it","تُعلَّم في قسم الثقافة: ⟦افتحيه|افتحه⟧")}</a>`:`<p class="lead" style="margin:0">${T("Words here are taught on the path.","تُعلَّم كلمات هذا الموضوع في المسار.")}</p>`}
    ${steps.length?`<div class="tls">${steps.map(x=>tlRow(x,cur)).join("")}</div>`:""}</div>
+  ${(t.notes||[]).map(n=>`<div class="card body"><span class="label">${esc(L(n))}</span>${md(L(n.body))}</div>`).join("")}
   ${groups?`<div class="card"><div class="wt">${groups}</div></div>`:""}
   ${rs.length?`<div class="card"><span class="label">${T("Readings","القراءات")}</span><div class="list">${rs.map(r=>`<a class="li" href="#r/${esc(r.id)}"><div class="grow"><div class="t">${esc(L(r))}</div></div>${S.read[r.id]?`<span class="pill good">✓</span>`:""}${CHEV}</a>`).join("")}</div></div>`:""}
   ${mixCard(m=>mxWords(m).some(x=>x.topic===id||x.theme===id))}
@@ -3650,7 +3657,7 @@ function startQ(list,title,src){
 }
 
 /* what a question looked like, in words, for feedback notes */
-const TASK={tm:"Type the meaning",gty:"Type the missing word of a phrase",gw:"A new word: what does it mean?",pic:"Which picture?",sread:"What does this sentence say?",swhich:"Which sentence says this?",fits:"Which word fits?",reply:"Which answer fits?",say:"What do you say?",miss:"Which letter is missing?",wrong:"Which one is spelt wrong?",spell:"Build the word",tap:"Tap the loud vowel",match:"Match the pairs",lform:"Listen and pick the form",spos:"Which word has the stress here?",rsign:"Which sign says this?",lsign:"Listen and pick the sign",snote:"Song lesson card",fty:"Type the missing words",gap:"Fill the gap in a sentence",build:"Build the sentence from tiles",intro:"New word card",pm:"What does it mean?",pr:"Which one is it? (meaning → Russian)",lp:"Listen and pick",ty:"Type it in Russian",lt:"Listen and type",form:"Fill the gap",pat:"Which is the Russian word? (English → Russian)",pmean:"What does it mean? (rule word)",pty:"Use the rule: type it",stress:"Where is the stress?",read:"Read the sign"};
+const TASK={tm:"Type the meaning",gty:"Type the missing word of a phrase",gw:"A new word: what does it mean?",pic:"Which picture?",sread:"What does this sentence say?",swhich:"Which sentence says this?",fits:"Which word fits?",reply:"Which answer fits?",say:"What do you say?",miss:"Which letter is missing?",wrong:"Which one is spelt wrong?",spell:"Build the word",tap:"Tap the loud vowel",match:"Match the pairs",lform:"Listen and pick the form",spos:"Which word has the stress here?",rsign:"Which sign says this?",lsign:"Listen and pick the sign",snote:"Song lesson card",tnote:"Topic lesson card",fty:"Type the missing words",gap:"Fill the gap in a sentence",build:"Build the sentence from tiles",intro:"New word card",pm:"What does it mean?",pr:"Which one is it? (meaning → Russian)",lp:"Listen and pick",ty:"Type it in Russian",lt:"Listen and type",form:"Fill the gap",pat:"Which is the Russian word? (English → Russian)",pmean:"What does it mean? (rule word)",pty:"Use the rule: type it",stress:"Where is the stress?",read:"Read the sign"};
 function qCtx(i){
   const Qr=Q,q=Q.list[i];
   return ()=>{
@@ -3969,6 +3976,10 @@ function renderQ(){
     body=`<p class="prompt">${T("New rule","قاعدة جديدة")} · ${kindName(p.kind)}</p><h1 style="margin:0">${esc(L(p))}</h1><p class="lead">${esc(L(p.can))}</p>
      <div class="card body" style="margin:0">${md(L(p.body))}</div>${p.bridge?`<div class="card bridge body" style="margin:0"><span class="label">${T("From what you already know","ممّا تعرف⟦ين|⟧ه أصلًا")}</span><p>${md(L(p.bridge))}</p></div>`:""}
      <button type="button" class="btn primary wide" data-act="next">${T("Got it, let's practise","فهمت، لنتدرّب")}</button>`;
+  }else if(q.t==="tnote"){const t=TOPm[q.topic],n=topicNote(q);
+    body=`<p class="prompt">${esc(L(t))} · ${T(`lesson ${q.part}`,`الدرس ${q.part}`)}</p><h1 style="margin:0">${esc(L(n))}</h1>
+     <div class="card body" style="margin:0">${md(L(n.body))}</div>
+     <button type="button" class="btn primary wide" data-act="next">${T("Now its words","والآن الكلمات")}</button>`;
   }else if(q.t==="snote"){const s=SONGm[q.sid],l=s.lessons[q.li];
     body=`<p class="prompt">${kindOf(s)} · <span class="ru">${esc(s.ru)}</span> · ${T(`lesson ${q.li+1} of ${s.lessons.length}`,`الدرس ${q.li+1} من ${s.lessons.length}`)}</p><h1 style="margin:0">${esc(L(l))}</h1>
      <div class="card body" style="margin:0">${md(L(l.body))}</div>${l.bridge?`<div class="card bridge body" style="margin:0"><span class="label">${T("From what you already know","ممّا تعرف⟦ين|⟧ه أصلًا")}</span><p>${md(L(l.bridge))}</p></div>`:""}

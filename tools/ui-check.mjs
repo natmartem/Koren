@@ -118,7 +118,7 @@ const scan = async (page, where) => { await page.evaluate(() => new Promise(r =>
 /* answer the question on screen, wrong where it can (the wrong-answer card has the most on it: the answer, the diagnosis, links) */
 const ANSWER = `(()=>{const q=Q&&Q.list[Q.i];if(!q||Q.answered)return;
   if(q.t==="match"){q.done=new Set(q.items.map(i=>i.key));q.miss=new Set([q.items[0].key]);renderQ();matchEnd(q);return}
-  if(["intro","card","text","snote"].includes(q.t))return;
+  if(["intro","card","text","snote","tnote"].includes(q.t))return;
   const r=ansOf(q),o=[...document.querySelectorAll("[data-ans]")].find(b=>b.dataset.ans!==r);
   if(o){o.click();return}
   if(q.t==="build"||q.t==="spell"){q.built=[0];renderQ();answer("а")}else answer("а")})()`;
