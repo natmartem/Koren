@@ -193,8 +193,9 @@ async function session(width, lang, gender, stepsDone) {
         aplayer.currentTime=b0.len-.4;if(!await wait(()=>AP.blk&&AP.blk!==b0&&AP.on&&aplayer.currentTime>.2,15000))e.push("the next block does not follow");
         aplayer.removeEventListener("ended",g);if(m||!n)e.push("nothing sounds between two blocks")}
       /* nothing recorded at all and the phone locked: it waits instead of running on for ever */
-      Object.keys(AUD).forEach(k=>delete AUD[k]);const ca=clipsOf;if(window.speechSynthesis){HID(true);S.au={style:"repeat",song:0};const z=sessMix();if(apStart(z)){await new Promise(r=>setTimeout(r,400));if(AP.on)e.push("locked with nothing recorded: it does not wait")}HID(false)}
-      delete document.hidden;S.au=au;Object.keys(AUD).forEach(k=>delete AUD[k]);Object.assign(AUD,keep) }
+      Object.keys(AUD).forEach(k=>delete AUD[k]);const sh=Object.assign({},SHT);Object.keys(SHT).forEach(k=>delete SHT[k]); /* Shtooka too: GitHub can reach it */
+      if(window.speechSynthesis){HID(true);S.au={style:"repeat",song:0};const z=sessMix();if(apStart(z)){await new Promise(r=>setTimeout(r,400));if(AP.on)e.push("locked with nothing recorded: it does not wait")}HID(false)}
+      delete document.hidden;S.au=au;Object.keys(AUD).forEach(k=>delete AUD[k]);Object.assign(AUD,keep);Object.assign(SHT,sh) }
     apStop();if(AP.sess||!akeep.paused)e.push("stop did not stop it");HTMLMediaElement.prototype.play=function(){return Promise.resolve()};return e})()`);
   if (ls.length) add(`${label} · listen`, ls.map(x => ({ k: "listen", sig: x, ex: x })));
   /* search, on the Topics tab */
