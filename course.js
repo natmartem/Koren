@@ -43,7 +43,7 @@ path: [
  "t:work","p:with:job","t:days:2","p:u-menya","r:family","r:grandma","p:u-menya:net","r:commute","r:neighbour","t:body","r:doctor",
  "t:numbers","p:numbers","p:numbers:age","r:bodyread","t:shop","r:keys","r:cafe","r:market","p:ya-form:imp","t:monopoly","r:monopoly","r:taxi","r:airport",
  "t:days","p:acc-fem:days","r:week","r:day","t:months","r:seasons","r:year","r:birthdays","p:acc-fem:tricky",
- "t:regions","r:kazan","r:bazar",
+ "t:regions","r:kazan","r:bazar","r:krym",
  "p:tion","p:ism-ist","p:logy","t:ideas","p:tion:sion","r:brat","r:tourist","r:discussion","r:optimist",
  "p:roots","p:doer","p:roots:more","r:office","p:moy-tvoy:tricky","r:teacher","r:writer",
  "p:hod","p:lookalike"
@@ -68,7 +68,7 @@ topics: [
  {id:"work",    en:"Work and study",       ar:"العمل والدراسة"},
  {id:"ideas",   en:"International words",  ar:"كلمات عالمية"},
  {id:"monopoly",en:"Playing Monopoly",     ar:"لعب المونوبولي", also:"у́лица дом банк де́ньги рубль"},
- {id:"regions", en:"Muslim regions of Russia", ar:"مناطق المسلمين في روسيا", also:"язы́к ры́нок де́ньги", notes:[
+ {id:"regions", en:"Muslim regions of Russia, and Crimea", ar:"مناطق المسلمين في روسيا، والقرم", also:"язы́к ры́нок де́ньги", notes:[
   {at:1, en:"On the Volga", ar:"على نهر الفولغا",
    body:{en:`<p>By common estimates, seven of Russia's republics have a Muslim majority. Two lie on the Volga and in the Urals: {Татарста́н}, with its capital {Каза́нь}, and {Башкортоста́н}, with its capital {Уфа́}.</p>
 <p>Islam came here from Baghdad. In 922 the caliph's embassy reached the Volga Bulgars, and their state became Muslim, 66 years before Kyivan Rus became Christian. The embassy's secretary, Ibn Fadlan, described the journey in a famous book.</p>
@@ -79,13 +79,20 @@ topics: [
   {at:2, en:"The Caucasus", ar:"القوقاز",
    body:{en:`<p>{Кавка́з} is a wall of mountains between two seas. Five republics with a Muslim majority lie on its northern side: {Дагеста́н}, {Чечня́}, {Ингуше́тия}, {Кабарди́но-Балка́рия} and {Карача́ево-Черке́сия}.</p>
 <p>Islam reached Derbent in {Дагеста́н} with the Arab armies in the 7th century. More than thirty peoples live in this one republic, and before Soviet times Arabic was a shared written language among them.</p>
-<p>Russia took the Caucasus in a long war. Imam Shamil held out until 1859, and in the 1860s hundreds of thousands of Circassians were driven out to the Ottoman Empire. In February 1944 Stalin deported all the Chechens and Ingush, almost half a million people; they began to return only in 1956–57. Two more wars in {Чечня́} followed after 1994.</p>
-<p>Crimea, home of the Crimean Tatars, isn't on this list: it is part of Ukraine, occupied by Russia since 2014.</p>`,
+<p>Russia took the Caucasus in a long war. Imam Shamil held out until 1859, and in the 1860s hundreds of thousands of Circassians were driven out to the Ottoman Empire. In February 1944 Stalin deported all the Chechens and Ingush, almost half a million people; they began to return only in 1956–57. Two more wars in {Чечня́} followed after 1994.</p>`,
          ar:`<p>{Кавка́з} سور من الجبال بين بحرين. وعلى جانبه الشمالي خمس جمهوريات أغلبية سكّانها من المسلمين: {Дагеста́н} و{Чечня́} و{Ингуше́тия} و{Кабарди́но-Балка́рия} و{Карача́ево-Черке́сия}.</p>
 <p>وصل الإسلام إلى دربند في {Дагеста́н} مع جيوش العرب في القرن السابع. وفي هذه الجمهورية وحدها يعيش أكثر من ثلاثين شعبًا، وكانت العربية قبل العهد السوفييتي لغة كتابة مشتركة بينهم.</p>
-<p>استولت روسيا على القوقاز في حرب طويلة. صمد الإمام شامل حتى عام 1859، وفي ستينيات القرن التاسع عشر هُجّر مئات الآلاف من الشركس إلى الدولة العثمانية. وفي فبراير 1944 رحّل ستالين كلّ الشيشان والإنغوش، نحو نصف مليون إنسان، ولم يبدؤوا بالعودة إلا في 1956–1957. ثم جاءت حربان في {Чечня́} بعد عام 1994.</p>
-<p>أما القرم، موطن تتار القرم، فليست في هذه القائمة: إنها جزء من أوكرانيا، تحتلّه روسيا منذ عام 2014.</p>`}},
-  {at:3, en:"Words that came with the caravans", ar:"كلمات جاءت مع القوافل",
+<p>استولت روسيا على القوقاز في حرب طويلة. صمد الإمام شامل حتى عام 1859، وفي ستينيات القرن التاسع عشر هُجّر مئات الآلاف من الشركس إلى الدولة العثمانية. وفي فبراير 1944 رحّل ستالين كلّ الشيشان والإنغوش، نحو نصف مليون إنسان، ولم يبدؤوا بالعودة إلا في 1956–1957. ثم جاءت حربان في {Чечня́} بعد عام 1994.</p>`}},
+  {at:3, en:"Crimea", ar:"القرم",
+   body:{en:`<p>{Крым} is a peninsula in the Black Sea, in the south of {Украи́на}, and the homeland of the Crimean Tatars. Islam took root here in the 14th century. From 1441 the khans of the Giray family ruled, for most of that time under the Ottoman sultan, and their capital became {Бахчисара́й}. Part of the khanate's wealth came from raids and the slave trade.</p>
+<p>In 1783 Catherine the Great annexed it to Russia. Wave after wave of Tatars left for the Ottoman Empire, and in time they became a minority in their own home.</p>
+<p>In May 1944 Stalin deported all the Crimean Tatars in three days: at least 190,000 people, most of them to Uzbekistan. Tens of thousands died. Only in 1989 was the ban on return lifted, and about a quarter of a million came back.</p>
+<p>In 2014 Russia occupied Crimea and declared it annexed; under international law it is Ukraine. In 2016 Russia banned the Mejlis, the Crimean Tatars' elected council, and it has persecuted those who speak out.</p>`,
+         ar:`<p>{Крым} شبه جزيرة في البحر الأسود، في جنوب {Украи́на}، وهي موطن تتار القرم. ترسّخ الإسلام هنا في القرن الرابع عشر. ومنذ عام 1441 حكمها خانات من أسرة كراي، معظم الوقت تحت سلطة السلطان العثماني، وصارت عاصمتهم {Бахчисара́й}. وجاء جزء من ثروة الخانية من الغارات وتجارة الرقيق.</p>
+<p>في عام 1783 ضمّتها كاترين الثانية إلى روسيا. فرحل التتار إلى الدولة العثمانية موجة بعد موجة، وصاروا مع الوقت أقلية في موطنهم.</p>
+<p>في مايو 1944 رحّل ستالين كلّ تتار القرم في ثلاثة أيام: 190 ألف إنسان على الأقل، معظمهم إلى أوزبكستان، ومات عشرات الآلاف. ولم يُرفع حظر العودة إلا عام 1989، فعاد نحو ربع مليون.</p>
+<p>في عام 2014 احتلّت روسيا القرم وأعلنت ضمّها، وهي بحسب القانون الدولي أرض أوكرانية. وفي عام 2016 حظرت روسيا «المجلس»، الهيئة المنتخبة لتتار القرم، وهي تضطهد من يرفع صوته منهم.</p>`}},
+  {at:4, en:"Words that came with the caravans", ar:"كلمات جاءت مع القوافل",
    body:{en:`<p>For a thousand years Russians traded, fought and lived side by side with speakers of Turkic languages. Hundreds of everyday words came from them, and some carried Persian or Arabic inside.</p>
 <ul><li>{база́р}: Persian <ar>بازار</ar></li><li>{сунду́к}: the same word as <ar>صندوق</ar></li><li>{хала́т}: from Arabic <ar>خلعة</ar>, a robe of honour</li><li>{арбу́з}: Persian <ar>خربزه</ar>, a melon</li><li>{каранда́ш}: usually explained as Turkic “black stone”</li><li>{ло́шадь}: from a Turkic word for a small horse</li><li>{карма́н}: from Turkic too</li></ul>
 <p>You already know one more: {де́ньги}.</p>`,
@@ -859,7 +866,7 @@ withForms:`ма́ма ма́мой · па́па па́пой · брат бра
 янва́рь январём · февра́ль февралём · март ма́ртом · апре́ль апре́лем · май ма́ем · ию́нь ию́нем · ию́ль ию́лем · а́вгуст а́вгустом · сентя́брь сентябрём · октя́брь октябрём · ноя́брь ноябрём · дека́брь декабрём
 семья́ семьёй · ребёнок ребёнком · челове́к челове́ком · мужчи́на мужчи́ной · же́нщина же́нщиной · учени́ца учени́цей · писа́тельница писа́тельницей · писа́тель писа́телем · колле́га колле́гой · рис ри́сом · са́хар са́харом · соль со́лью · фру́кты фру́ктами · о́вощи овоща́ми · за́втрак за́втраком · обе́д обе́дом · у́жин у́жином · еда́ едо́й · ва́нная ва́нной · туале́т туале́том · вход вхо́дом · вы́ход вы́ходом · доро́га доро́гой · перехо́д перехо́дом · рейс ре́йсом · ка́сса ка́ссой · глаз гла́зом · рот ртом · во́лосы волоса́ми · ше́я ше́ей · плечо́ плечо́м · цена́ цено́й · информа́ция информа́цией · ситуа́ция ситуа́цией · револю́ция револю́цией · эмо́ция эмо́цией · реа́кция реа́кцией · тради́ция тради́цией · организа́ция организа́цией · диску́ссия диску́ссией · оптими́зм оптими́змом · техноло́гия техноло́гией · профе́ссия профе́ссией · интерне́т интерне́том · жизнь жи́знью · разгово́р разгово́ром · ход хо́дом · счёт счётом
 понеде́льник понеде́льником · вто́рник вто́рником · среда́ средо́й · четве́рг четверго́м · пя́тница пя́тницей · суббо́та суббо́той · воскресе́нье воскресе́ньем
-Москва́ Москво́й · Росси́я Росси́ей · Пари́ж Пари́жем · Петербу́рг Петербу́ргом · Ки́ев Ки́евом · Каза́нь Каза́нью · ло́шадь ло́шадью · река́ реко́й · гора́ горо́й · база́р база́ром · карма́н карма́ном · сунду́к сундуко́м · хала́т хала́том · каранда́ш карандашо́м · арбу́з арбу́зом · мече́ть мече́тью
+Москва́ Москво́й · Росси́я Росси́ей · Пари́ж Пари́жем · Петербу́рг Петербу́ргом · Ки́ев Ки́евом · Каза́нь Каза́нью · ло́шадь ло́шадью · река́ реко́й · гора́ горо́й · база́р база́ром · карма́н карма́ном · сунду́к сундуко́м · хала́т хала́том · каранда́ш карандашо́м · арбу́з арбу́зом · мече́ть мече́тью · Крым Кры́мом · Украи́на Украи́ной · дворе́ц дворцо́м · фонта́н фонта́ном · шашлы́к шашлыко́м
 не́бо не́бом · со́лнце со́лнцем · ла́мпа ла́мпой · ча́шка ча́шкой · ло́жка ло́жкой · вино́ вино́м · ку́бик ку́биком · фи́шка фи́шкой · оте́ль оте́лем · тюрьма́ тюрьмо́й · аре́нда аре́ндой · игра́ игро́й · океа́н океа́ном · звезда́ звездо́й · пе́сня пе́сней · расска́з расска́зом · апельси́н апельси́ном · мо́ре мо́рем · луна́ луно́й · шар ша́ром · сло́во сло́вом · и́мя и́менем · тишина́ тишино́й`,
 
 /* ============ combination tables: the app mixes these with the principles ============
@@ -1111,6 +1118,12 @@ nouns: [
 ["хала́т","dressing gown, robe","رداء","m","T","","хала́т","хала́та","хала́ту","хала́тов","хала́ты"],
 ["каранда́ш","pencil","قلم رصاص","m","T","","каранда́ш","карандаша́","карандашу́","карандаше́й","карандаши́"],
 ["арбу́з","watermelon","بطّيخة","m","T","","арбу́з","арбу́за","арбу́зу","арбу́зов","арбу́зы"],
+["Крым","Crimea","القرم","m","C","в Крыму́","Крым","Кры́ма","Кры́му",""],
+["Украи́на","Ukraine","أوكرانيا","f","C","в Украи́не","Украи́ну","Украи́ны","Украи́не",""],
+["Бахчисара́й","Bakhchisaray","باختشي سراي","m","C","в Бахчисара́е","Бахчисара́й","Бахчисара́я","Бахчисара́ю",""],
+["дворе́ц","palace","قصر","m","E","","дворе́ц","дворца́","дворцу́","дворцо́в","дворцы́"],
+["фонта́н","fountain","نافورة","m","E","","фонта́н","фонта́на","фонта́ну","фонта́нов","фонта́ны"],
+["шашлы́к","shashlik (meat grilled on skewers)","شيش كباب","m","F","","шашлы́к","шашлыка́","шашлыку́","",""],
 ["ло́шадь","horse","حصان","f","P","","ло́шадь","ло́шади","ло́шади","лошаде́й","ло́шади"]
 ],
 adjs: [
@@ -1208,6 +1221,7 @@ arNouns:{
 "Москва́":["موسكو","f","","p"],"Росси́я":["روسيا","f","","p"],
 "Пари́ж":["باريس","f","","p"],"Петербу́рг":["سانت بطرسبرغ","f","","p"],"Ки́ев":["كييف","f","","p"],
 "Каза́нь":["قازان","f","","p"],"Татарста́н":["تتارستان","f","","p"],"Башкортоста́н":["باشكورتوستان","f","","p"],"Кавка́з":["القوقاز","m","","p"],"Дагеста́н":["داغستان","f","","p"],"Чечня́":["الشيشان","f","","p"],"Ингуше́тия":["إنغوشيا","f","","p"],
+"Крым":["القرم","f","","p"],"Украи́на":["أوكرانيا","f","","p"],"Бахчисара́й":["باختشي سراي","f","","p"],"дворе́ц":["قصر","m","قصور"],"фонта́н":["نافورة","f","نوافير"],"шашлы́к":["شيش كباب","m","","i"],
 "река́":["نهر","m","أنهار"],"гора́":["جبل","m","جبال"],"мече́ть":["مسجد","m","مساجد"],"база́р":["بازار","m","بازارات"],"карма́н":["جيب","m","جيوب"],"сунду́к":["صندوق","m","صناديق"],"хала́т":["رداء","m","أردية"],"каранда́ш":["قلم رصاص","m","أقلام رصاص","i"],"арбу́з":["بطّيخة","f","بطّيخات","","بطّيخ"],"ло́шадь":["حصان","m","أحصنة"],
 "не́бо":["سماء","f",""],"со́лнце":["شمس","f",""],"ла́мпа":["مصباح","m","مصابيح"],"ча́шка":["فنجان","m","فناجين"],
 "ло́жка":["ملعقة","f","ملاعق"],"вино́":["نبيذ","m",""],"ку́бик":["حجر نرد","m","أحجار نرد","i"],"фи́шка":["قطعة لعب","f","قطع لعب","i"],
@@ -1622,6 +1636,13 @@ words: [
 ["респу́блика","republic","جمهورية","regions",""],
 ["гора́","mountain","جبل","regions",""],
 ["наро́д","a people, nation","شعب","regions",""],
+["Крым","Crimea","القرم","regions","v-prep:tricky"],
+["Украи́на","Ukraine","أوكرانيا","regions","v-prep acc-fem"],
+["Бахчисара́й","Bakhchisaray (a town in Crimea)","باختشي سراي (مدينة في القرم)","regions","v-prep"],
+["дворе́ц","palace","قصر","regions",""],
+["фонта́н","fountain","نافورة","regions",""],
+["шашлы́к","shashlik (meat grilled on skewers)","شيش كباب","regions",""],
+["ро́дина","homeland","وطن","regions",""],
 ["база́р","bazaar, market","بازار، سوق","regions","v-prep"],
 ["карма́н","pocket","جيب","regions","v-prep"],
 ["сунду́к","chest (for storing things)","صندوق","regions","v-prep"],
@@ -1853,6 +1874,9 @@ phrases: [
 ["Татарста́н — э́то респу́блика.","Tatarstan is a republic.","تتارستان جمهورية.","regions","no-is"],
 ["На Кавка́зе краси́вые го́ры.","There are beautiful mountains in the Caucasus.","في القوقاز جبال جميلة.","regions","v-prep moy-tvoy:pl"],
 ["В Дагеста́не мно́го наро́дов.","There are many peoples in Dagestan.","في داغستان شعوب كثيرة.","regions","v-prep numbers:age"],
+["Крым — моя́ ро́дина.","Crimea is my homeland.","القرم وطني.","regions","no-is moy-tvoy"],
+["Где твоя́ ро́дина?","Where is your homeland?","أين وطنك؟","regions","moy-tvoy"],
+["В Бахчисара́е ста́рый дворе́ц и фонта́н.","In Bakhchisaray there's an old palace and a fountain.","في باختشي سراي قصر قديم ونافورة.","regions","v-prep moy-tvoy:adj"],
 ["Ско́лько сто́ит арбу́з?","How much is the watermelon?","كم سعر البطّيخة؟","regions",""],
 ["У меня́ каранда́ш в карма́не.","I have a pencil in my pocket.","عندي قلم رصاص في جيبي.","regions","u-menya v-prep"],
 
@@ -2227,6 +2251,14 @@ readings: [
  ["До́ма она́ говори́т по-тата́рски, а на рабо́те — по-ру́сски.","At home she speaks Tatar, and at work Russian.","في البيت تتكلّم التترية، وفي العمل الروسية."],
  ["Мы пьём чай на ку́хне.","We drink tea in the kitchen.","نشرب الشاي في المطبخ."],
  ["Мне нра́вится Каза́нь!","I like Kazan!","تعجبني قازان!"]]},
+{id:"krym", en:"Grandma from Crimea", ar:"جدّة من القرم", topic:"regions", lines:[
+ ["Моя́ подру́га Эльма́з живёт в Ки́еве.","My friend Elmaz lives in Kyiv.","صديقتي ألماز تسكن في كييف."],
+ ["Её ба́бушка — тата́рка.","Her grandmother is a Tatar.","جدّتها تترية."],
+ ["Её ро́дина — Крым.","Her homeland is Crimea.","وطنها القرم."],
+ ["Ба́бушка о́чень лю́бит Бахчисара́й.","Grandma loves Bakhchisaray very much.","الجدّة تحبّ باختشي سراي كثيرًا."],
+ ["Там го́ры, ста́рый дворе́ц и фонта́н.","There are mountains there, an old palace and a fountain.","هناك جبال وقصر قديم ونافورة."],
+ ["Мы еди́м шашлы́к и пьём ко́фе.","We eat shashlik and drink coffee.","نأكل شيش كباب ونشرب القهوة."],
+ ["Ба́бушка говори́т: «Я хочу́ домо́й, в Крым!»","Grandma says: “I want to go home, to Crimea!”","تقول الجدّة: «أريد العودة إلى البيت، إلى القرم!»"]]},
 {id:"bazar", en:"A bazaar in Dagestan", ar:"بازار في داغستان", topic:"regions", lines:[
  ["Мы на база́ре в Дагеста́не.","We're at a bazaar in Dagestan.","نحن في بازار في داغستان."],
  ["Здесь краси́вые го́ры.","There are beautiful mountains here.","هنا جبال جميلة."],
@@ -2405,6 +2437,11 @@ replies: [
 /* means: other answers accepted when she types a word's meaning, on top of its own English and Arabic: [English, Arabic], split by |.
    noType: words whose meaning is not one definite thing to type; they are only recognised. */
 means: {
+ "дворе́ц":["a palace","القصر"],
+ "ро́дина":["motherland|native land|home country","الوطن|بلدي"],
+ "шашлы́к":["kebab|shish kebab|shashlyk|barbecue","كباب|مشاوي"],
+ "Бахчисара́й":["bakhchisarai|bakhchysarai","بخشي سراي|باغجه سراي"],
+ "Крым":["the crimea","قرم"],
  "река́":["","النهر"],
  "мече́ть":["masjid","جامع"],
  "тата́рка":["tatar|tatar woman","تتارية"],
@@ -2778,7 +2815,7 @@ bank: [
 reuse: [
  ["next","needs the past tense, which the course leaves for later","вчера́"],
  ["never","set expressions and little words learnt inside phrases","до свида́ния · пока́ · спаси́бо · пожа́луйста · да · извини́те · вот · коне́чно · всё"],
- ["never","names of peoples and states: used only in the sentences written for them","тата́рка · наро́д · респу́блика"],
+ ["never","names of peoples and states: used only in the sentences written for them","тата́рка · наро́д · респу́блика · ро́дина"],
  ["never","songs' own words: drilled in their song's sentences","мечта́ · душа́ · уби́ть · отча́янно · неопра́вданно · неосо́знанно · ого́нь · огни́ · отпусти́ · обними́ · всё равно́ · вме́сто · око́шко · живи́ · звук · вы́ше · кры́ша · где́-то · неве́сты · ми́лый · ме́сто · му́ха · нелегко́ · немно́жко · тебе́ · помогу́ · пожале́й · переле́й · всегда́ · пусть · бу́дет · мир · слон · алло́ · шокола́д · что тако́е · о́сенью · дождь · фона́рь · свет · ваго́н · голубо́й · си́ний · ме́дленно · медве́дь · медве́ди · моро́з · ми́лая · со́лнышко · лес · рай · больна́ · аллилу́йя · игра́ть слова́ми · ка́ша · ка́шка · гре́чневая · по и́мени · война́ · монопо́лия · ме́тод · ко́сти · дубль · ка́рточка · депута́т · взя́тка · рэ́кет · шампа́нское · ёлка · сча́стье · ба́ня · Ленингра́д · подожди́те · ничего́ · почему́ · неве́ста · жени́х · хиру́рг · уходи́те"]
 ],
 
@@ -2789,6 +2826,21 @@ reuse: [
    k = kind: par (parallels with Arabic and other languages), cul (culture), how (how Russian works), his (history), cas (casual speech).
    tools/check.mjs checks the homes. Never tie a fact to a rule or topic it only resembles. */
 facts: [
+ {id:"saray", k:"his", w:"Бахчисара́й дворе́ц",
+  en:"Бахчисара́й means “garden palace”; saray is the same word as سراي. Russian borrowed it too, but there it came down in the world: a сара́й is now just a shed.",
+  ar:"Бахчисара́й تعني «قصر الحديقة»، وsaray هي نفسها «سراي». استعارتها الروسية أيضًا، لكن مكانتها تدهورت: сара́й اليوم مجرّد مخزن خشبي."},
+ {id:"tears", k:"cul", w:"Бахчисара́й фонта́н",
+  en:"In 1820 Pushkin saw the Fountain of Tears in the khans' palace at Бахчисара́й and wrote a poem about it, «Бахчисара́йский фонта́н». In the legend, a khan built it in memory of a captive he loved.",
+  ar:"في عام 1820 رأى بوشكين «نافورة الدموع» في قصر الخانات في Бахчисара́й، وكتب عنها قصيدة «Бахчисара́йский фонта́н». وتقول الأسطورة إن خانًا بناها ذكرى لأسيرة أحبّها."},
+ {id:"jamala", k:"cul", w:"Крым",
+  en:"Jamala, a Ukrainian singer of Crimean Tatar family, won Eurovision in 2016 with “1944”. She wrote it from her great-grandmother's story of the deportation and sings part of it in Crimean Tatar.",
+  ar:"فازت جمالا، وهي مغنّية أوكرانية من عائلة تترية قرمية، بمسابقة يوروفيجن عام 2016 بأغنية «1944». كتبتها من قصة جدّة أمّها عن الترحيل، وتغنّي جزءًا منها بالتترية القرمية."},
+ {id:"v-krymu", k:"how", w:"Крым", p:"v-prep:tricky",
+  en:"Where? в Крыму́, with a stressed -у́, like на мосту́ and в аэропорту́.",
+  ar:"أين؟ в Крыму́، بـ -у́ منبورة، مثل на мосту́ وв аэропорту́."},
+ {id:"shashlik", k:"par", w:"шашлы́к",
+  en:"шашлы́к came into Russian from Crimean Tatar: şış is a skewer, the same word as in شيش كباب.",
+  ar:"шашлы́к دخلت الروسية من التترية القرمية: şış تعني سيخًا، وهي الكلمة نفسها في «شيش كباب»."},
  /* ---- Muslim regions of Russia ---- */
  {id:"kazan-pot", k:"his", w:"Каза́нь",
   en:"Каза́нь sounds like каза́н, the big cauldron for pilaf, from the same Turkic word. Legend says a servant dropped a cauldron into the river there; perhaps the land around it simply looked like one.",
@@ -3025,7 +3077,7 @@ facts: [
  {id:"na-mostu", k:"how", p:"v-prep:tricky", w:"аэропо́рт мост",
   en:"в аэропорту́ and на мосту́ use a stressed -у́ instead of -е: a leftover of an old case. A handful of short words do it, so learn them as chunks.",
   ar:"в аэропорту́ وна мосту́ تستخدم -у́ المنبورة بدل -е: بقية من حالة إعرابية قديمة. عدد قليل من الكلمات القصيرة يفعل ذلك، فاحفظ⟦ي|⟧ها كما هي."},
- {id:"v-ukraine", k:"his", p:"v-prep", w:"Ки́ев",
+ {id:"v-ukraine", k:"his", p:"v-prep", w:"Ки́ев Украи́на",
   en:"в Украи́не or на Украи́не? Countries take в (в Росси́и, в Еги́пте), while на often goes with regions, mountains and islands (на Кавка́зе, на Ки́пре). Older Russian said на Украи́не, and in 1993 independent Ukraine asked for в: a country, not a borderland. Today the little word shows a position: Ukrainians and independent Russian media say в, Russian officials and state media say на. Here we say в Украи́не.",
   ar:"в Украи́не أم на Украи́не؟ مع أسماء الدول تأتي в (в Росси́и، в Еги́пте)، أما на فتأتي كثيرًا مع المناطق والجبال والجزر (на Кавка́зе، на Ки́пре). كانت الروسية القديمة تقول на Украи́не، وفي عام 1993 طلبت أوكرانيا المستقلّة استعمال в: دولة، لا منطقة حدودية. واليوم تكشف هذه الكلمة الصغيرة موقف قائلها: الأوكرانيون ووسائل الإعلام الروسية المستقلّة يقولون в، والمسؤولون والإعلام الرسمي في روسيا يقولون на. ونحن هنا نقول в Украи́не."},
  {id:"na-places", k:"how", p:"v-prep", w:"ры́нок по́чта вокза́л ста́нция рабо́та у́лица",

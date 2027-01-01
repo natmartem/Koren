@@ -619,7 +619,7 @@ function generate(c){
   };
   /* English for every generated sentence, so the answer can show what the whole sentence means */
   const EB=s=>String(s||"").replace(/\s*\(.*?\)/g,"").split(/\s*[\/,]\s*/)[0].trim();
-  const MASS=new Set(["water","tea","milk","bread","cheese","meat","fish","soup","juice","money","music","politics","economics","biology","psychology","photography","time","work","wine","pizza","coffee","rice","sugar","salt","food","fruit","lunch","breakfast","dinner","hair","information","technology","optimism","winter","spring","summer","autumn","love","silence"]);
+  const MASS=new Set(["water","tea","milk","bread","cheese","meat","fish","soup","juice","money","music","politics","economics","biology","psychology","photography","time","work","wine","pizza","coffee","rice","sugar","salt","food","fruit","lunch","breakfast","dinner","hair","information","technology","optimism","winter","spring","summer","autumn","love","silence","shashlik"]);
   const FAM=new Set(["mum","dad","brother","sister","son","daughter","husband","wife","friend","grandmother","grandfather","neighbour","family","colleague"]);
   const PLX={wife:"wives",child:"children",person:"people",tooth:"teeth",foot:"feet",man:"men",woman:"women",knife:"knives"};
   const enPl=w=>{const p=w.split(" "),l=p.pop();return [...p,PLX[l]||(/(s|x|ch|sh)$/.test(l)?l+"es":/[^aeiou]y$/.test(l)?l.slice(0,-1)+"ies":l+"s")].join(" ")};
@@ -972,7 +972,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.46";
+const APP_VERSION="1.47";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -1556,7 +1556,7 @@ const partOf=(pid,part)=>part?((PRm[pid].parts||[]).find(x=>x.id===part)||null):
 const ready=it=>!it.ps||it.ps.every(unlocked);
 const curStep=()=>STEPS.find(x=>!stepDone(x))||null;
 function stepName(x){
-  if(x.k==="t"){const t=TOPm[x.topic];return L(t)+(x.parts>1?` · ${x.part}/${x.parts}`:"")}
+  if(x.k==="t"){const t=TOPm[x.topic],nt=topicNote(x);if(nt)return L(nt);return L(t)+(x.parts>1?` · ${x.part}/${x.parts}`:"")}
   if(x.k==="p"){const pt=partOf(x.pid,x.part);return pt?L(pt):L(PRm[x.pid])}
   const r=READS.find(y=>y.id===x.rid);return L(r);
 }
@@ -2416,6 +2416,7 @@ const rpG={
 };
 const RP_PIC={
   kazan:["dusk",0,p=>`${rpG.flakes(12,9)}<path d="M0 84q60 -10 130 -6t190 -4v46H0z" fill="#8f8c84"/><path d="M104 82V54h112v28z" fill="#a9a69c"/><path d="M134 54q0 -22 26 -30q26 8 26 30z" fill="#4f6f7a"/><path d="M160 24v-8" stroke="#cdb070" stroke-width="1.6"/><path d="M162.6 12.4a3 3 0 1 0 0 4.4a2.4 2.4 0 1 1 0 -4.4z" fill="#cdb070"/>${[92,112,202,222].map((x,j)=>`<rect x="${x}" y="${j%3?34:28}" width="6" height="${j%3?48:54}" fill="#b6b3a8"/><path d="M${x-1} ${j%3?34:28}l4 -14l4 14z" fill="#4f6f7a"/>`).join("")}${[122,142,162,182].map(x=>`<path d="M${x} 82V68q7 -9 14 0v14z" fill="#cdb37c"/>`).join("")}<path d="M0 96h320v24H0z" fill="#5d6770"/><path d="M20 103h60M130 108h80M230 102h50" stroke="#8b959c" stroke-width="1.4"/>`],
+  krym:["dusk",0,p=>`<path d="M0 62l60 -26l40 14l60 -34l70 36l50 -16l40 20v64H0z" fill="#55585c"/><path d="M0 78h320v18H0z" fill="#4d6470"/><path d="M14 84h44M250 88h56" stroke="#8b959c" stroke-width="1.4"/><path d="M64 98V62h128v36z" fill="#a9a69c"/><path d="M56 64l14 -14h116l14 14z" fill="#7a4a3a"/>${[76,100,124,148,172].map(x=>`<path d="M${x} 88V74q6 -8 12 0v14z" fill="#cdb37c"/>`).join("")}<rect x="206" y="40" width="9" height="58" fill="#b6b3a8"/><path d="M204 40l6.5 -16l6.5 16z" fill="#4f6f7a"/>${rpG.ground(98)}<path d="M240 104h40l-5 9h-30z" fill="#b6b3a8"/><path d="M257 104V92h6v12z" fill="#a09d92"/><path d="M260 92q-12 -10 -14 10M260 92q12 -10 14 10M260 92q-5 -12 -7 10M260 92q5 -12 7 10" stroke="#a9c0cc" stroke-width="1.3" fill="none"/>`],
   bazar:["dusk",0,p=>`<path d="M0 78l46 -44l30 26l44 -46l50 50l36 -32l50 40l30 -22l34 28v42H0z" fill="#55585c"/><path d="M120 14l-16 17l10 3l8 -5l8 7l7 -5z M46 34l-11 11l8 2l6 -4l7 3z M206 32l-10 9l8 2l6 -3l7 3z" fill="#cfccc2"/>${[[24,"#7a3a32"],[124,"#3f5a52"],[224,"#8a6a3a"]].map(([x,c])=>`<path d="M${x} 50h76l-6 12h-64z" fill="${c}"/><path d="M${x+6} 60v44M${x+70} 60v44" stroke="#2b2c2f" stroke-width="2"/><rect x="${x+4}" y="86" width="68" height="18" fill="#5a4a3a"/>`).join("")}${[36,50,64,80].map(x=>`<ellipse cx="${x}" cy="81" rx="7" ry="6" fill="#3f6a4a"/><path d="M${x-3} 76q-3 5 0 10M${x+3} 76q3 5 0 10" stroke="#2c4a34" stroke-width="1.2" fill="none"/>`).join("")}<path d="M138 64h16l4 22h-24z" fill="#6a4a7a"/><path d="M164 64h16l4 22h-24z" fill="#8a4a3a"/><path d="M240 86v-8h20v8zM266 86v-11h16v11z" fill="#6a4030"/>${rpG.ground(104)}`],
   kot:["night",1,p=>`${rpG.carpet(20,14,90,64)}${rpG.win(p,214,16,62,48)}${rpG.lamp(p,160)}${rpG.table(p,120,66,110)}${rpG.floor()}${rpG.tea(150,66)}${rpG.cat(196,98,1.15)}<rect x="186" y="84" width="22" height="2" fill="#2a2522" opacity=".6"/>`],
   amira:["dusk",0,p=>`${rpG.flakes(10,2)}${rpG.facade(10,16,150,84,2)}${rpG.facade(196,30,124,70,5)}${rpG.postlamp(p,176,26)}${rpG.ground()}${rpG.pers(120,106,1.15,"#3b4a5a","#a8925f")}${rpG.books(126,82)}`],
@@ -3483,7 +3484,7 @@ const VOWS="аоеиуыэюя",CONS="бпвфдтгкхзсжшщчцлмнр";
 const oneWord=it=>it&&it.kind==="w"&&!/[\s-]/.test(plain(it.ru));
 const realForm=w=>{const n=tn(w);return FWD.has(n)||FWT.has(n)||FREE.has(n)};
 /* swaps that would spell another real Russian word, found with the dictionary by tools/drill-audit.mjs */
-const REALSWAP=new Set(["шашка","голод","вольно","бремя","жесть","девать","копить","обить","картошка","нечего","некогда"]);
+const REALSWAP=new Set(["окраина","творец","шашка","голод","вольно","бремя","жесть","девать","копить","обить","картошка","нечего","некогда"]);
 function missQ(it){
   const w=plain(it.ru).toLowerCase();if(!oneWord(it)||w.length<4||/ё/.test(w))return null;
   for(const i of shuffle([...w].map((_,i)=>i).slice(1))){const c=w[i],near=NEARL[c];if(!near)continue;
