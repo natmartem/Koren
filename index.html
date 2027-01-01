@@ -359,6 +359,7 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
 <div id="sheet" hidden></div>
 <script src="course.js"></script>
 <script src="lyrics.js"></script>
+<script src="forms.js"></script>
 <script>
 /* Корень · Copyright © 2026 natmartem · SPDX-License-Identifier: AGPL-3.0-or-later
    localStorage "koren-state": progress and settings. "koren-packs": lessons added in the app.
@@ -493,13 +494,20 @@ function dropAlsoRight(){
 }
 /* forms of words that sit in no table (ка́шка → ка́шку, ка́шкой): for tapping, underlining and the word's page only,
    never for drills. Six singular and five plural forms, in the order of CASES. */
-let EXTRA=new Map(),EXTRAOF={};
+let EXTRA=new Map(),EXTRAOF={},MORE=new Map(),MOREOF={};
 function buildExtraForms(forms){
   EXTRA=new Map();EXTRAOF={};
   Object.entries(forms||{}).forEach(([w,list])=>{const k=wkey(w);if(!ITEMS[k])return;
     const all=String(list).split(/\s+/).filter(Boolean);EXTRAOF[k]=all;
     all.forEach(f=>{const n=norm(f);EXTRA.set(n,k);const a=LEX.get(n);if(!a)LEX.set(n,[k]);else if(!a.includes(k))a.push(k)})});
+  /* forms.js: every other form of a course word (нога́ → нога́ми), for tapping only too. MORE: form → [word key, kind, slot, form] */
+  MORE=new Map();MOREOF={};
+  Object.entries(window.KFORMS||{}).forEach(([w,list])=>{const k=wkey(w);if(!ITEMS[k])return;let kind="";
+    String(list).split(/\s+/).forEach(x=>{const i=x.indexOf(":");if(i<0){kind=x;return}
+      const f=x.slice(i+1),n=tn(plain(f)),m=norm(f);if(!MORE.has(n))MORE.set(n,[]);MORE.get(n).push([k,kind,x.slice(0,i).split(",").map(Number),f]);(MOREOF[k]=MOREOF[k]||[]).push(n);
+      const a=LEX.get(m);if(!a)LEX.set(m,[k]);else if(!a.includes(k))a.push(k)})});
 }
+const extraKeys=n=>[...(EXTRA.has(n)?[EXTRA.get(n)]:[]),...(MORE.get(n)||[]).map(x=>x[0])];
 /* words from songs: their topic is off the path; they count once learned in a song */
 const isSongWord=it=>!!(it&&TOPm[it.topic]&&TOPm[it.topic].song);
 /* every form the course knows → the word keys it belongs to, to mark known words in pasted lyrics */
@@ -963,7 +971,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.43";
+const APP_VERSION="1.44";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -1763,7 +1771,7 @@ function usesWord(text,key){return tk(text).some(t=>{const n=tn(t);return (FWD.g
 /* FORMSOF (declared with FWD): word key → every spelling of it the course knows: the word, its table forms, its pronoun forms */
 function formsOf(key){
   if(!FORMSOF){FORMSOF=new Map();[FWD,FWT].forEach(m=>m.forEach((ks,t)=>ks.forEach(k=>{let s=FORMSOF.get(k);if(!s)FORMSOF.set(k,s=new Set());s.add(t)})))}
-  const s=new Set(FORMSOF.get(key)||[]);(EXTRAOF[key]||[]).forEach(f=>s.add(tn(plain(f))));return s;
+  const s=new Set(FORMSOF.get(key)||[]);(EXTRAOF[key]||[]).forEach(f=>s.add(tn(plain(f))));(MOREOF[key]||[]).forEach(f=>s.add(f));return s;
 }
 /* does this text use the word (in any form)? a two-word item like всё равно́ must appear whole */
 function wordHit(key){
@@ -2004,6 +2012,7 @@ function vForm(raw){
   const n=tn(plain(raw)),W=wd();
   const own=[...(FWD.get(n)||[])].filter(k=>ITEMS[k]&&ITEMS[k].kind==="w");if(own.length)return vWord(own[0]);
   const lem=[...(FWT.get(n)||[])].filter(k=>ITEMS[k]&&ITEMS[k].kind==="w");if(lem.length)return vWord(lem[0],raw);
+  const ex=extraKeys(n).filter(k=>ITEMS[k]);if(ex.length)return vWord(ex[0],raw);
   const g=W.gloss.get(n),pi=W.patItems.get(n),ru=g?g.ru:pi?pi.ru:raw,mean=g?(S.lang==="ar"?g.ar:g.en):pi?(S.lang==="ar"?pi.ar:pi.en):"";
   const cards=[...new Set([...(FWD.get(n)||[])].filter(k=>k.startsWith("C:")).map(k=>k.slice(2)).concat([...(FP.get(n)||[])]).concat(pi?[pi.tag]:[]))].filter(t=>PRm[t.split(":")[0]])
     /* the cards whose title names the word first (в / на + where for на), at most three */
@@ -2048,6 +2057,8 @@ function vWord(key,form){
   else if(EXTRAOF[key]){const L=[["of","من"],["to whom","لِمَن"],["object","مفعول به"],["with","مع"],["about","عن"],["many","جمع"],["of many","جمع: من"],["to many","جمع: لِمَن"],["with many","جمع: مع"],["about many","جمع: عن"]];
     rows.push([T("one","مفرد"),it.ru,"",""]);EXTRAOF[key].forEach((f,i)=>rows.push([T(...(L[i]||["form","صيغة"])),f,"",""]))}
   /* each taught form is its own memory (F:word|form), asked in sentences */
+  /* a form no card teaches, tapped in a song: shown with its name, beside the taught ones */
+  if(form){const t=tn(plain(form)),m=(MORE.get(t)||[]).find(x=>x[0]===key);if(m){if(!rows.length)rows.push([T("the word","الكلمة"),it.ru,"",""]);rows.push([m[2].map(j=>dSlot(m[1],j)).join(" / "),m[3],"",""])}}
   const lemW=n?tn(plain(n.nom)):a?tn(plain(a.f.m)):v?tn(plain(v.inf)):"",fkOf=c=>lemW&&c?"F:"+lemW+"|"+c:"";
   const tags=rows.map(r=>r[2]).filter(Boolean),one=tags.length>1&&tags.every(x=>x===tags[0]);
   let prevTag="";
@@ -2691,7 +2702,7 @@ async function showGloss(btn){
   btn.classList.add("on");box.dataset.w=n;box.hidden=false;
   if(autoSnd())play(wkey(w),w);
   /* 1. the course's own words */
-  const ks=[...new Set([...(FWD.get(n)||[]),...(FWT.get(n)||[]),...(EXTRA.has(n)?[EXTRA.get(n)]:[])])].filter(k=>ITEMS[k]&&ITEMS[k].kind==="w");
+  const ks=[...new Set([...(FWD.get(n)||[]),...(FWT.get(n)||[]),...extraKeys(n)])].filter(k=>ITEMS[k]&&ITEMS[k].kind==="w");
   if(ks.length){const tags=[...(FP.get(n)||[])].filter(t=>PRm[t.split(":")[0]]);
     box.innerHTML=ks.slice(0,2).map(k=>{const it=ITEMS[k],same=tn(plain(it.ru))===n;
       return `<div class="g1"><span class="ru gw">${esc(it.ru)}</span> <span>${M(it)}</span>${!same&&tags.length?` <a class="pill root" href="#p/${esc(tags[0].split(":")[0])}">${esc(pname(tags[0]))}</a>`:""} <a class="pill" href="#w/${encodeURIComponent(k)}${same?"":"/"+encodeURIComponent(w)}">${T("Word page","صفحة الكلمة")}</a></div>`}).join("");return}
@@ -2706,9 +2717,9 @@ async function showGloss(btn){
   if(box.dataset.w!==n)return;
   const hits=idx?(idx.get(n)||[]):null;
   if(hits&&hits.length){const by=new Map();hits.forEach(([i,j])=>{if(!by.has(i))by.set(i,[]);by.get(i).push(j)});
-    box.innerHTML=[...by.entries()].slice(0,3).map(([i,js])=>{const e=DICT[i],forms=(e[3]||"").split("|");
+    box.innerHTML=[...by.entries()].slice(0,3).map(([i,js])=>{const e=DICT[i],forms=(e[3]||"").split("|"),ck=[wkey(e[0]),...(FWT.get(tn(plain(e[0])))||[])].find(k=>ITEMS[k]&&ITEMS[k].kind==="w"); /* a form two words share: the course's one keeps its page */
       const shown=js.includes(-1)?e[0]:forms[js[0]]||e[0],labs=[...new Set(js.map(j=>dSlot(e[2],j)).filter(Boolean))].join(", ");
-      return `<div class="g1"><span class="ru gw">${esc(shown)}</span>${tn(plain(shown))!==tn(plain(e[0]))?` <span class="ru">(${esc(e[0])})</span>`:""} <span dir="ltr">${esc(e[1])}</span>${labs?` <span class="count" style="margin:0">· ${esc(labs)}</span>`:""}</div>`}).join("")
+      return `<div class="g1"><span class="ru gw">${esc(shown)}</span>${tn(plain(shown))!==tn(plain(e[0]))?` <span class="ru">(${esc(e[0])})</span>`:""} <span dir="ltr">${esc(e[1])}</span>${labs?` <span class="count" style="margin:0">· ${esc(labs)}</span>`:""}${ck?` <a class="pill" href="#w/${encodeURIComponent(ck)}">${T("Word page","صفحة الكلمة")}</a>`:""}</div>`}).join("")
       +`<p class="count" style="margin:4px 0 0">${T("Dictionary: OpenRussian.org","القاموس: OpenRussian.org")}</p>`;return}
   /* 3. not found */
   box.innerHTML=`<span class="tap-hint">${idx?T("Not in the dictionary.","ليست في القاموس."):T("The dictionary needs the internet the first time.","يحتاج القاموس إلى الإنترنت في المرة الأولى.")}</span> <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(w.toLowerCase())}#Russian" target="_blank" rel="noopener">Wiktionary</a>`;

@@ -2241,6 +2241,7 @@ gloss: {
  "у":["at, by (у меня́: I have)","عند (у меня́: عندي)"],
  "мой":["my (with a masculine word)","ـي (مع كلمة مذكّرة)"], "моя́":["my (with a feminine word)","ـي (مع كلمة مؤنثة)"],
  "моё":["my (with a neuter word)","ـي (مع كلمة محايدة)"], "мои́":["my (with many)","ـي (مع الجمع)"],
+ "мое́й":["my (with a feminine word, after в, у, с)","ـي (مع كلمة مؤنثة، بعد в وу وс)"],
  "э́тот":["this (masculine)","هذا"], "э́та":["this (feminine)","هذه"],
  "дела́":["affairs, how things are (Как дела́? How are you?)","الأحوال (Как дела́؟ كيف الحال؟)"],
  "зову́т":["(they) call (Меня́ зову́т… My name is…)","يُسمّون (Меня́ зову́т…: اسمي…)"],

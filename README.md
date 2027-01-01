@@ -38,7 +38,7 @@ The whole app is in English and in Arabic, every sentence included.
 - `index.html`: the app
 - `course.js`: all lessons and content; its format is described at the top of the file
 - `koren-dict.json`: the Russian–English dictionary behind the words of songs and poems
-- `record.html`: a page where a native speaker records the words (`?speaker=2` for a second voice); `lyrics.js`: how it and the app split a song into lines
+- `record.html`: a page where a native speaker records the words (`?speaker=2` for a second voice); `lyrics.js`: how it and the app split a song into lines; `forms.js`: forms of the course's words for tapping, made by `tools/make-forms.mjs`
 - `sw.js`, `manifest.webmanifest`, `icons/`, `fonts/`: offline use, installing, self-hosted fonts
 - `audio/en/`: English meanings as mp3, made with `tools/make-en-audio.py`
 - `tools/`: checks that run on every push. `check.mjs` (content, the order of the path, the memories, and every kind of question against the principles above; its contract is `drilling.json`) and `ui-check.mjs` (every screen in Chrome at phone width). The last needs `npm i --no-save puppeteer-core`.
