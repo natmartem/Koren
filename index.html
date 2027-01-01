@@ -419,7 +419,7 @@ let RPL=[]; /* questions with their answers (Which answer fits?) */
 const shuffle0=(a,k)=>a.map(x=>{let h=7;for(const c of k+x)h=(h*31+c.charCodeAt(0))|0;return [h,x]}).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
 let STRX=new Map(); /* word key → its stress item */
 const PRON=[["я","меня́","мне"],["ты","тебя́","тебе́"],["он","его́","ему́"],["она́","её","ей"],["мы","нас","нам"],["вы","вас","вам"],["они́","их","им"]];
-const POSS={m:"мой",f:"моя́",n:"моё",pl:"мои́"},TPOSS={m:"твой",f:"твоя́",n:"твоё",pl:"твои́"},DEM={m:"э́тот",f:"э́та",n:"э́то",pl:"э́ти"};
+const POSS={m:"мой",f:"моя́",n:"моё",pl:"мои́"},TPOSS={m:"твой",f:"твоя́",n:"твоё",pl:"твои́"},OPOSS={m:"наш",f:"на́ша",n:"на́ше",pl:"на́ши"},DEM={m:"э́тот",f:"э́та",n:"э́то",pl:"э́ти"};
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 const prepOf=w=>w.split(" ")[0],nounOf=w=>w.split(" ").slice(1).join(" ");
 const clean=t=>t.replace(/[.,!?«»"“”:;…()]/g,"");
@@ -473,7 +473,7 @@ function build(){
    belongs to the card of tricky genders, which comes later. Keys don't change, so nothing is lost. */
 function gateExceptions(){
   const byEnd=w=>/[ая]$/.test(w)?"f":/[ое]$/.test(w)?"n":/ь$/.test(w)?"?":/[бвгджзйклмнпрстфхцчшщ]$/.test(w)?"m":"-";
-  const byAns=a=>/^(моя|твоя|эта)$|(ая|яя)$/.test(a)?"f":/^(мое|твое|это|моё|твоё)$|(ое|ее)$/.test(a)?"n":/^(мой|твой|этот)$|(ый|ий|ой)$/.test(a)?"m":"";
+  const byAns=a=>/^(моя|твоя|наша|эта)$|(ая|яя)$/.test(a)?"f":/^(мое|твое|это|моё|твоё|наше)$|(ое|ее)$/.test(a)?"n":/^(мой|твой|наш|этот)$|(ый|ий|ой)$/.test(a)?"m":"";
   ((PRm["moy-tvoy"]||{}).list||[]).forEach(x=>{
     const t=plain(x.frame).replace(/[.?!,]/g,"").trim().split(/\s+/),i=t.indexOf("…");if(i<0)return;
     const noun=(t[i+1]&&t[i+1]!=="очень"?t[i+1]:t[i-1]||"").toLowerCase(),g=byAns(plain(x.ans).toLowerCase());
@@ -551,7 +551,7 @@ function buildNeeds(){
   VERBS.forEach(v=>{const k=lemma(v.inf,v.forms[0]);[v.inf,...v.forms].forEach(f=>one(f,k));v.forms.forEach(f=>req(f,["ya-form"]))});
   /* pronouns: меня́ / мне and the rest are forms of я, ты, он… */
   PRON.forEach(([base,acc,dat])=>{const k=lemma(base);one(acc,k);req(acc,["acc-masc:pron","u-menya","chunks"]);one(dat,k);req(dat,["nravitsya"])});
-  [[POSS,"мой"],[TPOSS,"твой"]].forEach(([P,m])=>{const k=lemma(m,"мой");Object.values(P).forEach(f=>one(f,k));["f","n","pl"].forEach(g=>req(P[g],["moy-tvoy"]))});
+  [[POSS,"мой"],[TPOSS,"твой"],[OPOSS,"наш"]].forEach(([P,m])=>{const k=m==="наш"?[wkey(m)]:lemma(m,"мой");Object.values(P).forEach(f=>one(f,k));["f","n","pl"].forEach(g=>req(P[g],["moy-tvoy"]))});
   Object.values(DEM).forEach(f=>{if(f!=="э́то"){one(f,["C:moy-tvoy:this"]);req(f,["moy-tvoy:this"])}});
   /* одна́, одно́, две: forms of оди́н and два after the numbers card */
   [["оди́н","одна́"],["оди́н","одно́"],["два","две"]].forEach(([b,f])=>{one(f,lemma(b));req(f,["numbers"])});
@@ -589,7 +589,7 @@ function generate(c){
   const addSet=set=>{set=[...new Set(set.filter(Boolean))];if(set.length<3)return;set.forEach(f=>{const k=plain(f).toLowerCase();if(!FORMIDX.has(k))FORMIDX.set(k,set)})};
   N.forEach(n=>{if(n.cat!=="M"&&n.cat!=="D")addSet([n.nom,n.acc,n.gen,n.dat,n.where&&nounOf(n.where),n.gpl,n.pl])});
   VERBS.forEach(v=>{if(v.inf!=="есть")addSet([v.inf,...v.forms])});
-  addSet(Object.values(POSS));addSet(Object.values(TPOSS));ADJ.forEach(a=>addSet(Object.values(a.f)));
+  addSet(Object.values(POSS));addSet(Object.values(TPOSS));addSet(Object.values(OPOSS));ADJ.forEach(a=>addSet(Object.values(a.f)));
   const ok=id=>PRm[id]&&PRm[id].drill==="form";
   const FULLS=new Set();PR.forEach(p=>(p.list||[]).forEach(x=>{if(x.full)FULLS.add(plain(x.full))}));
   const gi=(pid,frame,hint,ans,cands,base,meaning,part,sen)=>{
@@ -610,7 +610,7 @@ function generate(c){
   };
   /* English for every generated sentence, so the answer can show what the whole sentence means */
   const EB=s=>String(s||"").replace(/\s*\(.*?\)/g,"").split(/\s*[\/,]\s*/)[0].trim();
-  const MASS=new Set(["water","tea","milk","bread","cheese","meat","fish","soup","juice","money","music","politics","economics","biology","psychology","photography","time","work","wine","pizza","coffee","rice","sugar","salt","food","fruit","lunch","breakfast","dinner","hair","information","technology","optimism","winter","spring","summer","autumn","love"]);
+  const MASS=new Set(["water","tea","milk","bread","cheese","meat","fish","soup","juice","money","music","politics","economics","biology","psychology","photography","time","work","wine","pizza","coffee","rice","sugar","salt","food","fruit","lunch","breakfast","dinner","hair","information","technology","optimism","winter","spring","summer","autumn","love","silence"]);
   const FAM=new Set(["mum","dad","brother","sister","son","daughter","husband","wife","friend","grandmother","grandfather","neighbour","family","colleague"]);
   const PLX={wife:"wives",child:"children",person:"people",tooth:"teeth",foot:"feet",man:"men",woman:"women",knife:"knives"};
   const enPl=w=>{const p=w.split(" "),l=p.pop();return [...p,PLX[l]||(/(s|x|ch|sh)$/.test(l)?l+"es":/[^aeiou]y$/.test(l)?l.slice(0,-1)+"ies":l+"s")].join(" ")};
@@ -639,11 +639,11 @@ function generate(c){
   const numE=x=>x.split(" ").map(w=>w==="два́дцать"?"twenty":NUMX[w]).join("-");
   /* verbs: present simple, or -ing for what is going on now */
   const VE={"знать":"know","понима́ть":"understand","говори́ть":"speak","жить":"live","рабо́тать":"work","чита́ть":"read*","писа́ть":"write*","учи́ть":"learn","идти́":"go*","е́хать":"go*","есть":"eat",
-    "пить":"drink","ждать":"wait*","спать":"sleep","мочь":"can","ви́деть":"see","ду́мать":"think","люби́ть":"love","хоте́ть":"want","обе́дать":"have lunch","отдыха́ть":"rest","игра́ть":"play","покупа́ть":"buy","плати́ть":"pay"};
+    "пить":"drink","ждать":"wait*","спать":"sleep","мочь":"can","ви́деть":"see","ду́мать":"think","люби́ть":"love","хоте́ть":"want","обе́дать":"have lunch","отдыха́ть":"rest","игра́ть":"play","покупа́ть":"buy","плати́ть":"pay","обнима́ть":"hug","целова́ть":"kiss"};
   const CE={"в кино́":"to the cinema","на такси́":"by taxi","отве́т":"the answer","Москву́":"Moscow","учи́теля":"the teacher","вопро́с":"the question","по-ру́сски":"Russian","по-ара́бски":"Arabic","по-англи́йски":"English",
     "в Москве́":"in Moscow","в Петербу́рге":"in St Petersburg","в Пари́же":"in Paris","в о́фисе":"in an office","до́ма":"at home","в больни́це":"in a hospital","кни́гу":"a book","письмо́":"a letter",
     "ру́сский язы́к":"Russian","домо́й":"home","в парк":"to the park","на рабо́ту":"to work","на метро́":"by metro","в Москву́":"to Moscow","суп":"soup","ры́бу":"fish","хлеб":"bread",
-    "чай":"tea","ко́фе":"coffee","во́ду":"water","авто́бус":"the bus","дру́га":"{p} friend","ма́му":"{p} mum","дом":"the house","го́род":"the city","ста́нцию":"the station",
+    "чай":"tea","ко́фе":"coffee","во́ду":"water","авто́бус":"the bus","дру́га":"{p} friend","ребёнка":"the child","ма́му":"{p} mum","дом":"the house","го́род":"the city","ста́нцию":"the station",
     "но́чью":"at night","чита́ть":"read","рабо́тать":"work","спать":"sleep","му́зыку":"music","пи́ццу":"pizza","в кафе́":"in a cafe","в па́рке":"in the park","в «Монопо́лию»":"Monopoly","у́лицу":"the street","биле́т":"a ticket","аре́нду":"the rent"};
   const SUBJ={"Я":["I","my",1],"Ты":["you","your",2],"Она́":["she","her",3],"Он":["he","his",3],"Мы":["we","our",2],"Вы":["you","your",2],"Они́":["they","their",2]};
   const ing=v=>v.replace(/^(\w+)/,w=>w==="have"?"having":/e$/.test(w)&&!/ee$/.test(w)?w.slice(0,-1)+"ing":w+"ing");
@@ -678,7 +678,7 @@ function generate(c){
     if(/ة$/.test(w))return w.slice(0,-1)+"ت"+suf;
     if(/ى$/.test(w))return w.slice(0,-1)+"ا"+suf;
     if(/ء$/.test(w))return suf==="ي"?w.slice(0,-1)+"ئي":w.slice(0,-1)+(kase==="acc"?"ء":kase==="gen"?"ئ":"ؤ")+suf;
-    if(/ي$/.test(w))return w+"ّ"+(suf==="ي"&&many?"":suf);
+    if(/ي$/.test(w))return w+(/اي$/.test(w)?"":"ّ")+(suf==="ي"&&many?"":suf);
     return w+suf;
   }
   function poss(r,suf,kase,many){
@@ -730,7 +730,7 @@ function generate(c){
   const CA={"в кино́":"إلى السينما","на такси́":"بالتاكسي","отве́т":"الجواب","Москву́":"موسكو","учи́теля":"المعلّم","вопро́с":"السؤال","по-ру́сски":"الروسية","по-ара́бски":"العربية","по-англи́йски":"الإنجليزية",
     "в Москве́":"في موسكو","в Петербу́рге":"في سانت بطرسبرغ","в Пари́же":"في باريس","в о́фисе":"في مكتب","до́ма":"في البيت","в больни́це":"في مستشفى","кни́гу":"كتابًا","письмо́":"رسالة",
     "ру́сский язы́к":"اللغة الروسية","домо́й":"إلى البيت","в парк":"إلى الحديقة","на рабо́ту":"إلى العمل","на метро́":"بالمترو","в Москву́":"إلى موسكو","суп":"الحساء","ры́бу":"السمك","хлеб":"الخبز",
-    "чай":"الشاي","ко́фе":"القهوة","во́ду":"الماء","авто́бус":"الحافلة","дру́га":"صديق+","ма́му":"أمّ+","дом":"البيت","го́род":"المدينة","ста́нцию":"المحطة",
+    "чай":"الشاي","ко́фе":"القهوة","во́ду":"الماء","авто́бус":"الحافلة","дру́га":"صديق+","ребёнка":"الطفل","ма́му":"أمّ+","дом":"البيت","го́род":"المدينة","ста́нцию":"المحطة",
     "но́чью":"في الليل","му́зыку":"الموسيقى","пи́ццу":"بيتزا","в кафе́":"في مقهى","в па́рке":"في الحديقة","в «Монопо́лию»":"مونوبولي","у́лицу":"الشارع","биле́т":"تذكرة","аре́нду":"الإيجار"};
   const CAV={"хоте́ть:ко́фе":"قهوة","писа́ть:по-ру́сски":"بالروسية"};
   const subjA=f=>f.replace(/ين$/,"ي").replace(/ون$/,"وا").replace(/ان$/,"ا");
@@ -748,7 +748,7 @@ function generate(c){
     T:["Я ви́жу …","Я хочу́ …","Ты хо́чешь …?","Она́ ви́дит …"],F:["Я люблю́ …","Ты лю́бишь …?","Мы хоти́м …"],L:["Я ви́жу …","Я люблю́ …","Ты лю́бишь …?","Мы ви́дим …"],
     C:["Я люблю́ …","Я зна́ю …","Ты лю́бишь …?","Они́ зна́ют …"],V:["Я ви́жу …","Я жду …","Ты ви́дишь …?","Мы ждём …"],E:["Я ви́жу …","Ты ви́дишь …?","Она́ ви́дит …"],S:["Я люблю́ …","Ты лю́бишь …?","Она́ лю́бит …"]};
   /* E, places you find; A, ideas; S, seasons and parts of the day: “my …” only where people say it */
-  const MYOK=new Set(["профе́ссия","любо́вь","жизнь","ход","игра́","счёт","рейс"]),NOMY=new Set(["челове́к","мужчи́на","же́нщина"]),myOK=n=>!NOMY.has(n.nom)&&(!"AES".includes(n.cat)||MYOK.has(n.nom));
+  const MYOK=new Set(["и́мя","профе́ссия","любо́вь","жизнь","ход","игра́","счёт","рейс"]),NOMY=new Set(["челове́к","мужчи́на","же́нщина"]),myOK=n=>!NOMY.has(n.nom)&&(!"AES".includes(n.cat)||MYOK.has(n.nom));
   const DF=["Я рабо́таю …","Мы отдыха́ем …","У меня́ уро́к …"];
   const HAVE=["У … есть маши́на.","У … есть телефо́н.","У … есть дом."],STATES=["хо́лодно","тепло́","бо́льно"];
   const end=f=>/[.?!]$/.test(f)?f:f+" .";
@@ -760,8 +760,8 @@ function generate(c){
     if(n.cat!=="C"&&n.cat!=="M"&&n.cat!=="D"&&n.cat!=="I"&&n.cat!=="G"){
       const odd=n.g==="pl"||/ь$/.test(n.nom)||(n.g==="m"&&/[ая]$/.test(plain(n.nom)))||(n.g==="n"&&/мя$/.test(plain(n.nom)));
       const r=ar(n);
-      if(n.cat!=="W"&&myOK(n))[POSS,TPOSS].forEach(P2=>gi("moy-tvoy","Э́то … "+n.nom+".",P2.m,P2[n.g],Object.values(P2),n,null,odd&&n.g!=="pl"?"tricky":"",
-        [(plN(n)?"These are ":"This is ")+(P2===POSS?"my ":"your ")+nb(n)+".",r?dem(r)+" "+poss(r,P2===POSS?"ي":"ك","nom")+".":""]));
+      if(n.cat!=="W"&&myOK(n))(n.cat==="B"?[POSS,TPOSS]:[POSS,TPOSS,OPOSS]).forEach(P2=>gi("moy-tvoy","Э́то … "+n.nom+".",P2.m,P2[n.g],Object.values(P2),n,null,odd&&n.g!=="pl"?"tricky":"",
+        [(plN(n)?"These are ":"This is ")+(P2===POSS?"my ":P2===OPOSS?"our ":"your ")+nb(n)+".",r?dem(r)+" "+poss(r,P2===POSS?"ي":P2===OPOSS?"نا":"ك","nom")+".":""]));
       ADJ.filter(a=>suits(a,n)).forEach(a=>{
         const ae=EB(a.en),an=(plN(n)?"These are ":"This is ")+(bare(n)?ae+" "+nb(n):aan(ae+" "+nb(n)))+".",sub=n.cat==="P"?capE(who(n)):capE(theN(n));
         const aa=r?adjA(a,r):"";
@@ -884,9 +884,13 @@ function generate(c){
    ["пло́хо",[["говори́ть","по-ру́сски"],["спать",""],["игра́ть",""]],e=>after(e,"badly"),"بشكل سيّئ"],["мно́го",[["рабо́тать",""],["чита́ть",""],["спать",""],["говори́ть",""],["отдыха́ть",""]],e=>after(e,"a lot"),"كثيرًا"],
    ["ма́ло",[["спать",""],["чита́ть",""],["отдыха́ть",""],["рабо́тать",""]],null,"قليلًا"],["то́же",[["люби́ть","ко́фе"],["жить","в Москве́"],["говори́ть","по-ру́сски"],["хоте́ть","ко́фе"],["рабо́тать","до́ма"]],e=>after(e,"too"),"أيضًا"]]
     .forEach(([adv,vs,en,ad])=>vs.forEach(([inf,c])=>WHO7.forEach(w=>gv(`${w} ${adv} …${c?" "+c:""}.`,w,inf,[(en?en(vE(w,inf,c,false,false)):vE(w,inf,c,true,false)+" much")+".",`${vA(w,inf,c)} ${ad}.`]))));
+  /* никогда́ не: the verb keeps its не */
+  [["пить","ко́фе"],["есть","ры́бу"],["рабо́тать","но́чью"],["спать","до́ма"],["игра́ть","в «Монопо́лию»"],["обе́дать","до́ма"],["чита́ть",""],["плати́ть","аре́нду"]].forEach(([inf,c])=>WHO7.forEach(w=>
+    gv(`${w} никогда́ не …${c?" "+c:""}.`,w,inf,[vE(w,inf,c,false,false).replace(/^(My \w+|\S+) /,"$1 never ")+".",vA(w,inf,c,true)+" أبدًا."])));
   WHO7.forEach(w=>gv(`${w} то́же … домо́й.`,w,"идти́",[vE(w,"идти́","домо́й")+" too.",vA(w,"идти́","домо́й")+" أيضًا."]));
   /* time words: Сего́дня я рабо́таю до́ма. */
   [["Сего́дня","Today","اليوم",true,[["рабо́тать","до́ма"],["е́хать","в Москву́"],["отдыха́ть","до́ма"],["обе́дать","в кафе́"],["идти́","в парк"]]],["За́втра","Tomorrow","غدًا",true,[["рабо́тать","в о́фисе"],["е́хать","в Москву́"],["идти́","на рабо́ту"],["отдыха́ть","в па́рке"],["идти́","в кино́"]]],
+   ["Днём","In the daytime","في النهار",false,[["рабо́тать","в о́фисе"],["чита́ть","кни́гу"],["отдыха́ть","в па́рке"],["обе́дать","в кафе́"]]],["Но́чью","At night","في الليل",false,[["спать","до́ма"],["рабо́тать","в больни́це"],["чита́ть","кни́гу"]]],
    ["У́тром","In the morning","في الصباح",false,[["пить","ко́фе"],["чита́ть","кни́гу"],["идти́","на рабо́ту"],["пить","чай"]]],["Ве́чером","In the evening","في المساء",false,[["чита́ть","кни́гу"],["отдыха́ть","до́ма"],["пить","чай"],["игра́ть","в «Монопо́лию»"],["идти́","домо́й"]]],
    ["Ле́том","In summer","في الصيف",false,[["жить","в Москве́"],["отдыха́ть","до́ма"],["рабо́тать","до́ма"]]]]
     .forEach(([t,te,ta,now,vs])=>vs.forEach(([inf,c])=>["Я","Она́","Он","Мы","Они́","Ма́ма","Брат"].forEach(w=>gv(`${t} ${lcR(w)} … ${c}.`,w,inf,[`${te} ${lcE(vE(w,inf,c,false,now))}.`,`${ta} ${vA(w,inf,c).replace(/^(أنا|نحن) /,"")}.`]))));
@@ -908,7 +912,7 @@ function generate(c){
   gi("ya-form","…, твой ход!","идти́","Ходи́",["Иду́","Идёшь","Идёт"],null,{en:"ходи́ — make your move",ar:"ходи́ — العبي دورك"},"imp",["Go, it's your move! (to a friend)","العبي، دورك! (لصديقة)"]);
   /* how it is somewhere: В музе́е о́чень интере́сно. */
   [["темно́","It's dark","It's very dark","{} ظلام","{} ظلام شديد",["ко́мната","кварти́ра","ку́хня","парк"]],["до́рого","It's expensive","It's very expensive","الأسعار غالية {}","الأسعار غالية جدًّا {}",["рестора́н","магази́н","центр","Москва́","апте́ка"]],["дёшево","It's cheap","It's very cheap","الأسعار رخيصة {}","الأسعار رخيصة جدًّا {}",["ры́нок","магази́н"]],
-   ["вку́сно","The food is good","The food is very good","الطعام لذيذ {}","الطعام لذيذ جدًّا {}",["рестора́н"]],["интере́сно","It's interesting","It's very interesting","الأمر ممتع {}","الأمر ممتع جدًّا {}",["музе́й","теа́тр","шко́ла","университе́т","Москва́"]],["хорошо́","It's nice","It's very nice","الجوّ جميل {}","الجوّ جميل جدًّا {}",["парк","го́род","Москва́","кварти́ра"]],["лу́чше","It's better","","الوضع أفضل {}","",["парк","го́род","Петербу́рг","Москва́"]]]
+   ["вку́сно","The food is good","The food is very good","الطعام لذيذ {}","الطعام لذيذ جدًّا {}",["рестора́н"]],["интере́сно","It's interesting","It's very interesting","الأمر ممتع {}","الأمر ممتع جدًّا {}",["музе́й","теа́тр","шко́ла","университе́т","Москва́"]],["хорошо́","It's nice","It's very nice","الجوّ جميل {}","الجوّ جميل جدًّا {}",["парк","го́род","Москва́","кварти́ра"]],["тишина́","It's quiet","","{} هدوء","",["музе́й","парк","кварти́ра","ко́мната","шко́ла"]],["лу́чше","It's better","","الوضع أفضل {}","",["парк","го́род","Петербу́рг","Москва́"]]]
     .forEach(([st,e1,e2,a1,a2,ps])=>ps.forEach(p=>{const n=nn(p);if(!n||!n.where)return;const pr=prepOf(n.where),wn=nounOf(n.where),o=pr==="в"?"на":"в",cs=[pr+" "+n.nom,pr+" "+n.gen,pr+" "+n.dat,o+" "+wn,o+" "+n.nom].map(cap);
       [["",e1,a1],["о́чень ",e2,a2]].forEach(([v,e,a])=>{if(e)gi("v-prep",`… ${v}${st}.`,n.nom,cap(n.where),cs,n,null,/(у́|ии)$/.test(wn)?"tricky":"",[`${e} ${whereE(n)}.`,a.replace("{}",whereA(n))+"."])})}));
   /* where things are: Апте́ка напра́во. No “is”, no ending */
@@ -919,7 +923,7 @@ function generate(c){
   N.forEach(n=>{const r=ar(n);if(!r)return;const T3=["Сего́дня","За́втра","Сейча́с","Здесь"],put=(t,e,a)=>gi("no-is",`… ${n.nom}.`,"",t,T3.filter(x=>x!==t),n,null,"",[e,a]);
     if(n.cat==="D"){put("Сего́дня",`Today is ${nb(n)}.`,`اليوم ${r.s}.`);put("За́втра",`Tomorrow is ${nb(n)}.`,`غدًا ${r.s}.`)}
     if(n.cat==="M")put("Сейча́с",`It's ${nb(n)} now.`,`نحن الآن في ${r.s}.`);
-    if(n.cat==="S")put("Сейча́с",`It's ${nb(n)} now.`,/^(у́тро|ве́чер|ночь)$/.test(n.nom)?`الوقت الآن ${n.nom==="ночь"?"ليل":r.s}.`:`نحن الآن في ${aDef(r)}.`)});
+    if(n.cat==="S"&&n.nom!=="тишина́")put("Сейча́с",`It's ${nb(n)} now.`,/^(у́тро|ве́чер|ночь)$/.test(n.nom)?`الوقت الآن ${n.nom==="ночь"?"ليل":r.s}.`:`نحن الآن في ${aDef(r)}.`)});
   /* у ма́мы есть но́вая маши́на: having, with a describing word */
   const PPL=N.filter(n=>n.cat==="P"&&n.gen&&n.g!=="pl"&&!n.song);
   PPL.forEach(n=>{const wa=whoA(n,"ي","gen");if(!wa)return;[["но́вая маши́на","a new car","سيارة جديدة"],["больша́я кварти́ра","a big flat","شقّة كبيرة"],["ста́рый телефо́н","an old phone","هاتف قديم"],["вопро́с","a question","سؤال"],["краси́вая ко́шка","a beautiful cat","قطّة جميلة"]].forEach(([x,e,a])=>
@@ -959,7 +963,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.42";
+const APP_VERSION="1.43";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -3459,7 +3463,7 @@ const VOWS="аоеиуыэюя",CONS="бпвфдтгкхзсжшщчцлмнр";
 const oneWord=it=>it&&it.kind==="w"&&!/[\s-]/.test(plain(it.ru));
 const realForm=w=>{const n=tn(w);return FWD.has(n)||FWT.has(n)||FREE.has(n)};
 /* swaps that would spell another real Russian word, found with the dictionary by tools/drill-audit.mjs */
-const REALSWAP=new Set(["шашка","голод","вольно","бремя","жесть","девать","копить","обить","картошка","нечего"]);
+const REALSWAP=new Set(["шашка","голод","вольно","бремя","жесть","девать","копить","обить","картошка","нечего","некогда"]);
 function missQ(it){
   const w=plain(it.ru).toLowerCase();if(!oneWord(it)||w.length<4||/ё/.test(w))return null;
   for(const i of shuffle([...w].map((_,i)=>i).slice(1))){const c=w[i],near=NEARL[c];if(!near)continue;
@@ -3767,7 +3771,7 @@ function ftag(){
   PRON.forEach(([b,acc,dat])=>{const L=tn(plain(b));add(b,L,"n","nom");add(acc,L,"n","acc");add(acc,L,"n","gen");add(dat,L,"n","dat")});
   VERBS.forEach(v=>{const L=tn(plain(v.inf));add(v.inf,L,"v","inf");v.forms.forEach((f,i)=>add(f,L,"v","p"+i))});
   const gset=(P,L)=>Object.entries(P).forEach(([g,f])=>add(f,L,"a",g));
-  gset(POSS,"мой");gset(TPOSS,"твой");gset(DEM,"этот");ADJ.forEach(a=>gset(a.f,tn(plain(a.f.m))));
+  gset(POSS,"мой");gset(TPOSS,"твой");gset(OPOSS,"наш");gset(DEM,"этот");ADJ.forEach(a=>gset(a.f,tn(plain(a.f.m))));
   gset({m:"оди́н",f:"одна́",n:"одно́"},"один");gset({m:"два",f:"две"},"два");
   return FTAG;
 }
