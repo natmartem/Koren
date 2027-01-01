@@ -354,7 +354,7 @@ textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--l
 <main class="wrap" id="view"></main>
 <nav class="tabs" id="tabs" aria-label="Sections"></nav>
 <audio id="player" preload="none"></audio>
-<audio id="aplayer" preload="auto" playsinline></audio>
+<audio id="aplayer" preload="auto" playsinline></audio><audio id="akeep" preload="auto" playsinline loop></audio>
 <div class="mini" id="mini" hidden></div>
 <div id="sheet" hidden></div>
 <script src="course.js"></script>
@@ -972,7 +972,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.47";
+const APP_VERSION="1.48";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -1194,7 +1194,7 @@ function shtSync(force,onStep){
 
 /* ================= memory (1.26, after Jidr 3.23) =================
    One memory per item per way of knowing it, scheduled by FSRS-4.5 (open-spaced-repetition, MIT licence).
-   S.fx[key][way] = [stability (clock units until recall falls to 90%), difficulty 1–10, clock at the last answer, answers, misses, last grade].
+   S.fx[key][way] = [stability (sessions until recall falls to 90%), difficulty 1–10, clock at the last answer, answers, misses, last grade].
    A key is an item (W: word, P: phrase, L: reading line, I: a sign or a pattern word) or one form of a word as it is
    asked in sentences, F:<word>|<form> (сестру́ → F:сестра|acc, чита́ешь → F:читать|p1, моя́ → F:мой|f).
    Generated sentences have no memory of their own: a sentence is how a form is asked, a different one each time
@@ -1217,15 +1217,24 @@ function fsNext(m,g,day){
   return [+Math.max(.05,s2).toFixed(3),+d2.toFixed(3),day,(reps||0)+1,(lapses||0)+(g===1?1:0),g];
 }
 const fxOf=k=>(S.fx&&S.fx[k])||null;
-const fxm=(k,f)=>{const o=fxOf(k);return o&&Array.isArray(o[f])?o[f]:null};
+/* one memory for each way a page shows (1.48, after Jidr 3.61): f may name a kind of question (finding f, typing t, in a sentence b); the
+   memory is the row's: meaning m, spelling sp, stress x, by ear h, a form in its sentence fo. Before, typing and choosing had memories of
+   their own, and one could be picked while the question refreshed another, so the word stayed first in line */
+const fxm=(k,f)=>{const o=fxOf(k),r=rowOf(k,f);return o&&Array.isArray(o[r])?o[r]:null};
 const fxStab=(k,f)=>{const m=fxm(k,f);return m?m[0]:0};
-/* the clock is practice, not the calendar (1.31, after Jidr 3.44): S.ac counts every answer, and CLK answers make one unit of
-   memory time (what was a day). A break changes nothing by itself, and a second round on the same day moves things on. */
-const CLK=50,now=()=>(S.ac||0)/CLK;
+/* the memory clock counts sessions, not days and not answers (1.48, after Jidr 3.61). A session is over once it has had SESS_ANSWERS
+   answers and then none for SESS_PAUSE: that pause is what lets something be forgotten. The phone's time is only used to see the pause;
+   how long it was doesn't matter, so a month away is one step and nothing is ever due.
+   S.sn = sessions so far, S.pa = answers in this one, S.la = when the last answer was given, S.ac = every answer. */
+const SESS_ANSWERS=20,SESS_PAUSE=4*36e5;
+const sessOver=()=>(S.pa||0)>=SESS_ANSWERS&&Math.abs(Date.now()-(S.la||0))>=SESS_PAUSE;
+const now=()=>(S.sn||0)+(sessOver()?1:0);
+/* an answer: a new session starts with it */
+function tick(){if(sessOver()){S.sn=(S.sn||0)+1;S.pa=0}S.la=Date.now();S.pa=(S.pa||0)+1;S.ac=(S.ac||0)+1}
 const fxRec=(k,f)=>{const m=fxm(k,f);return m?fsR(now()-m[2],m[0]):null}; /* recall chance now; null: never asked */
-function fxPut(k,f,g){if(!k||!f)return;if(!S.fx||typeof S.fx!=="object")S.fx={};const o=S.fx[k]||(S.fx[k]={});o[f]=fsNext(o[f]||null,g,+now().toFixed(2))}
+function fxPut(k,f,g){if(!k||!f)return;if(!S.fx||typeof S.fx!=="object")S.fx={};const o=S.fx[k]||(S.fx[k]={}),r=rowOf(k,f);o[r]=fsNext(o[r]||null,g,+now().toFixed(2))}
 /* met: answers and misses, nothing more */
-function tally(key,ok){S.ac=(S.ac||0)+1;if(!ITEMS[key])return;const r=S.srs[key]||{n:0,w:0};r.n=(r.n||0)+1;if(!ok)r.w=(r.w||0)+1;S.srs[key]={n:r.n,w:r.w||0};if(r.n===1)lsStart(key)}
+function tally(key,ok){tick();if(!ITEMS[key])return;const r=S.srs[key]||{n:0,w:0};r.n=(r.n||0)+1;if(!ok)r.w=(r.w||0)+1;S.srs[key]={n:r.n,w:r.w||0};if(r.n===1)lsStart(key)}
 function pstat(pid,ok){const s=S.ps[pid]||{n:0,r:[]};s.n++;s.r.push(ok?1:0);if(s.r.length>10)s.r=s.r.slice(-10);S.ps[pid]=s} /* the pass mark of a principle step on the path */
 const seenOrDrilled=it=>S.seen[it.key]||S.srs[it.key];
 
@@ -1265,14 +1274,11 @@ function climbOf(q,k,row,close){
 }
 /* the learning stage: a word or phrase just taught comes back about 10 questions later, then in the next two sessions, before anything
    else; a miss keeps it at its step. S.ls[key] = [step, answers so far, session]. No dates. S.sn counts sessions. */
-function lsStart(k){if(!/^[WP]:/.test(k))return;if(!S.ls||typeof S.ls!=="object")S.ls={};if(!S.ls[k])S.ls[k]=[1,S.ac||0,S.sn||0]}
-function lsDue(k){const x=(S.ls||{})[k];if(!x)return false;return x[0]===1?(S.ac||0)-x[1]>=LEARN_STEP_ANSWERS:(S.sn||0)>x[2]}
+function lsStart(k){if(!/^[WP]:/.test(k))return;if(!S.ls||typeof S.ls!=="object")S.ls={};if(!S.ls[k])S.ls[k]=[1,S.ac||0,now()]}
+function lsDue(k){const x=(S.ls||{})[k];if(!x)return false;return x[0]===1?(S.ac||0)-x[1]>=LEARN_STEP_ANSWERS:now()>x[2]}
 function lsRec(k,ok){if(!lsDue(k))return;const x=S.ls[k];x[1]=S.ac||0;if(!ok)return;x[0]++;x[2]=S.sn||0;if(x[0]>3)delete S.ls[k]}
 /* the last 15 answers: under 75% right the next round is a rung easier, above 90% new words come sooner */
 const recentRate=()=>{const r=(S.rl||"").slice(-PACE_WINDOW);return r.length<8?.85:[...r].filter(c=>c==="1").length/r.length};
-/* a session: the app opened, or picked up again after twenty minutes away */
-let HIDAT=0;
-document.addEventListener("visibilitychange",()=>{if(document.hidden){HIDAT=performance.now();return}if(HIDAT&&performance.now()-HIDAT>12e5){S.sn=(S.sn||0)+1;save()}HIDAT=0});
 
 /* ---------- typing a meaning ----------
    Accepted: every sense of the word's own English and Arabic (with or without what stands in brackets), and the other answers in
@@ -1364,7 +1370,7 @@ function sentWords(text){
 /* an answer: its own memory, then down credit (only to memories already below 90%, so fresh ones don't inflate). A miss stays where it slipped. */
 function fxAnswer(q,ok,g,close){
   if(!q.guess)S.rl=((S.rl||"")+(ok?"1":"0")).slice(-PACE_WINDOW);
-  const tg=fxTarget(q);if(!tg)return;const [k,f]=tg,row=rowOf(k,f);fxPut(k,f,g);clRec(k,row,ok,climbOf(q,k,row,close));lsRec(k,ok);
+  const tg=fxTarget(q);pickRec(q,tg,ok);if(!tg)return;const [k,f]=tg,row=rowOf(k,f);fxPut(k,f,g);clRec(k,row,ok,climbOf(q,k,row,close));lsRec(k,ok);
   /* finding or spelling a word from its meaning shows the meaning is there; reading or building a sentence shows it for its words */
   if(ok&&row==="sp"&&ITEMS[k])clRec(k,"m",true,true);
   if(ok&&["sread","swhich","build"].includes(q.t))sentWords(q.x?q.x.full:q.it.ru).forEach(w=>{if(w.key!==k&&clGet(w.key,"m"))clRec(w.key,"m",true,true)});
@@ -1379,6 +1385,9 @@ function fxAnswer(q,ok,g,close){
   const text=q.x&&PRm[q.x.pid]&&PRm[q.x.pid].drill==="form"?q.x.full:q.it&&q.it.kind&&q.it.kind!=="w"?q.it.ru:"";
   if(text)sentWords(text).forEach(w=>{if(w.key!==k&&fxm(w.key,"m"))lift(w.key,"m")});
 }
+/* what a question was picked for always hears of a right answer (1.48, after Jidr 3.61): a phrase that came back as another sentence with its
+   words is refreshed too, or it would stay first in line. A miss stays where it slipped. */
+function pickRec(q,tg,ok){if(!q.pk||!ok)return;const [k,f]=q.pk;if(tg&&tg[0]===k&&rowOf(k,tg[1])===rowOf(k,f))return;fxPut(k,f,3);lsRec(k,ok)}
 /* one pair of a matching question */
 function matchRec(it,ok){tally(it.key,ok);S.rl=((S.rl||"")+(ok?"1":"0")).slice(-PACE_WINDOW);fxPut(it.key,"m",ok?3:1);clRec(it.key,"m",ok,true);lsRec(it.key,ok)}
 
@@ -1438,9 +1447,10 @@ function waysX(x){
   if(p.drill==="read"&&canHear(x.akey)&&fxm(k,"m"))o.push("h");
   return {k,o};
 }
-const RUNG={m:0,f:1,b:1,x:1,h:1,t:2};
-/* the weakest way: one never asked first (easier rungs first), then the lowest recall */
-function weakWay(k,ways){let best=null;(ways||[]).forEach(f=>{const r=fxRec(k,f),s=r==null?-1+RUNG[f]/10:r;if(!best||s<best.s)best={f,r,s}});return best}
+const RUNG={m:0,f:1,b:1,x:1,h:1,t:1};
+/* the weakest way: one never asked first (easier rungs first), then the lowest recall; kinds of question that share a memory take turns,
+   by ear a little less often */
+function weakWay(k,ways){let best=null;(ways||[]).forEach(f=>{const r=fxRec(k,f),s=(r==null?-1+RUNG[f]/10:r)+Math.random()*.02+(f==="h"?.008:0);if(!best||s<best.s)best={f,r,s}});return best}
 
 /* ---- once: carry the review boxes and kinds of practice over into memories (1.26) ---- */
 function migrateV3(){
@@ -1480,7 +1490,7 @@ function migrateV4(){
 }
 /* v5 (1.31), once: day stamps become clock stamps. A memory last answered n days ago becomes n units ago, so what is fading keeps its order. */
 function migrateV5(){
-  if(S.v>=5)return migrateV6();const d=today(),n0=now(),to=x=>+(n0-Math.max(0,d-(+x||d))).toFixed(2);
+  if(S.v>=5)return migrateV6();const d=today(),n0=(S.ac||0)/50,to=x=>+(n0-Math.max(0,d-(+x||d))).toFixed(2);
   Object.values(S.fx||{}).forEach(o=>Object.values(o||{}).forEach(m=>{if(Array.isArray(m))m[2]=to(m[2])}));
   (Array.isArray(S.mx)?S.mx:[]).forEach(m=>{if(m)m.d=to(m.d)});
   S.v=5;save();migrateV6();
@@ -1507,9 +1517,23 @@ const RENAMED=[["P:Я хочу жить в Бостоне.","P:Я хочу жи�
   ["L:Самолёт в Эр-Рияд вечером.","L:Самолёт в Париж вечером."],
   ["L:Летом в Эр-Рияде очень, очень тепло!","L:Летом в Париже очень тепло!"]];
 function migrateV7(){
-  if(S.v>=7)return;
+  if(S.v>=7)return migrateV8();
   [S.fx,S.srs,S.seen,S.cl,S.ls].forEach(m=>{if(m&&typeof m==="object")RENAMED.forEach(([a,b])=>{a=plain(a);b=plain(b);if(m[a]==null)return;if(m[b]==null)m[b]=m[a];delete m[a]})});
-  S.v=7;save();
+  S.v=7;save();migrateV8();
+}
+/* v8 (1.48), once: from 50 answers a unit to sessions, and from a memory per kind of question to one per way. What was answered n units ago was
+   answered n sessions ago, so nothing fades or gets fresher by the update. Of the memories that become one, the best held is kept, unless the
+   latest answer was a miss: then the latest. Their answers and misses are added up. */
+function migrateV8(){
+  if(S.v>=8)return;const u=(S.ac||0)/50;S.pa=SESS_ANSWERS;S.la=0;const n1=now(),to=x=>+(n1-Math.max(0,u-(+x||0))).toFixed(2);
+  try{
+    Object.entries(S.fx||{}).forEach(([k,o])=>{if(!o||typeof o!=="object")return;const by={};
+      Object.keys(o).forEach(f=>{const m=o[f];if(!Array.isArray(m))return;delete o[f];m[2]=to(m[2]);const r=rowOf(k,f==="sp"||f==="fo"?"f":f);(by[r]||(by[r]=[])).push(m)});
+      Object.entries(by).forEach(([r,ms])=>{const last=ms.slice().sort((a,b)=>b[2]-a[2])[0],top=ms.slice().sort((a,b)=>b[0]-a[0])[0],m=last[5]===1?last:top;
+        o[r]=[m[0],m[1],last[2],ms.reduce((a,x)=>a+(x[3]||0),0),ms.reduce((a,x)=>a+(x[4]||0),0),last[5]||3]})});
+    (Array.isArray(S.mx)?S.mx:[]).forEach(m=>{if(m)m.d=to(m.d)});
+  }catch(e){try{console.warn("Корень: one memory per way",e)}catch(e2){}}
+  S.v=8;save();
 }
 /* ================= the path =================
    One line of small lessons that covers the whole course: every principle card, every word
@@ -1626,13 +1650,15 @@ function units(f){
   const out=[];
   by.forEach(u=>{u.w=weakWay(u.k,u.o);const last=(fxOf(u.k)||{}).q;
     u.ask=f2=>{const fw=f2||u.w.f,fit=u.alts.filter(a=>a.o.includes(fw)),fresh=fit.filter(a=>a.key!==last);
-      for(const a of shuffle(fresh.length?fresh:fit)){const z=a.ask(fw);if(z)return z}return null};
+      for(const a of shuffle(fresh.length?fresh:fit)){const z=a.ask(fw);if(z){z.pk=[u.k,fw];return z}}return null};
     out.push(u)});
   return out;
 }
+/* answers a thing has had, all ways together: counted in its memories, since a stress or form question is tallied under its sentence */
+const answersOf=k=>Object.values(fxOf(k)||{}).filter(Array.isArray).reduce((n,m)=>n+(m[3]||0),0);
 const lastDay=k=>{const o=fxOf(k)||{};return Math.max(-1,...Object.values(o).filter(Array.isArray).map(m=>m[2]))};
-/* about 14 questions: matching, the last steps in their weakest way, fading memories, ways never asked, one or two
-   solid ones, a sentence or two on the weakest skill, and always the mix-ups side by side and one by ear */
+/* about 15 questions: matching now and then, three whole sentences, a bit of conversation, mix-ups side by side, one by ear, something new to
+   work out, and the rest from memory: just taught, fading, never asked, and only then what is close to its next rung */
 function practiceQs(f,n){EASE=recentRate()<PACE_EASIER?1:0;try{return practiceQs0(f,n)}finally{EASE=0}}
 function practiceQs0(f,n){
   const run=!f&&Q&&Q.endless&&!Q.finished?Q.list:[],near=new Set(run.slice(-12).flatMap(keysOf));kindsFrom(run.slice(-30));
@@ -1652,23 +1678,31 @@ function practiceQs0(f,n){
   const extra=[],forms=()=>[...q,...extra].filter(z=>z.t==="form").length;
   if(!f){
     /* three whole sentences a round: reading and building them is the goal. Each from another rule, the kind asked least */
-    const sp=new Map();shuffle(poolOf(null).pr).forEach(x=>{if(!x.gen||!x.sen)return;const l=sp.get(x.pid)||[];if(l.length<4){l.push(x);sp.set(x.pid,l)}});
+    const sp=new Map();shuffle(poolOf(null).pr).forEach(x=>{if(!x.gen||!x.sen)return;const l=sp.get(x.pid)||[];if(l.length<16){l.push(x);sp.set(x.pid,l)}});
+    const weakS=x=>{const k=formOf(x),r=k&&fxRec(k,"b");return r==null?.6:r};sp.forEach(l=>l.sort((a,b)=>weakS(a)-weakS(b)));
     let ns=0;for(const pid of shuffle([...sp.keys()])){if(ns>=3)break;for(const x of sp.get(pid)){const w=x.base?wkey(x.base):x.pid;if(used.has(w))continue;
       const z=least([()=>sreadG(x),()=>swhichG(x),()=>principleQ(x,"build"),()=>fitsQ(x),()=>{const c=colOf(formOf(x),"fo");return c>=4?hinted(principleQ(x,"type")):principleQ(x,"pick")}]);if(!z)continue;used.add(w);KUSE[z.t]=(KUSE[z.t]||0)+1;extra.push(z);ns++;break}}
     /* and one bit of conversation: which answer fits, or what do you say */
     {const z=least([()=>shuffle(RPL).slice(0,40).map(x=>x).reduce((q,x)=>q||(used.has(x.hint)?null:replyQ(x)),null),()=>sayQ()]);if(z&&!(z.it&&used.has(z.it.key))){used.add(z.it?z.it.key:z.x.hint);KUSE[z.t]=(KUSE[z.t]||0)+1;extra.push(z)}}
     const cur=curStep(),recent=new Set(STEPS.filter(x=>(!cur||x.i<cur.i)&&stepDone(x)).slice(-3).flatMap(x=>[...(x.words||[]),...x.phrases].map(w=>w.key)));
-    /* what was just taught comes first: about ten answers later, then in the next two sessions */
-    shuffle(U.filter(u=>lsDue(u.k))).slice(0,5).forEach(u=>take(u));
-    /* then what is close to its next rung: a right answer or two from typing, or from typing with no hint */
-    const near2=u=>{let b=null;u.o.forEach(f=>{const c=clGet(u.k,rowOf(u.k,f));if(!c||c[0]>=5||c[1]<2||c[3].endsWith("0")||c[0]<4&&(S.sn||0)<=c[2]&&c[1]>=3)return;const d=(c[0]>=4?6:4)-c[1];if(!b||d<b.d)b={d,f}});return b};
-    const nr=shuffle(U).map(u=>[u,near2(u)]).filter(x=>x[1]).sort((a,b)=>a[1].d-b[1].d),ty=([u,b])=>(clGet(u.k,rowOf(u.k,b.f))||[0])[0]>=4;
-    [nr.filter(ty),nr.filter(x=>!ty(x))].forEach(l=>l.slice(0,8).reduce((k,[u,b])=>k<3&&take(u,b.f)?k+1:k,0));
-    byWeak.filter(u=>recent.has(u.k)).slice(0,3).forEach(u=>take(u));
-    byWeak.filter(u=>u.w.r!=null&&u.w.r<.95).slice(0,6).forEach(u=>take(u));
-    let k4=0;byWeak.filter(u=>u.w.r==null).forEach(u=>{if(k4<4&&take(u))k4++});
-    U.filter(u=>!used.has(u.k)&&u.w.r!=null&&u.w.r>=.95).sort((a,b)=>lastDay(a.k)-lastDay(b.k)).slice(0,2).forEach(u=>take(u));
-    byWeak.forEach(u=>{if(q.length<n-6)take(u)});
+    const some=(l,m)=>{let k=0;for(const u of l)if(k<m&&(Array.isArray(u)?take(u[0],u[1]):take(u)))k++};
+    /* 1.48, after Jidr 3.61: what is fading decides the round. Before, whatever was close to its next rung filled it, fresh or not, and the
+       fading memories behind it were cut off: a few words came back every round and many never did.
+       What was just taught comes first: about ten answers later, then in the next two sessions */
+    some(shuffle(U.filter(u=>lsDue(u.k))),3);
+    const fading=byWeak.filter(u=>u.w.r!=null&&u.w.r<.95),fresh=byWeak.filter(u=>u.w.r==null),
+      /* the way of a thing that is asked by typing now: the weakest of them */
+      typed=u=>{const fs=u.o.filter(f=>{const c=clGet(u.k,rowOf(u.k,f));return f!=="x"&&c&&c[0]>=4}).map(f=>[f,fxRec(u.k,f)??0]).sort((a,b)=>a[1]-b[1]);return fs[0]||null};
+    /* two things that have reached typing, the weakest first, so that choosing doesn't push typing out; then the lowest recall, whatever it is */
+    some(U.map(u=>[u,typed(u)]).filter(x=>x[1]&&x[1][1]<.98).sort((a,b)=>a[1][1]-b[1][1]).slice(0,12).map(([u,t])=>[u,t[0]]),2);some(fading,3);
+    /* the last steps, while they are weak or have had few answers; then ways never asked */
+    some(byWeak.filter(u=>recent.has(u.k)&&(u.w.r==null||u.w.r<.95||answersOf(u.k)<4)),1);
+    some(fresh,2);some(fading,3);some(fresh,2);
+    /* nothing fading is left: what is close to its next rung, a right answer or two from typing, or from typing with no hint; then what was
+       asked longest ago */
+    const near2=u=>{let b=null;u.o.forEach(f=>{const c=clGet(u.k,rowOf(u.k,f));if(!c||c[0]>=5||c[1]<2||c[3].endsWith("0")||c[0]<4&&now()<=c[2]&&c[1]>=3)return;const d=Math.max(1,(c[0]>=4?6:4)-c[1]);if(!b||d<b.d)b={d,f}});return b};
+    some(shuffle(U).map(u=>[u,near2(u)]).filter(x=>x[1]).sort((a,b)=>a[1].d-b[1].d).map(([u,b])=>[u,b.f]),2);
+    some(U.filter(u=>!used.has(u.k)).sort((a,b)=>lastDay(a.k)-lastDay(b.k)),n-6-q.length);
     /* the weakest skill gets a sentence or two */
     const ps=[...new Set(U.filter(u=>u.pid&&PRm[u.pid].drill==="form").map(u=>u.pid))].sort((a,b)=>(skillScore("p:"+a)??0)-(skillScore("p:"+b)??0));
     if(ps.length)shuffle(U.filter(u=>u.pid===ps[0])).slice(0,1).forEach(u=>{if(used.has(u.k))return;const z=u.ask();if(z&&!(z.t==="form"&&forms()>2)){used.add(u.k);extra.push(z)}});
@@ -2869,13 +2903,12 @@ const aplayer=$("#aplayer");
 const AP={sess:null,steps:[],i:0,on:false,mode:"",blk:null,next:null,tok:0,timer:null,yt:null,ytVid:"",say:false,done:false,blocked:false,quiet:false,fileUrl:null,onEnd:null,heard:new Set(),lastKeys:null,rounds:[],dry:false,sleep:0,left:0,at:0};
 
 /* --- sound building blocks --- */
-function wavBlob(parts,n){
-  const b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+const pcm16=x=>{if(x instanceof Int16Array)return x;const y=new Int16Array(x.length);for(let i=0;i<x.length;i++){const v=x[i]>1?1:x[i]<-1?-1:x[i];y[i]=v<0?v*32768:v*32767}return y};
+function wavBlob(parts,n){ /* parts: samples, or blobs of 16-bit samples; n = samples in all */
+  const b=new ArrayBuffer(44),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
   w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
   v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
-  const out=new Int16Array(b,44,n);let o=0;
-  for(const p of parts)for(let i=0;i<p.length;i++){const s=p[i]>1?1:p[i]<-1?-1:p[i];out[o++]=s<0?s*32768:s*32767}
-  return new Blob([b],{type:"audio/wav"});
+  return new Blob([b,...parts.map(p=>p instanceof Blob?p:pcm16(p))],{type:"audio/wav"});
 }
 const SILENT=URL.createObjectURL(wavBlob([new Float32Array(SR/10)],SR/10));
 let CH=null;
@@ -2909,6 +2942,14 @@ const enClips=t=>{const h=enHash(t);if(!ENA.has(h))return null;return ENC[h]||(E
 const clipsOf=st=>st.tr?enClips(st.text):audOf(st.k);
 function clipBytes(c){const bin=atob(c.d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 function clipURL(c){if(c.href)return c.href;if(c.blob){if(!c.url)c.url=URL.createObjectURL(c.blob);return c.url}if(!c.url)c.url=URL.createObjectURL(new Blob([clipBytes(c)],{type:c.m}));return c.url}
+/* an English clip: the phone's copy first. On a connection that hangs, wait for one clip only, then use just the saved ones for a minute */
+let netSlow=0;
+async function getClip(u){
+  const hit="caches" in window?await caches.match(u).catch(()=>null):null;if(hit)return hit.arrayBuffer();
+  if(Date.now()<netSlow)throw 0;
+  const ac=new AbortController(),t=setTimeout(()=>{netSlow=Date.now()+60000;ac.abort()},5000);
+  try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw 0;return await r.arrayBuffer()}finally{clearTimeout(t)}
+}
 function decodeClip(c){
   if(c.pcm)return Promise.resolve(c.pcm);if(c.bad)return Promise.resolve(null);
   return new Promise(res=>{
@@ -2916,9 +2957,10 @@ function decodeClip(c){
     try{const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;ctx=new OAC(1,SR,SR)}catch(e){return fail()}
     const ok=b=>{try{let x=b.getChannelData(0);
       if(b.numberOfChannels>1){const y=b.getChannelData(1),m=new Float32Array(x.length);for(let i=0;i<x.length;i++)m[i]=(x[i]+y[i])/2;x=m}
-      const t=tidy(resample(x,b.sampleRate));if(!t)return fail();c.pcm=t;res(t)}catch(e){fail()}};
+      const t=tidy(resample(x,b.sampleRate));if(!t)return fail();res(c.pcm=pcm16(t))}catch(e){fail()}};
     const go=buf=>{try{const p=ctx.decodeAudioData(buf,ok,fail);if(p&&p.catch)p.catch(()=>{})}catch(e){fail()}};
-    if(c.blob)c.blob.arrayBuffer().then(go,fail);else if(c.href)fetch(c.href).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(go,fail);else go(clipBytes(c).buffer);
+    if(c.blob)c.blob.arrayBuffer().then(go,fail);else if(c.href)getClip(c.href).then(go,()=>res(null)); /* not downloaded: may work next time */
+    else go(clipBytes(c).buffer);
   });
 }
 /* voice 1 for the first hearing, voice 2 for the second when there is one */
@@ -3027,22 +3069,49 @@ function sessTopic(id){
 const needsPhoneVoice=z=>z.steps.some(st=>st.t==="say"&&!clipsOf(st));
 
 /* --- the player --- */
-async function bakeFrom(i,tok){ /* clips, pauses and chimes from step i on, as one WAV (up to 4 minutes) */
-  const parts=[],offs=[];let n=0,j=i;
-  while(j<AP.steps.length&&n<SR*240){
-    const st=AP.steps[j];
-    if(st.t==="chime"){const c=chime(),g=new Float32Array(Math.round(SR*.4));offs.push({j,t0:n/SR,t1:(n+c.length)/SR});parts.push(c,g);n+=c.length+g.length;j++;continue}
-    if(st.t!=="say"||st.live)break;
-    const arr=clipsOf(st);if(!arr)break;
-    const pcm=await decodeClip(pickClip(arr,st.v||0));if(tok!==AP.tok)return null;
-    if(!pcm){st.live=1;break}
-    const g=new Float32Array(Math.round(SR*gapAfter(st,pcm.length/SR)/1000));
-    offs.push({j,t0:n/SR,t1:(n+pcm.length)/SR});parts.push(pcm,g);n+=pcm.length+g.length;j++;
-  }
-  if(j===i)return null;
-  return {start:i,end:j,offs,url:URL.createObjectURL(wavBlob(parts,n))};
+/* A clip that is damaged, silent or not downloaded never ends a block (1.48, after Jidr 3.60): outside a block only a page timer goes on, and
+   that sleeps with the screen locked. The other voices are tried first; then an item with no Russian is left out, and a missing English meaning
+   is skipped. A word with no recording at all is read by the phone's voice while the screen is on, and left out while it is locked. */
+async function pcmOf(st){
+  const arr=clipsOf(st);if(!arr)return null;const first=pickClip(arr,st.v||0);
+  for(const c of [first,...arr.filter(c=>c!==first)]){const x=await decodeClip(c);if(x)return x}
+  return null;
 }
-const bakeable=st=>st&&(st.t==="chime"||(st.t==="say"&&!st.live&&!!clipsOf(st)));
+/* Blocks (1.48, after Jidr 3.61.1): a phone may freeze a page in the background as soon as it makes no sound, and between two blocks there is a
+   moment without any. So the first block is short (it starts at once, and ends while the phone is still in hand), the next ones last up to an
+   hour, longer than any sleep timer, and #akeep plays under all of it: noise far too quiet to hear, so the page is never silent at a
+   hand-over or in a pause. */
+const BLK1=90,BLKN=3600,BLKMIN=240,BLKDRY=400;
+const HUSH=new Int16Array(SR*15);
+const KEEP=URL.createObjectURL(wavBlob([new Float32Array(SR*10).map((_,i)=>((Math.imul(i+1,0x9E3779B1)>>>7&1023)/1023-.5)*.002)],SR*10));
+const akeep=$("#akeep");
+function keepSync(){
+  const on=AP.on&&AP.mode!=="yt";
+  if(on&&akeep.paused){if(!akeep.src)akeep.src=KEEP;const p=akeep.play();if(p&&p.catch)p.catch(()=>{})}
+  else if(!on&&!akeep.paused)akeep.pause();
+}
+/* clips, pauses and chimes from step i on, as one WAV of up to max seconds; on a slow phone it takes what is ready after 45 s */
+async function bakeFrom(i,tok,max=BLKN){
+  const blobs=[],offs=[],t00=Date.now();let parts=[],n=0,m=0,j=i,seen=null,out=false,ch=-1;
+  const add=(...xs)=>xs.forEach(x=>{parts.push(x);n+=x.length;m+=x.length;if(m>SR*120){blobs.push(new Blob(parts));parts=[];m=0}}); /* handed over in pieces, to keep memory low */
+  /* a chime opens a part, so it sounds only once something in that part does */
+  const ring=()=>{if(ch<0)return;const c=chime();offs.push({j:ch,t0:n/SR,t1:(n+c.length)/SR});add(pcm16(c),HUSH.subarray(0,Math.round(SR*.4)));ch=-1};
+  while(n<SR*max&&(n<SR*BLKMIN||Date.now()-t00<45000)&&(offs.length||j-i<BLKDRY)){
+    if(AP.sess&&!AP.dry&&AP.steps.length-j<100)apExtend();
+    if(j>=AP.steps.length)break;
+    const st=AP.steps[j];
+    if(st.t==="chime"){ch=j;j++;continue}
+    if(st.t!=="say"){ring();break}
+    if(st.item==null||st.item!==seen){seen=st.item;out=false;
+      for(let k=j;k<AP.steps.length&&AP.steps[k].item===seen&&!out;k++){const x=AP.steps[k];if(x.t==="say"&&!x.tr&&(clipsOf(x)||document.hidden)&&!await pcmOf(x))out=true;if(seen==null)break}}
+    if(!out&&!clipsOf(st)&&!(st.tr&&document.hidden)){ring();break}
+    const pcm=out?null:await pcmOf(st);if(tok!==AP.tok)return null;
+    st.skip=!pcm;if(!pcm){j++;continue}
+    ring();offs.push({j,t0:n/SR,t1:(n+pcm.length)/SR});add(pcm,HUSH.subarray(0,Math.round(SR*gapAfter(st,pcm.length/SR)/1000)));j++;
+  }
+  return {start:i,end:j,offs,len:n/SR,url:n?URL.createObjectURL(wavBlob([...blobs,...parts],n)):""};
+}
+const bakeable=st=>!!st&&(st.t==="chime"||st.t==="say"&&!!clipsOf(st));
 function apClear(keep){
   clearTimeout(AP.timer);AP.onEnd=null;AP.say=false;AP.blocked=false;
   try{speechSynthesis.cancel()}catch(e){}
@@ -3050,7 +3119,7 @@ function apClear(keep){
   if(AP.yt){try{AP.yt.destroy()}catch(e){}AP.yt=null}
   if(AP.blk){URL.revokeObjectURL(AP.blk.url);AP.blk=null}
   if(AP.fileUrl){URL.revokeObjectURL(AP.fileUrl);AP.fileUrl=null}
-  if(!keep&&AP.next){AP.next.p.then(b=>{if(b)URL.revokeObjectURL(b.url)});AP.next=null}
+  if(!keep&&AP.next){AP.next.p.then(b=>{if(b&&b.url)URL.revokeObjectURL(b.url)});AP.next=null}
   AP.mode="";
 }
 const heardIn=steps=>{const k=new Set();steps.forEach(st=>{if(st.t==="say"&&!st.tr)k.add(st.k)});return k};
@@ -3080,10 +3149,12 @@ function sleepSync(){
 }
 const sleepDue=()=>!!AP.sleep&&sleepLeft()<=0;
 function sleepStop(i){AP.tok++;apClear();AP.i=i;AP.on=false;sleepSet(0);apUI()} /* paused at the next item: play goes on from there */
-function apPlay(){AP.on=true;const p=aplayer.play();if(p&&p.catch)p.catch(()=>{AP.blocked=true;AP.on=false;apUI()})}
+function apPlay(){AP.on=true;const tok=AP.tok,p=aplayer.play();if(p&&p.catch)p.catch(()=>{if(tok!==AP.tok)return;AP.blocked=true;AP.on=false;apUI()})}
+/* the next block is made in the last five minutes of this one, so two long ones are never held at once for long */
+function apNext(){const b=AP.blk;if(b&&!AP.next&&b.len-aplayer.currentTime<300&&bakeable(AP.steps[b.end]))AP.next={start:b.end,p:bakeFrom(b.end,AP.tok)}}
 async function apGo(i,keep){
   const tok=++AP.tok;apClear(keep);AP.on=true;
-  if(AP.sess){let g=0;while(!AP.dry&&AP.steps.length-Math.max(0,i)<400&&g++<40&&apExtend());} /* always more than one 4-minute block ahead, so a new round starts without a gap */
+  if(AP.sess){let g=0;while(!AP.dry&&AP.steps.length-Math.max(0,i)<400&&g++<40&&apExtend());} /* always enough ahead, so a new round starts without a gap */
   if(i>=AP.steps.length){apFinish();return}
   if(keep&&sleepDue())return sleepStop(i);
   AP.i=Math.max(0,i);AP.done=false;apUI();
@@ -3091,19 +3162,21 @@ async function apGo(i,keep){
   if(st.t==="song")return apSong(st,tok);
   if(bakeable(st)){
     let b=null;if(AP.next&&AP.next.start===AP.i){b=await AP.next.p;AP.next=null}
-    if(!b&&tok===AP.tok)b=await bakeFrom(AP.i,tok);
-    if(tok!==AP.tok){if(b)URL.revokeObjectURL(b.url);return}
-    if(b){AP.blk=b;AP.mode="blk";aplayer.src=b.url;apPlay();
-      if(bakeable(AP.steps[b.end]))AP.next={start:b.end,p:bakeFrom(b.end,tok)};return}
+    if(!b&&tok===AP.tok)b=await bakeFrom(AP.i,tok,document.hidden?BLKN:BLK1);
+    if(tok!==AP.tok){if(b&&b.url)URL.revokeObjectURL(b.url);return}
+    if(b&&!b.offs.length)return b.end-b.start>=BLKDRY?sleepStop(AP.i):b.end<AP.steps.length?apGo(b.end,true):apFinish(); /* nothing in it could be played: go on, or wait when nothing is likely to */
+    if(b){AP.blk=b;AP.mode="blk";aplayer.src=b.url;apPlay();apNext();return}
   }
   apLive(st,tok);
 }
+/* no recording: the phone's voice, then the pause with a timer. Both need the screen on; with the screen locked it is left out */
 function apLive(st,tok){
+  const next=()=>{if(tok!==AP.tok)return;if(!document.hidden)return apGo(AP.i+1,true);
+    /* locked: on to the next thing with a recording; if nothing ahead has one, wait for her */
+    let j=AP.i+1;while(j<AP.steps.length&&AP.steps[j].t!=="song"&&!bakeable(AP.steps[j]))j++;return j<AP.steps.length?apGo(j,true):sleepStop(AP.i)};
+  if(st.t!=="say"||document.hidden)return next();
   AP.mode="live";
-  const fin=dur=>{if(tok!==AP.tok)return;AP.say=!!st.rep;apUI();AP.timer=setTimeout(()=>{if(tok===AP.tok)apGo(AP.i+1,true)},gapAfter(st,dur))};
-  if(st.t!=="say")return apGo(AP.i+1,true);
-  const arr=clipsOf(st);
-  if(arr){AP.mode="file";aplayer.src=clipURL(pickClip(arr,st.v||0));AP.onEnd=()=>fin(aplayer.duration||estDur(st.text));apPlay();return}
+  const fin=dur=>{if(tok!==AP.tok)return;if(document.hidden)return next();AP.say=!!st.rep;apUI();AP.timer=setTimeout(next,gapAfter(st,dur))};
   if(ttsOK()){const t0=Date.now();let ended=false;const end=d=>{if(ended)return;ended=true;clearTimeout(AP.timer);fin(d)};
     try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain(st.text));if(st.tr){u.lang="en-US";u.rate=.95}else{u.lang="ru-RU";u.rate=.85;if(ruVoice)u.voice=ruVoice}
       u.onend=()=>end((Date.now()-t0)/1000);u.onerror=()=>end(estDur(st.text));speechSynthesis.speak(u);
@@ -3135,6 +3208,7 @@ async function ytMount(tok){
     events:{onReady:e=>{try{e.target.playVideo()}catch(x){}},
       onStateChange:e=>{if(tok!==AP.tok)return;if(e.data===1){AP.on=true;apUI()}else if(e.data===2){AP.on=false;apUI()}else if(e.data===0)apGo(AP.i+1,true)}}});
 }
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&AP.on&&AP.mode==="live"){try{speechSynthesis.cancel()}catch(e){}apLive(AP.steps[AP.i],++AP.tok)}}); /* locked during the phone's voice: go on */
 function apFinish(){AP.on=false;sleepSet(0);AP.done=true;AP.mode="";apUI();msState()}
 function apPause(){
   if(!AP.sess)return;AP.on=false;
@@ -3159,7 +3233,7 @@ function apJump(i){ /* inside the current block: just seek */
 function apSkip(d){ /* by item: the repetitions of a word count as one */
   const st=AP.steps,cur=st[AP.i];if(!cur)return;let i=AP.i;
   if(d>0){while(i<st.length&&st[i].item===cur.item)i++;if(i>=st.length){apGo(st.length);return}}
-  else if(d<0){while(i>0&&st[i-1].item===cur.item)i--;if(i>0){const it=st[i-1].item;i--;while(i>0&&st[i-1].item===it)i--}}
+  else if(d<0){while(i>0&&st[i-1].item===cur.item)i--;if(i>0){let it;do{it=st[i-1].item;i--;while(i>0&&st[i-1].item===it)i--}while(i>0&&st[i].skip)}} /* past items left out */
   else{while(i>0&&st[i-1].item===cur.item)i--}
   apJump(i);
 }
@@ -3176,12 +3250,12 @@ aplayer.addEventListener("timeupdate",()=>{
   if(AP.mode!=="blk"||!AP.blk)return;const t=aplayer.currentTime,o=AP.blk.offs;let k=0;
   for(let x=0;x<o.length;x++)if(o[x].t0<=t+.02)k=x;
   const j=o[k].j,say=!!AP.steps[j].rep&&t>o[k].t1;
-  sleepSync();
+  sleepSync();apNext();
   if(j>AP.i&&sleepDue()&&AP.steps[j].item!==AP.steps[AP.i].item)return sleepStop(j);
   if(j!==AP.i||say!==AP.say){AP.i=j;AP.say=say;apUI()}
 });
 aplayer.addEventListener("ended",()=>{if(AP.mode==="blk"&&AP.blk)apGo(AP.blk.end,true);else if(AP.onEnd){const f=AP.onEnd;AP.onEnd=null;f()}});
-aplayer.addEventListener("pause",()=>{if(!AP.quiet&&!aplayer.ended&&AP.sess&&(AP.mode==="blk"||AP.mode==="file")&&AP.on){AP.on=false;apUI()}});
+aplayer.addEventListener("pause",()=>{if(!AP.quiet&&aplayer.paused&&!aplayer.ended&&AP.sess&&(AP.mode==="blk"||AP.mode==="file")&&AP.on){AP.on=false;apUI()}});
 aplayer.addEventListener("play",()=>{if(AP.sess&&(AP.mode==="blk"||AP.mode==="file")&&!AP.on){AP.on=true;apUI()}});
 function msInit(){
   if(!("mediaSession" in navigator))return;const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
@@ -3254,7 +3328,7 @@ function vListenPlay(){
 }
 let apShown=-1;
 function apUI(){
-  sleepSync();msState();
+  sleepSync();keepSync();msState();
   const mini=$("#mini"),onPlay=(location.hash||"").startsWith("#listen/play");
   const st=AP.steps[AP.i];
   if(mini){
@@ -4326,7 +4400,7 @@ function backup(){
   const m=$("#bkmsg");if(m)m.textContent=T("Backup saved to your downloads.","حُفظت النسخة في التنزيلات.");
 }
 window.addEventListener("hashchange",()=>{trailPush();LYRMSG=null;if(SEQ){stopSeq();try{speechSynthesis.cancel()}catch(e){}player.pause()}render(true)});
-migrateV3();S.sn=(S.sn||0)+1;save();render();loadAudio();
+migrateV3();save();render();loadAudio();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>

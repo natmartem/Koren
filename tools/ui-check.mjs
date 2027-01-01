@@ -35,7 +35,7 @@ await new Promise(r => server.listen(0, "127.0.0.1", r));
 const BASE = `http://127.0.0.1:${server.address().port}/index.html`;
 
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", headless: true,
-  args: ["--no-sandbox", "--disable-gpu", "--font-render-hinting=none"] });
+  args: ["--no-sandbox", "--disable-gpu", "--font-render-hinting=none", "--autoplay-policy=no-user-gesture-required"] });
 
 /* ---------- the checks, run inside the page ---------- */
 const SCAN = () => {
@@ -129,7 +129,7 @@ async function session(width, lang, gender, stepsDone) {
   const label = `${width}px ${lang}${lang === "ar" ? "/" + gender : ""} ${stepsDone ? stepsDone + " steps" : "new learner"}`;
   page.on("pageerror", e => add(label, [{ k: "error", sig: String(e.message).slice(0, 80), ex: String(e.message).slice(0, 160) }]));
   page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|net::ERR|youtube|wikimedia/i.test(m.text())) add(label, [{ k: "error", sig: m.text().slice(0, 80), ex: m.text().slice(0, 160) }]); });
-  await page.evaluateOnNewDocument(() => { try { speechSynthesis.speak = () => {}; } catch (e) {} HTMLMediaElement.prototype.play = function () { return Promise.resolve(); }; });
+  await page.evaluateOnNewDocument(() => { try { speechSynthesis.speak = () => {}; } catch (e) {} window.__play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { return Promise.resolve(); }; });
   await page.goto(BASE, { waitUntil: "load" });
   /* a learner n steps in: words and phrases of topic steps answered right once, principle and reading steps done */
   await page.evaluate((lang, gender, n) => {
@@ -172,7 +172,30 @@ async function session(width, lang, gender, stepsDone) {
     for(let i=0;i<AP.rounds.length&&!rep;i++){const ks=[...heardIn(AP.steps.slice(AP.rounds[i].start,(AP.rounds[i+1]||{}).start))];if(ks.some(k=>seen.has(k)))rep=true;else ks.forEach(k=>seen.add(k))}
     const left=rep?WORDS.filter(w=>seenOrDrilled(w)&&!seen.has(w.akey||w.key)).length:0;if(left)e.push("something came back while "+left+" words had not played");
     sleepSet(15);AP.at=Date.now()-1;await apGo(AP.i+1,true);if(AP.on||AP.sleep)e.push("the sleep timer did not stop it");
-    apStop();if(AP.sess)e.push("stop did not stop it");return e})()`);
+    if(!akeep.paused)e.push("still sounding after the timer");
+    /* 1.48: with the screen locked page timers sleep: a damaged or silent recording, a word with no recording, or an English clip that can't be
+       fetched must not end a block; something sounds at every hand-over; the second block outlasts the longest timer */
+    HTMLMediaElement.prototype.play=window.__play; /* really plays here; elsewhere in this check play does nothing */
+    { const HID=v=>Object.defineProperty(document,"hidden",{configurable:true,get:()=>v}),b64=async b=>{const u=new Uint8Array(await b.arrayBuffer());let m="";u.forEach(c=>m+=String.fromCharCode(c));return btoa(m)};
+      const y=new Float32Array(SR*.5).map((_,i)=>.5*Math.sin(i/9)),good=await b64(wavBlob([y],y.length)),mute=await b64(wavBlob([new Float32Array(SR*.4)],SR*.4)),keep=Object.assign({},AUD),au=S.au;
+      const all=(d,m)=>[{m:m||"audio/wav",d,sp:1}];Object.keys(ITEMS).forEach(k=>{const a=ITEMS[k].akey||k;AUD[a]=all(good)});
+      S.au={style:"easy",song:0};apStart(sessMix());apPause();AP.tok++;
+      const ks=[...new Set(AP.steps.filter(s=>s.t==="say"&&!s.tr).map(s=>s.k))],K=[ks[2],ks[4]];AUD[K[0]]=all(btoa("not a sound"));AUD[K[1]]=all(mute);delete AUD[ks[6]];
+      const f=window.fetch,cm=caches.match;Object.keys(ENC).forEach(h=>delete ENC[h]);window.fetch=()=>Promise.reject(new Error("offline"));caches.match=async()=>undefined;HID(true);
+      const b=await bakeFrom(0,AP.tok,300);window.fetch=f;caches.match=cm;HID(false);
+      if(!b||!b.url||b.len<290)e.push("a clip that can't play ends the sound block after "+(b&&b.len)+" s");
+      else if(b.offs.some(o=>K.includes(AP.steps[o.j].k)||AP.steps[o.j].tr))e.push("a clip that can't play is in the block");
+      netSlow=0;AUD[K[0]]=AUD[K[1]]=AUD[ks[6]]=all(good);S.au={style:"repeat",song:0};apStart(sessMix());const wait=async(t,ms)=>{for(let i=0;i<ms/50&&!t();i++)await new Promise(r=>setTimeout(r,50));return t()};
+      if(!await wait(()=>AP.blk&&aplayer.currentTime>.2,15000))e.push("it does not start: "+AP.mode+(AP.blocked?" blocked":""));
+      else{ if(akeep.paused)e.push("nothing sounds under the block");
+        const b0=AP.blk;let m=0,n=0;const g=()=>{n++;if(akeep.paused)m++};aplayer.addEventListener("ended",g);apNext();const nb=AP.next&&await AP.next.p;
+        if(!nb||b0.len+nb.len<3600)e.push("a hand-over comes before the longest timer ends: "+(nb&&Math.round(nb.len))+" s");
+        aplayer.currentTime=b0.len-.4;if(!await wait(()=>AP.blk&&AP.blk!==b0&&AP.on&&aplayer.currentTime>.2,15000))e.push("the next block does not follow");
+        aplayer.removeEventListener("ended",g);if(m||!n)e.push("nothing sounds between two blocks")}
+      /* nothing recorded at all and the phone locked: it waits instead of running on for ever */
+      Object.keys(AUD).forEach(k=>delete AUD[k]);const ca=clipsOf;if(window.speechSynthesis){HID(true);S.au={style:"repeat",song:0};const z=sessMix();if(apStart(z)){await new Promise(r=>setTimeout(r,400));if(AP.on)e.push("locked with nothing recorded: it does not wait")}HID(false)}
+      delete document.hidden;S.au=au;Object.keys(AUD).forEach(k=>delete AUD[k]);Object.assign(AUD,keep) }
+    apStop();if(AP.sess||!akeep.paused)e.push("stop did not stop it");HTMLMediaElement.prototype.play=function(){return Promise.resolve()};return e})()`);
   if (ls.length) add(`${label} · listen`, ls.map(x => ({ k: "listen", sig: x, ex: x })));
   /* search, on the Topics tab */
   for (const q of ["сестр", "книга", "house", "дом", "ход", "тель"]) {
