@@ -304,6 +304,15 @@ for (const w of widths) for (const [l, g] of runs) for (const n of states) {
   if (g === "m" && (w !== 390)) continue;   // the masculine Arabic texts once, at one width
   await session(w, l, g, n);
 }
+/* the recorder sends the text of every song that has one, recorded or not; the app's own text wins (1.54) */
+{ const page = await browser.newPage(), U = BASE.replace("index.html", "record.html");
+  await page.goto(U, { waitUntil: "load" });
+  await page.evaluate(() => { localStorage.setItem("koren-rec-lyrics", JSON.stringify({ pmml: "Это первая строка", kofevino: "Это старая строка" })); localStorage.setItem("koren-lyrics", JSON.stringify({ kofevino: "Это новая строка" })); });
+  await page.reload({ waitUntil: "load" });
+  const got = await page.evaluate(`(()=>{CLIPS={"W:дом":{m:"audio/webm",d:"AAAA"}};return JSON.parse(bundle()).lyrics})()`);
+  const bad = []; if (got.pmml !== "Это первая строка") bad.push("the text of a song with no recorded line is not in the file"); if (got.kofevino !== "Это новая строка") bad.push("the app's own text did not win");
+  bad.forEach(m => add("recorder", [{ k: "error", sig: "recorder: " + m, ex: m }]));
+  await page.evaluate(() => { localStorage.removeItem("koren-rec-lyrics"); localStorage.removeItem("koren-lyrics"); }); await page.close(); }
 await browser.close(); server.close();
 
 /* ---------- report ---------- */
