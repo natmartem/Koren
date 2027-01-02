@@ -1789,7 +1789,29 @@ words: [
 ["неве́ста","fiancée, bride","خطيبة، عروس","songs","","people"],
 ["жени́х","fiancé, groom","خطيب، عريس","songs","","people"],
 ["хиру́рг","surgeon","جرّاح","songs","","work"],
-["уходи́те","go away! leave! (polite)","اذهبوا! ارحلوا! (للاحترام)","songs","","hello"]
+["уходи́те","go away! leave! (polite)","اذهبوا! ارحلوا! (للاحترام)","songs","","hello"],
+/* «Служе́бный рома́н» */
+["нача́льница","boss (woman)","مديرة، رئيسة","songs","","work"],
+["секрета́рша","secretary (woman)","سكرتيرة","songs","","work"],
+["отчёт","report","تقرير","songs","","work"],
+["стати́стика","statistics","إحصاء، إحصائيات","songs","","ideas"],
+["ци́фры","digits, figures","أرقام","songs","","numbers"],
+["ма́льчик","boy","ولد، صبي","songs","","people"],
+["де́вочка","girl (a child)","بنت، فتاة صغيرة","songs","","people"],
+["вечери́нка","party","حفلة، سهرة","songs","","people"],
+["стихи́","poems, poetry","شِعر، قصائد","songs","","ideas"],
+["грибы́","mushrooms","فطر","songs","","food"],
+["мы́мра","old grump, frump (an insult)","امرأة عابسة كئيبة (إهانة)","songs","","people"],
+["мо́да","fashion","موضة","songs","","ideas"],
+["сапоги́","boots","جزمة، حذاء طويل","songs","","shop"],
+["ту́фли","shoes (for dressing up)","حذاء أنيق","songs","","shop"],
+["пла́тье","dress","فستان","songs","","shop"],
+["пого́да","weather","طقس","songs","","months"],
+["снег","snow","ثلج","songs","","months"],
+["ве́тер","wind","ريح","songs","","months"],
+["приро́да","nature","طبيعة","songs","","months"],
+["цветы́","flowers","زهور","songs","","shop"],
+["пра́вда","truth","حقيقة","songs","","ideas"]
 ],
 
 /* ============ phrases: same shape ============ */
@@ -2036,7 +2058,32 @@ phrases: [
 ["Алло́! Э́то Москва́?","Hello! Is this Moscow?","ألو! هل هذه موسكو؟","songs","no-is"],
 ["Кака́я га́дость!","How disgusting!","يا للقرف!","songs",""],
 ["Не уходи́те!","Don't leave!","لا ترحلوا!","songs",""],
-["Я вас люблю́.","I love you. (with вы)","أحبّكم. (بصيغة вы)","songs","acc-masc:pron"]
+["Я вас люблю́.","I love you. (with вы)","أحبّكم. (بصيغة вы)","songs","acc-masc:pron"],
+/* «Служе́бный рома́н» */
+["Она́ моя́ нача́льница.","She's my boss.","هي مديرتي.","songs","no-is moy-tvoy"],
+["Войди́те!","Come in!","تفضّلوا بالدخول!","songs",""],
+["Сади́тесь, пожа́луйста!","Please sit down!","تفضّلوا بالجلوس!","songs",""],
+["Где отчёт?","Where is the report?","أين التقرير؟","songs","no-is"],
+["У вас есть де́ти?","Do you have children? (polite)","هل عندكم أولاد؟","songs","u-menya"],
+["Ма́льчик и то́же ма́льчик.","A boy and… also a boy.","ولد و… ولد أيضًا.","songs",""],
+["Ве́рочка — секрета́рша.","Verochka is a secretary.","فيروتشكا سكرتيرة.","songs","no-is"],
+["Вы лю́бите стихи́?","Do you like poetry? (polite)","هل تحبّون الشعر؟","songs","ya-form"],
+["Я люблю́ грибы́.","I love mushrooms.","أحبّ الفطر.","songs","acc-masc"],
+["Како́й у́жас!","How awful!","يا للهول!","songs",""],
+["Она́ не мы́мра!","She's not a grump!","هي ليست كئيبة!","songs","no-is"],
+["У вас вме́сто се́рдца ци́фры.","You have figures instead of a heart.","عندكم أرقام بدل القلب.","songs",""],
+["Прости́те меня́.","Forgive me. (polite)","سامحوني.","songs",""],
+["Как вам не сты́дно!","You should be ashamed!","ألا تخجلون!","songs",""],
+["Вам о́чень идёт!","It really suits you!","يليق بكم كثيرًا!","songs",""],
+["Хоро́шие сапоги́, на́до брать!","Good boots, got to get them!","جزمة جيدة، لا بدّ من شرائها!","songs",""],
+["Како́е краси́вое пла́тье!","What a beautiful dress!","يا له من فستان جميل!","songs","moy-tvoy:adj"],
+["Идёт снег.","It's snowing.","الثلج يتساقط.","songs",""],
+["Сего́дня плоха́я пого́да.","The weather is bad today.","الطقس سيّئ اليوم.","songs","moy-tvoy:adj"],
+["У приро́ды нет плохо́й пого́ды.","Nature has no bad weather.","ليس في الطبيعة طقس سيّئ.","songs",""],
+["Э́то вам!","This is for you! (polite)","هذا لكم!","songs",""],
+["Вы мне нра́витесь.","I like you. (with вы)","تعجبونني. (بصيغة вы)","songs",""],
+["Э́то пра́вда?","Is it true?","هل هذا صحيح؟","songs","no-is"],
+["Я вас не понима́ю.","I don't understand you. (with вы)","لا أفهمكم. (بصيغة вы)","songs","acc-masc:pron"]
 ],
 
 /* ============ easy readings ============ */
@@ -2421,13 +2468,17 @@ gloss: {
  "неё":["her (after a preposition: у неё, she has)","ها (بعد حرف جرّ: у неё، عندها)"],
  "него́":["him (after a preposition: у него́, he has)","ه (بعد حرف جرّ: у него́، عنده)"],
  "нра́вятся":["are liked (мне нра́вятся цветы́: I like flowers)","تعجب (мне нра́вятся цветы́: تعجبني الزهور)"],
- "цветы́":["flowers","زهور"],
  "наступа́ющим":["coming, about to begin (С наступа́ющим! said before midnight)","القادم (С наступа́ющим! تُقال قبل منتصف الليل)"],
  "лёгким":["light (С лёгким па́ром! said after a bath)","خفيف (С лёгким па́ром! تُقال بعد الحمّام)"], "па́ром":["steam (С лёгким па́ром!)","بخار (С лёгким па́ром!)"],
  "счастли́вого":["happy (Счастли́вого пути́! Have a good trip!)","سعيد (Счастли́вого пути́! رحلة سعيدة!)"], "пути́":["way, trip","طريق، رحلة"],
  "пора́":["it's time (Мне пора́: I have to go)","حان الوقت (Мне пора́: عليّ أن أذهب)"],
  "де́лаете":["(you) do, are doing","تفعلون"], "кошма́р":["nightmare","كابوس"], "га́дость":["something disgusting","شيء مقرف"],
  "волну́йтесь":["worry (Не волну́йтесь! Don't worry!)","تقلقوا (Не волну́йтесь! لا تقلقوا!)"],
+ "войди́те":["come in!","ادخلوا!"], "сади́тесь":["sit down!","اجلسوا!"], "у́жас":["horror","هول، رعب"],
+ "се́рдца":["heart (after вме́сто: instead of a heart)","القلب (بعد вме́сто: بدل القلب)"],
+ "прости́те":["forgive, excuse","سامحوا"], "сты́дно":["ashamed, shameful","عيب، مخجل"], "брать":["to take, to buy","أن يأخذ، أن يشتري"],
+ "приро́ды":["nature (after у)","الطبيعة (بعد у)"], "пого́ды":["weather (after нет)","الطقس (بعد нет)"],
+ "нра́витесь":["(you) are liked (Вы мне нра́витесь. I like you.)","تعجبون (Вы мне нра́витесь.: تعجبونني.)"],
  "случи́лось":["happened","حدث"], "объясню́":["(I) will explain","سأشرح"],
  "чита́й":["read! (to a friend)","اقرئي / اقرأْ (لصديقة أو صديق)"], "иди́":["go! (to a friend)","اذهبي / اذهبْ (لصديقة أو صديق)"], "говори́":["speak! say! (to a friend)","تكلّمي / تكلّمْ (لصديقة أو صديق)"], "пиши́":["write! (to a friend)","اكتبي / اكتبْ (لصديقة أو صديق)"], "жди":["wait! (to a friend)","انتظري / انتظرْ (لصديقة أو صديق)"], "отдыха́й":["rest! (to a friend)","ارتاحي / ارتحْ (لصديقة أو صديق)"], "учи́":["learn! (to a friend)","تعلّمي / تعلّمْ (لصديقة أو صديق)"], "ду́май":["think! (to a friend)","فكّري / فكّرْ (لصديقة أو صديق)"], "ваш":["your (polite, or to many; with a masculine word)","ـكم، حضرتك (مع كلمة مذكّرة)"], "ва́ша":["your (polite, or to many; with a feminine word)","ـكم، حضرتك (مع كلمة مؤنثة)"], "во":["in, on (в before some clusters: во вто́рник)","في (в قبل بعض الحروف المتجمّعة: во вто́рник)"], "со":["with (с before some clusters: со студе́нткой)","مع (с قبل بعض الحروف المتجمّعة: со студе́нткой)"], "и́мя":["name","اسم"], "э́ти":["these","هؤلاء، هذه"], "биоло́гию":["biology (as the object)","علم الأحياء (مفعولًا به)"]
 },
@@ -2826,9 +2877,29 @@ means: {
  "ничего́":["nothing|its ok|its fine|no problem","لا شيء|لا بأس|ولا يهمك"],
  "неве́ста":["bride|fiancee","عروس|خطيبة|العروس"],
  "жени́х":["groom|bridegroom|fiance","عريس|خطيب|العريس"],
+ "нача́льница":["boss|chief|female boss|head|manager","رئيسة|مديرة|المديرة"],
+ "секрета́рша":["secretary|female secretary","سكرتيرة|السكرتيرة"],
+ "отчёт":["a report","التقرير"],
+ "стати́стика":["stats","إحصاء|إحصائيات|الإحصاء"],
+ "ци́фры":["digits|figures|numbers|numerals","الأرقام|أعداد"],
+ "ма́льчик":["a boy","صبي|ولد|الولد"],
+ "де́вочка":["girl|little girl|a girl","بنت|فتاة|طفلة|البنت"],
+ "вечери́нка":["a party","حفلة|سهرة|الحفلة"],
+ "стихи́":["poems|poetry|verses|verse","شعر|قصائد|أشعار|الشعر"],
+ "грибы́":["mushroom","الفطر|مشروم"],
+ "мо́да":["a fashion","الموضة"],
+ "сапоги́":["boot|high boots","جزمة|بوت|أحذية طويلة"],
+ "ту́фли":["shoes|dress shoes|heels","حذاء|أحذية|كعب"],
+ "пла́тье":["a dress|gown","الفستان|ثوب"],
+ "пого́да":["the weather","الطقس|الجو|جو"],
+ "снег":["the snow","الثلج"],
+ "ве́тер":["the wind","رياح|الريح|هواء"],
+ "приро́да":["the nature","الطبيعة"],
+ "цветы́":["flower","أزهار|ورد|ورود|الزهور"],
+ "пра́вда":["the truth|true|really","الحقيقة|صحيح|صدق"],
  "уходи́те":["leave|go away|get out|go","اذهب|ارحل|اذهبي|ارحلي|اخرج"]
 },
-noType: ["а", "пусть", "ходи́", "тебя́", "твой", "наш", "меня́", "тебе́", "ход", "ку́бик", "фи́шка", "отча́янно", "неопра́вданно", "неосо́знанно", "всё равно́", "око́шко", "ми́лый", "ми́лая", "со́лнышко", "что тако́е", "по и́мени", "ко́сти", "дубль", "рэ́кет", "переле́й", "неве́сты", "вы́ше"],
+noType: ["мы́мра", "а", "пусть", "ходи́", "тебя́", "твой", "наш", "меня́", "тебе́", "ход", "ку́бик", "фи́шка", "отча́янно", "неопра́вданно", "неосо́знанно", "всё равно́", "око́шко", "ми́лый", "ми́лая", "со́лнышко", "что тако́е", "по и́мени", "ко́сти", "дубль", "рэ́кет", "переле́й", "неве́сты", "вы́ше"],
 /* bank: real words that are not on the path, to work out in Practice from a part she knows and a rule she has:
    [Russian, English, Arabic, the rule, stem, ending or root, the course word it comes from ("" = the English word gives it away),
    a wrong meaning from the same stem, in English and Arabic]. Whichever way she answers, the word has then been met. */
@@ -2870,7 +2941,7 @@ reuse: [
  ["next","needs the past tense, which the course leaves for later","вчера́"],
  ["never","set expressions and little words learnt inside phrases","до свида́ния · пока́ · спаси́бо · пожа́луйста · да · извини́те · вот · коне́чно · всё"],
  ["never","names of peoples and states: used only in the sentences written for them","тата́рка · наро́д · респу́блика · ро́дина"],
- ["never","songs' own words: drilled in their song's sentences","мечта́ · душа́ · уби́ть · отча́янно · неопра́вданно · неосо́знанно · ого́нь · огни́ · отпусти́ · обними́ · всё равно́ · все звёзды · вме́сто · око́шко · живи́ · звук · вы́ше · кры́ша · где́-то · неве́сты · ми́лый · ме́сто · му́ха · нелегко́ · немно́жко · тебе́ · помогу́ · пожале́й · переле́й · всегда́ · пусть · бу́дет · мир · слон · алло́ · шокола́д · что тако́е · о́сенью · дождь · фона́рь · свет · ваго́н · голубо́й · си́ний · ме́дленно · медве́дь · медве́ди · моро́з · ми́лая · со́лнышко · лес · рай · больна́ · аллилу́йя · игра́ть слова́ми · ка́ша · ка́шка · гре́чневая · по и́мени · война́ · монопо́лия · ме́тод · ко́сти · дубль · ка́рточка · депута́т · взя́тка · рэ́кет · шампа́нское · ёлка · сча́стье · ба́ня · Ленингра́д · подожди́те · ничего́ · неве́ста · жени́х · хиру́рг · уходи́те"]
+ ["never","songs' own words: drilled in their song's sentences","мечта́ · душа́ · уби́ть · отча́янно · неопра́вданно · неосо́знанно · ого́нь · огни́ · отпусти́ · обними́ · всё равно́ · все звёзды · вме́сто · око́шко · живи́ · звук · вы́ше · кры́ша · где́-то · неве́сты · ми́лый · ме́сто · му́ха · нелегко́ · немно́жко · тебе́ · помогу́ · пожале́й · переле́й · всегда́ · пусть · бу́дет · мир · слон · алло́ · шокола́д · что тако́е · о́сенью · дождь · фона́рь · свет · ваго́н · голубо́й · си́ний · ме́дленно · медве́дь · медве́ди · моро́з · ми́лая · со́лнышко · лес · рай · больна́ · аллилу́йя · игра́ть слова́ми · ка́ша · ка́шка · гре́чневая · по и́мени · война́ · монопо́лия · ме́тод · ко́сти · дубль · ка́рточка · депута́т · взя́тка · рэ́кет · шампа́нское · ёлка · сча́стье · ба́ня · Ленингра́д · подожди́те · ничего́ · неве́ста · жени́х · хиру́рг · уходи́те · нача́льница · секрета́рша · отчёт · стати́стика · ци́фры · ма́льчик · де́вочка · вечери́нка · стихи́ · грибы́ · мы́мра · мо́да · сапоги́ · ту́фли · пла́тье · пого́да · снег · ве́тер · приро́да · цветы́ · пра́вда"]
 ],
 
 /* ============ fun facts ============
@@ -3028,6 +3099,37 @@ facts: [
  {id:"film-ippolit", k:"cul", w:"жени́х", s:"ironiya",
   en:"Russians still argue about this film every winter. Is it a fairy tale about two lonely people, or about a drunk stranger who won't leave a woman's flat when she tells him to? Many viewers today take the side of Ippolit, the punctual fiancé with the present, or simply of Nadya, whom nobody lets have a quiet evening.",
   ar:"ما زال الروس يتجادلون حول هذا الفيلم كل شتاء. أهو حكاية خيالية عن شخصين وحيدين، أم عن غريب سكران لا يغادر شقة امرأة تطلب منه الرحيل؟ كثيرون اليوم يتعاطفون مع إيبوليت، الخطيب الدقيق في مواعيده وفي يده هدية، أو ببساطة مع ناديا التي لا يتركها أحد تقضي مساءً هادئًا."},
+ /* ---- «Служебный роман»: the film explained ---- */
+ {id:"office-names", k:"par", p:"ty-vy", s:"sluzhebny",
+  en:"Nobody calls the boss just Людми́ла. She is Людми́ла Проко́фьевна: first name plus father's name, “Lyudmila, daughter of Prokofy”. It's the Arabic بنت, built into everyday politeness, and it goes with вы. Listen to who uses the full name, and when it gets shorter: Ве́ра is Ве́рочка, О́льга is О́ля.",
+  ar:"لا أحد ينادي المديرة Людми́ла فقط. هي Людми́ла Проко́фьевна: الاسم ثم اسم الأب، أي «لودميلا بنت بروكوفي». إنها «بنت» العربية داخل المجاملة اليومية، وترافقها вы. انتبه⟦ي|⟧ لمن يستعمل الاسم الكامل ومتى يقصر: Ве́ра هي Ве́рочка، وО́льга هي О́ля."},
+ {id:"office-zero", k:"par", w:"ци́фры", s:"sluzhebny",
+  en:"The heroine loves ци́фры, and the word is Arabic: صفر, zero. Through Latin it travelled across Europe and came to mean any digit. English got zero and cipher from the same صفر.",
+  ar:"بطلة الفيلم تحبّ ци́фры، والكلمة عربية الأصل: «صفر». انتقلت عبر اللاتينية إلى لغات أوروبا وصارت تعني أي رقم. ومن «صفر» نفسها جاءت zero وcipher بالإنجليزية."},
+ {id:"office-mymra", k:"how", w:"мы́мра", s:"sluzhebny",
+  en:"Behind her back the staff call the boss «на́ша мы́мра». The word once fitted men too: a gloomy stay-at-home, or someone who mumbles. With time it stuck to women only, like many Russian insults. It's one to recognise, not to use.",
+  ar:"يسمّي الموظفون المديرة من وراء ظهرها «на́ша мы́мра». كانت الكلمة تُقال للرجال أيضًا: شخص كئيب لا يغادر بيته، أو يتمتم في كلامه. ومع الوقت صارت للنساء وحدهنّ، مثل كثير من الشتائم الروسية. هي كلمة للفهم لا للاستعمال."},
+ {id:"office-snow", k:"his", w:"снег", s:"sluzhebny",
+  en:"The snow on green leaves is real. In September 1976 it suddenly snowed in Moscow. Ryazanov's crew dropped everything and filmed the city, and the scene got its own song, «У приро́ды нет плохо́й пого́ды».",
+  ar:"الثلج على الأوراق الخضراء حقيقي. ففي سبتمبر 1976 تساقط الثلج فجأة على موسكو، فترك فريق ريازانوف كل شيء وصوّر المدينة، وصار للمشهد أغنيته: «У приро́ды нет плохо́й пого́ды»."},
+ {id:"office-blake", k:"cul", w:"пого́да", s:"sluzhebny",
+  en:"Ryazanov wrote the words of the weather song himself, but was shy about it. He told the composer, Andrei Petrov, that they were by William Blake. The other songs really are by poets: Robert Burns in Marshak's translation, Yevtushenko, Zabolotsky. The actors sing them themselves.",
+  ar:"كتب ريازانوف كلمات أغنية الطقس بنفسه، لكنه خجل من ذلك، فقال للملحّن أندريه بتروف إنها للشاعر وليم بليك. أما الأغاني الأخرى فهي فعلًا لشعراء: روبرت بيرنز بترجمة مارشاك، ويفتوشينكو، وزابولوتسكي. ويغنّيها الممثلون بأصواتهم."},
+ {id:"office-boots", k:"cul", w:"сапоги́", s:"sluzhebny",
+  en:"Verochka tries on boots at work and asks the boss's opinion. “Very provocative,” says the boss. «Зна́чит, хоро́шие сапоги́, на́до брать!»: then they're good boots, I must take them. Good shoes were hard to find in the USSR, so people sold them to each other at the office, and брать, to take, meant to buy before they were gone.",
+  ar:"تجرّب فيروتشكا جزمة في العمل وتسأل المديرة عن رأيها. تقول المديرة: «مثيرة جدًّا». فتجيب: «Зна́чит, хоро́шие сапоги́, на́до брать!»، أي: إذن هي جزمة جيدة ولا بدّ من أخذها. كان الحذاء الجيد نادرًا في الاتحاد السوفيتي، فكان الناس يبيعونه بعضهم لبعض في المكاتب، وбрать (أن يأخذ) تعني أن تشتري قبل أن ينفد."},
+ {id:"office-bublikov", k:"cul", s:"sluzhebny",
+  en:"Shura, from the trade union, walks from desk to desk collecting money: for births, birthdays, funerals. One day she collects for poor Bublikov, who has died. The boss is shocked: «Как у́мер? Я тако́го распоряже́ния не дава́ла!», “What do you mean, died? I gave no such order!” Bublikov is, in fact, perfectly alive, and furious.",
+  ar:"شورا من النقابة تمرّ على المكاتب واحدًا واحدًا لتجمع المال: للمواليد وأعياد الميلاد والجنازات. وذات يوم تجمع المال من أجل المسكين بوبليكوف الذي مات. فتندهش المديرة: «Как у́мер? Я тако́го распоряже́ния не дава́ла!»، أي «كيف مات؟ أنا لم أصدر أمرًا كهذا!». والحقيقة أن بوبليكوف حيّ يُرزق، وغاضب جدًّا."},
+ {id:"office-statistics", k:"cul", w:"стати́стика", s:"sluzhebny",
+  en:"They all work in an institute of statistics, and the film laughs at it gently: «Е́сли бы на све́те не́ было стати́стики, мы не подозрева́ли бы да́же, как хорошо́ рабо́таем!» Without statistics, we wouldn't even suspect how well we work! Watch how much work anyone does.",
+  ar:"يعمل الجميع في مؤسسة للإحصاء، والفيلم يسخر منها بلطف: «Е́сли бы на све́те не́ было стати́стики, мы не подозрева́ли бы да́же, как хорошо́ рабо́таем!»، أي لولا الإحصاء لما خطر لنا أصلًا كم نعمل جيدًا! انتبه⟦ي|⟧ كم يعمل كل واحد منهم فعلًا."},
+ {id:"office-glasses", k:"cul", s:"sluzhebny",
+  en:"Alisa Freindlich, one of Leningrad's great stage actresses, was made up to look like nobody's idea of a star: a shapeless suit from the studio's stores and the old glasses of the cameraman's father. Novoseltsev is Andrey Myagkov, Zhenya from «Иро́ния судьбы́», here with a moustache so that nobody would think of Zhenya.",
+  ar:"أليسا فرايندليخ من أعظم ممثلات المسرح في لينينغراد، لكنهم جعلوها أبعد ما تكون عن صورة النجمة: بدلة واسعة من مخازن الاستوديو ونظّارة قديمة لوالد المصوّر. ونوفوسيلتسيف هو أندريه مياغكوف، أي جينيا من «Иро́ния судьбы́»، وهنا بشارب حتى لا يتذكّر أحد جينيا."},
+ {id:"office-argue", k:"cul", w:"нача́льница", s:"sluzhebny",
+  en:"Two things were fresh in 1977: the boss is a woman who really knows her job, and the man under her is raising two sons alone. What viewers argue about today is the rest. Does she really need new shoes and eyebrows to be loved? And why may the whole office read a woman's love letters?",
+  ar:"شيئان كانا جديدين عام 1977: المديرة امرأة تتقن عملها فعلًا، والرجل الذي يعمل تحت إدارتها يربّي ولدين وحده. أما ما يتجادل حوله المشاهدون اليوم فهو الباقي. هل تحتاج فعلًا إلى حذاء جديد وحاجبين مرسومين كي تُحَبّ؟ ولماذا يحقّ للمكتب كله أن يقرأ رسائل حبّ كتبتها امرأة؟"},
  {id:"new-year", k:"cul", w:"янва́рь дека́брь",
   en:"The big family holiday is New Year, not Christmas: a ёлка (tree), mandarins, оливье́ salad, and presents from Дед Моро́з and his granddaughter Снегу́рочка. Orthodox Christmas comes after, on 7 January. The Christmas tree was banned in the late 1920s and came back in 1935 as a New Year tree.",
   ar:"العيد العائلي الكبير هو رأس السنة لا الميلاد: ёлка (شجرة)، ويوسفي، وسلطة оливье́، وهدايا من Дед Моро́з وحفيدته Снегу́рочка. ويأتي عيد الميلاد الأرثوذكسي بعده في 7 يناير. مُنعت شجرة الميلاد في أواخر العشرينيات، ثم عادت عام 1935 شجرةً لرأس السنة."},
@@ -3286,7 +3388,7 @@ facts: [
    «Муха», «Ночь, улица, фонарь, аптека» (short but rare words), «Жить в твоей голове», «Монополия», «Выше крыш»,
    «Что такое хорошо и что такое плохо?» (long, old-fashioned words). */
 songs: [
-/* a film (kind:"film"): no text to paste and nothing to play; its page always shows all its facts. First, for New Year's Eve */
+/* a film (kind:"film"): no text to paste and nothing to play; its page always shows all its facts. «Иро́ния судьбы́» first, for New Year's Eve */
 {id:"ironiya", kind:"film", ru:"Иро́ния судьбы́", by:"Эльда́р Ряза́нов", en:"The Irony of Fate", ar:"سخرية القدر", year:1975,
  ps:["ty-vy","no-is","moy-tvoy","chunks"],
  notes:[
@@ -3359,6 +3461,90 @@ songs: [
 <li>{Я вас люблю́.} = أحبّكم، وما زالت بصيغة {вы}.</li></ul>`},
    words:["уходи́те","ры́ба","люблю́","жизнь","у́тро","хорошо́"],
    phrases:["Не уходи́те!","Кака́я га́дость!","Я вас люблю́."]}
+ ]},
+{id:"sluzhebny", kind:"film", ru:"Служе́бный рома́н", by:"Эльда́р Ряза́нов", en:"Office Romance", ar:"قصة حبّ في المكتب", year:1977,
+ ps:["ty-vy","nravitsya","acc-masc:pron","u-menya"],
+ notes:[
+  {id:"before", en:"Before you watch", ar:"قبل المشاهدة",
+   body:{en:`<p>Moscow, autumn, an institute of statistics. {Новосе́льцев} is shy, clumsy and always short of money: he is bringing up two boys alone. An old friend, now a big man in the office, has an idea. To get promoted, he should be charming to the boss. But the boss is {Людми́ла Проко́фьевна}, strict, grey and frightening, and he has no talent for charm.</p>
+<p>Two parts, a little over two and a half hours. It's a talking film, like «Иро́ния судьбы́», by the same director. People speak clearly and politely, because they're at work.</p>`,
+         ar:`<p>موسكو، الخريف، مؤسسة للإحصاء. {Новосе́льцев} خجول ومرتبك ولا يكفيه المال أبدًا: يربّي ولدين وحده. صديق قديم صار مسؤولًا كبيرًا في المكتب يقترح عليه فكرة: كي يترقّى، عليه أن يتودّد إلى المديرة. لكن المديرة هي {Людми́ла Проко́фьевна}، صارمة ورمادية ومخيفة، وهو لا يعرف كيف يتودّد.</p>
+<p>جزآن، أكثر قليلًا من ساعتين ونصف. إنه فيلم حوار مثل «Иро́ния судьбы́» وللمخرج نفسه. يتكلّم الناس فيه بوضوح وأدب، لأنهم في العمل.</p>`}},
+  {id:"listen", en:"Catch these by ear", ar:"⟦التقطيها|التقطها⟧ بالسمع",
+   body:{en:`<p>Office phrases you'll hear in real life too: {здра́вствуйте}, {Войди́те!}, {Сади́тесь!}, {извини́те}, {пожа́луйста}, {до свида́ния}.</p>
+<p>And one name, again and again, in every tone from fear to love: {Людми́ла Проко́фьевна}.</p>`,
+         ar:`<p>عبارات المكتب، وستسمع⟦ين|⟧ها في الحياة أيضًا: {здра́вствуйте} و{Войди́те!} و{Сади́тесь!} و{извини́те} و{пожа́луйста} و{до свида́ния}.</p>
+<p>واسم واحد يتكرّر بكل نبرة، من الخوف إلى الحبّ: {Людми́ла Проко́фьевна}.</p>`}},
+  {id:"why", en:"Why everyone knows it", ar:"لماذا يعرفه الجميع",
+   body:{en:`<p>About 58 million people saw it in the cinema, more than any other Soviet film that year. The plot is a fairy tale, and Ryazanov's first title said so: “The tale of Cinderella the boss”. What stays is everything around it: packed trams in the morning, make-up at the desk, the queue, the gossip, and Moscow in yellow leaves. It is a portrait of lonely people who see each other every day.</p>`,
+         ar:`<p>شاهده في السينما نحو 58 مليون شخص، أكثر من أي فيلم سوفيتي آخر في ذلك العام. القصة حكاية خيالية، وهذا ما قاله عنوان ريازانوف الأول: «حكاية سندريلا المديرة». لكن ما يبقى في الذاكرة هو كل ما حولها: الترام المزدحم صباحًا، والماكياج على المكتب، والطابور، والنميمة، وموسكو بأوراقها الصفراء. إنه صورة لأناس وحيدين يرى بعضهم بعضًا كل يوم.</p>`}}
+ ],
+ lessons:[
+  {en:"At the office", ar:"في المكتب",
+   body:{en:`<ul><li>{нача́льница} is a woman boss. A man is {нача́льник}.</li>
+<li>{отчёт} is a report. Novoseltsev's is late and full of mistakes. {ци́фры} are the figures in it.</li>
+<li>{Войди́те!} = Come in! {Сади́тесь!} = Sit down! Both are polite: {-те} goes with {вы}.</li></ul>`,
+         ar:`<ul><li>{нача́льница} مديرة، وللرجل {нача́льник}.</li>
+<li>{отчёт} تقرير. وتقرير نوفوسيلتسيف متأخّر ومليء بالأخطاء. و{ци́фры} هي الأرقام التي فيه.</li>
+<li>{Войди́те!} = تفضّلوا بالدخول! و{Сади́тесь!} = تفضّلوا بالجلوس! وكلتاهما مهذّبة: {-те} ترافق {вы}.</li></ul>`},
+   bridge:{en:`{ци́фра} comes from Arabic <ar>صفر</ar>, zero.`,
+           ar:`{ци́фра} أصلها العربية <ar>صفر</ar>.`},
+   words:["рабо́та","нача́льница","колле́га","отчёт","стати́стика","ци́фры"],
+   phrases:["Она́ моя́ нача́льница.","Войди́те!","Сади́тесь, пожа́луйста!","Где отчёт?"]},
+  {en:"Who's who", ar:"من هو من",
+   body:{en:`<ul><li>{Ве́рочка} is the {секрета́рша}. She knows everything: clothes, gossip, how to walk.</li>
+<li>{О́ля} is Novoseltsev's old {подру́га} from university. She writes a {письмо́}, and then another.</li>
+<li>Asked about his children, Novoseltsev is so nervous that he says: {Ма́льчик и то́же ма́льчик.}</li></ul>`,
+         ar:`<ul><li>{Ве́рочка} هي {секрета́рша}. تعرف كل شيء: الملابس والنميمة وكيف تمشي المرأة.</li>
+<li>{О́ля} {подру́га} قديمة لنوفوسيلتسيف من أيام الجامعة. تكتب {письмо́}، ثم أخرى.</li>
+<li>حين يُسأل نوفوسيلتسيف عن أولاده يرتبك حتى يقول: {Ма́льчик и то́же ма́льчик.}</li></ul>`},
+   words:["секрета́рша","ма́льчик","де́вочка","де́ти","подру́га","письмо́"],
+   phrases:["Ве́рочка — секрета́рша.","У вас есть де́ти?","Ма́льчик и то́же ма́льчик."]},
+  {en:"A party, mushrooms, poetry", ar:"حفلة وفطر وشعر",
+   body:{en:`<ul><li>{вечери́нка} is a party at home. The root is {ве́чер}, evening.</li>
+<li>He has to start a conversation with the boss. He tries {грибы́}, mushrooms. Then {стихи́}, poems. Then, alas, singing.</li>
+<li>{Како́й у́жас!} = How awful! Like {Како́й кошма́р!}</li></ul>`,
+         ar:`<ul><li>{вечери́нка} حفلة في البيت. والجذر {ве́чер}، مساء، مثل «سهرة».</li>
+<li>عليه أن يبدأ حديثًا مع المديرة. يجرّب {грибы́}، الفطر. ثم {стихи́}، الشعر. ثم، للأسف، الغناء.</li>
+<li>{Како́й у́жас!} = يا للهول! مثل {Како́й кошма́р!}</li></ul>`},
+   words:["вечери́нка","ве́чер","у́жин","грибы́","стихи́","пе́сня"],
+   phrases:["Вы лю́бите стихи́?","Я люблю́ грибы́.","Како́й у́жас!"]},
+  {en:"The insult and the apology", ar:"الإهانة والاعتذار",
+   body:{en:`<ul><li>{мы́мра} is what the office calls her: an old grump. He says worse: {У вас вме́сто се́рдца ци́фры.}</li>
+<li>{Как вам не сты́дно!} = You should be ashamed! A whole Soviet childhood is in this phrase.</li>
+<li>{Прости́те меня́.} is deeper than {извини́те}: forgive me.</li></ul>`,
+         ar:`<ul><li>{мы́мра} هي ما يسمّيها به المكتب: كئيبة عابسة. ويقول لها ما هو أسوأ: {У вас вме́сто се́рдца ци́фры.}</li>
+<li>{Как вам не сты́дно!} = ألا تخجلون! في هذه العبارة طفولة سوفيتية كاملة.</li>
+<li>{Прости́те меня́.} أعمق من {извини́те}: سامحوني.</li></ul>`},
+   words:["мы́мра","се́рдце","вме́сто","голова́","извини́те"],
+   phrases:["Она́ не мы́мра!","У вас вме́сто се́рдца ци́фры.","Как вам не сты́дно!","Прости́те меня́."]},
+  {en:"Boots, shoes, a new dress", ar:"جزمة وحذاء وفستان جديد",
+   body:{en:`<ul><li>{сапоги́} are boots. {ту́фли} are smart shoes. {пла́тье} is a dress.</li>
+<li>{Вам о́чень идёт!} = It really suits you! Word for word: it walks to you very much.</li>
+<li>{Хоро́шие сапоги́, на́до брать!} is Verochka's line. People still say it about anything worth grabbing.</li></ul>`,
+         ar:`<ul><li>{сапоги́} جزمة، و{ту́фли} حذاء أنيق، و{пла́тье} فستان.</li>
+<li>{Вам о́чень идёт!} = يليق بكم كثيرًا! وحرفيًا: «يمشي إليكم كثيرًا».</li>
+<li>{Хоро́шие сапоги́, на́до брать!} جملة فيروتشكا، وما زالت تُقال عن أي شيء يستحقّ الشراء.</li></ul>`},
+   words:["мо́да","сапоги́","ту́фли","пла́тье","краси́вый"],
+   phrases:["Вам о́чень идёт!","Како́е краси́вое пла́тье!","Хоро́шие сапоги́, на́до брать!"]},
+  {en:"Snow in September", ar:"ثلج في سبتمبر",
+   body:{en:`<ul><li>{пого́да} is the weather. {снег} is snow, {ве́тер} is wind, {дождь} is rain.</li>
+<li>Snow walks too: {Идёт снег.} It's snowing.</li>
+<li>{У приро́ды нет плохо́й пого́ды.} Nature has no bad weather: the first line of the film's best-known song. Russians say it when it pours.</li></ul>`,
+         ar:`<ul><li>{пого́да} الطقس. و{снег} ثلج، و{ве́тер} ريح، و{дождь} مطر.</li>
+<li>والثلج «يمشي» أيضًا: {Идёт снег.} الثلج يتساقط.</li>
+<li>{У приро́ды нет плохо́й пого́ды.} ليس في الطبيعة طقس سيّئ: مطلع أشهر أغاني الفيلم، ويقولها الروس حين ينهمر المطر.</li></ul>`},
+   words:["пого́да","снег","ве́тер","дождь","приро́да","о́сень"],
+   phrases:["Идёт снег.","Сего́дня плоха́я пого́да.","У приро́ды нет плохо́й пого́ды."]},
+  {en:"Flowers on the desk", ar:"زهور على المكتب",
+   body:{en:`<ul><li>{Э́то вам!} = This is for you! Said with {цветы́}, flowers.</li>
+<li>{Вы мне нра́витесь.} = I like you, still with {вы}. To a friend: {Ты мне нра́вишься.}</li>
+<li>{пра́вда} is the truth. {Э́то пра́вда?} = Is it true? Somebody at the office always knows.</li></ul>`,
+         ar:`<ul><li>{Э́то вам!} = هذا لكم! تُقال مع {цветы́}، الزهور.</li>
+<li>{Вы мне нра́витесь.} = تعجبونني، وما زالت بصيغة {вы}. وللصديقة أو الصديق: {Ты мне нра́вишься.}</li>
+<li>{пра́вда} الحقيقة. {Э́то пра́вда?} = هل هذا صحيح؟ وفي المكتب دائمًا من يعرف.</li></ul>`},
+   words:["цветы́","пра́вда","любо́вь","жизнь","почему́"],
+   phrases:["Э́то вам!","Вы мне нра́витесь.","Э́то пра́вда?","Я вас не понима́ю."]}
  ]},
 {id:"solntse", ru:"Пусть всегда́ бу́дет со́лнце", by:"Тама́ра Миансаро́ва", en:"May there always be sunshine", ar:"لتكن الشمس دائمًا", year:1962,
  video:"paxlqGUxffw",
