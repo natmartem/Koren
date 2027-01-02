@@ -118,7 +118,7 @@ const scan = async (page, where) => { await page.evaluate(() => new Promise(r =>
 /* answer the question on screen, wrong where it can (the wrong-answer card has the most on it: the answer, the diagnosis, links) */
 const ANSWER = `(()=>{const q=Q&&Q.list[Q.i];if(!q||Q.answered)return;
   if(q.t==="match"){q.done=new Set(q.items.map(i=>i.key));q.miss=new Set([q.items[0].key]);renderQ();matchEnd(q);return}
-  if(["intro","card","text","snote","tnote"].includes(q.t))return;
+  if(["intro","card","text","snote","sopen","tnote"].includes(q.t))return;
   const r=ansOf(q),o=[...document.querySelectorAll("[data-ans]")].find(b=>b.dataset.ans!==r);
   if(o){o.click();return}
   if(q.t==="build"||q.t==="spell"){q.built=[0];renderQ();answer("а")}else answer("а")})()`;
@@ -178,7 +178,7 @@ async function session(width, lang, gender, stepsDone) {
     HTMLMediaElement.prototype.play=window.__play; /* really plays here; elsewhere in this check play does nothing */
     { const HID=v=>Object.defineProperty(document,"hidden",{configurable:true,get:()=>v}),b64=async b=>{const u=new Uint8Array(await b.arrayBuffer());let m="";u.forEach(c=>m+=String.fromCharCode(c));return btoa(m)};
       const y=new Float32Array(SR*.5).map((_,i)=>.5*Math.sin(i/9)),good=await b64(wavBlob([y],y.length)),mute=await b64(wavBlob([new Float32Array(SR*.4)],SR*.4)),keep=Object.assign({},AUD),au=S.au;
-      const all=(d,m)=>[{m:m||"audio/wav",d,sp:1}];Object.keys(ITEMS).forEach(k=>{const a=ITEMS[k].akey||k;AUD[a]=all(good)});
+      const all=(d,m)=>[{m:m||"audio/wav",d,sp:1}];Object.keys(ITEMS).forEach(k=>{const a=ITEMS[k].akey||k;AUD[a]=all(good)});PR.forEach(p=>(p.ex||[]).forEach(x=>{AUD["S:"+plain(x[0])]=all(good)})); /* a rule as the next step brings its examples */
       S.au={style:"easy",song:0};apStart(sessMix());apPause();AP.tok++;
       const ks=[...new Set(AP.steps.filter(s=>s.t==="say"&&!s.tr).map(s=>s.k))],K=[ks[2],ks[4]];AUD[K[0]]=all(btoa("not a sound"));AUD[K[1]]=all(mute);delete AUD[ks[6]];
       const f=window.fetch,cm=caches.match;Object.keys(ENC).forEach(h=>delete ENC[h]);window.fetch=()=>Promise.reject(new Error("offline"));caches.match=async()=>undefined;HID(true);

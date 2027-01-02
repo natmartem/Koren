@@ -28,24 +28,25 @@ version: 2,
 /* ============ suggested path ============
    The order Today suggests: a principle card, then the topics and readings that use it.
    Nothing is locked, but every drill uses only words she knows and endings already explained.
-   "p:" principle, "t:" topic (all its lessons, or "t:hello:3" for one lesson), "r:" reading.
+   "p:" principle, "t:" topic (all its lessons, or "t:hello:3" for one lesson), "r:" reading,
+   "s:" a song, poem or film of Culture (all its lessons, or "s:khochesh:2" for one).
    node tools/order.mjs checks that nothing on the path needs something taught later. */
 path: [
- "t:hello:1","t:hello:2","t:hello:3","p:no-is","t:hello:4","p:stress",
- "t:people","p:moy-tvoy","t:hello:5",
+ "t:hello:1","t:hello:2","t:hello:3","p:no-is","t:hello:4","p:stress","s:serdyuchka",
+ "t:people","p:moy-tvoy","t:hello:5","s:solntse",
  "t:describe:1","t:describe:2","p:moy-tvoy:adj","p:moy-tvoy:pl",
  "t:food","t:verbs:1","p:acc-masc","p:acc-fem","t:home",
- "p:v-prep","r:kot",
- "t:verbs:2","t:verbs:3","p:ya-form","p:ya-form:i","p:chunks","p:acc-masc:pron","p:ty-vy","r:kitchen",
- "p:ya-form:inf","r:razgovor","t:city","p:v-prep:to","r:amira","p:moy-tvoy:this","t:days:1","t:describe:3","r:walk","r:pharmacy",
- "p:v-prep:tricky","t:transport","p:idu-edu","r:metro","p:chunks:more","p:with",
- "p:nravitsya","r:flat","p:nravitsya:state",
- "t:work","p:with:job","t:days:2","p:u-menya","r:family","r:grandma","p:u-menya:net","r:commute","r:neighbour","t:links:1","p:join","t:body","r:doctor",
+ "p:v-prep","r:kot","s:lozhka",
+ "t:verbs:2","t:verbs:3","p:ya-form","p:ya-form:i","s:yozhik:1","p:chunks","s:yozhik:2","p:acc-masc:pron","s:kofevino:1","p:ty-vy","s:kofevino:2","r:kitchen","s:pmml",
+ "p:ya-form:inf","s:khochesh:1","r:razgovor","s:khochesh:2","t:city","s:khochesh:3","p:v-prep:to","s:dogonyat","r:amira","p:moy-tvoy:this","s:dusha","t:days:1","t:describe:3","s:milaya","r:walk","r:pharmacy","s:nevesta",
+ "p:v-prep:tricky","t:transport","p:idu-edu","s:vagon","r:metro","p:chunks:more","s:medvedi","p:with","s:nautilus",
+ "p:nravitsya","s:osen","r:flat","s:zvezda","p:nravitsya:state","s:mne-nravitsya:1",
+ "t:work","s:mne-nravitsya:2","p:with:job","s:mne-nravitsya:3","t:days:2","s:mne-nravitsya:4","p:u-menya","s:telefon","r:family","r:grandma","p:u-menya:net","s:mukha:1","r:commute","s:mukha:2","r:neighbour","t:links:1","p:join","s:noch","t:body","r:doctor",
  "t:links:2","p:join:time","p:u-menya:of","r:evening",
- "t:numbers","p:numbers","p:numbers:age","r:bodyread","t:shop","r:keys","r:cafe","r:market","p:ya-form:imp","t:monopoly","r:monopoly","r:taxi","r:airport",
- "t:days","p:acc-fem:days","r:week","r:day","t:months","r:seasons","r:year","r:birthdays","p:acc-fem:tricky",
- "t:regions","r:kazan","r:bazar","r:krym",
- "p:tion","p:ism-ist","p:logy","t:ideas","p:tion:sion","r:brat","r:tourist","r:discussion","r:optimist",
+ "t:numbers","p:numbers","s:pyat-minut","p:numbers:age","s:ironiya:1","r:bodyread","s:ironiya:2","t:shop","s:ironiya:3","r:keys","s:ironiya:4","r:cafe","s:ironiya:5","r:market","s:ironiya:6","p:ya-form:imp","s:sluzhebny:1","t:monopoly","r:monopoly","s:sluzhebny:2","r:taxi","s:sluzhebny:3","r:airport","s:sluzhebny:4",
+ "t:days","s:sluzhebny:5","p:acc-fem:days","s:sluzhebny:6","r:week","s:sluzhebny:7","r:day","t:months","s:golova:1","r:seasons","s:golova:2","r:year","s:golova:3","r:birthdays","s:ty-i-vy","p:acc-fem:tricky",
+ "t:regions","s:monopoliya:1","r:kazan","s:monopoliya:2","r:bazar","s:vyshe:1","r:krym","s:vyshe:2",
+ "p:tion","p:ism-ist","s:vyshe:3","p:logy","t:ideas","p:tion:sion","r:brat","s:khorosho","r:tourist","r:discussion","r:optimist",
  "p:roots","p:doer","p:roots:more","r:office","p:moy-tvoy:tricky","r:teacher","r:writer",
  "p:hod","p:lookalike"
 ],
@@ -1811,7 +1812,25 @@ words: [
 ["ве́тер","wind","ريح","songs","","months"],
 ["приро́да","nature","طبيعة","songs","","months"],
 ["цветы́","flowers","زهور","songs","","shop"],
-["пра́вда","truth","حقيقة","songs","","ideas"]
+["пра́вда","truth","حقيقة","songs","","ideas"],
+/* seven more for Culture (1.51) */
+["наде́жда","hope","أمل","songs","","ideas"],
+["певи́ца","singer (woman)","مغنّية","songs","","work"],
+["принце́сса","princess","أميرة","songs","","people"],
+["ёжик","hedgehog","قنفذ","songs",""],
+["медвежо́нок","bear cub","دبّ صغير","songs",""],
+["тума́н","fog","ضباب","songs","","months"],
+["соба́ка","dog","كلب","songs","","home"],
+["варе́нье","jam","مربّى","songs","","food"],
+["о́блако","cloud","غيمة، سحابة","songs","","months"],
+["прости́","forgive me (to a friend)","سامحيني / سامحْني (لصديقة أو صديق)","songs","","hello"],
+["волна́","wave","موجة","songs","","months"],
+["поко́й","peace, calm","سكينة، هدوء","songs","","ideas"],
+["кого́-то","someone (I see, I'm waiting for…)","أحدًا ما (أرى، أنتظر…)","songs","","hello"],
+["найти́","to find","أن أجد","songs","","verbs"],
+["бе́лый","white","أبيض","songs","","describe"],
+["быть","to be","أن أكون","songs","","verbs"],
+["че́стно","honestly","بصدق، بصراحة","songs","","hello"]
 ],
 
 /* ============ phrases: same shape ============ */
@@ -1954,9 +1973,9 @@ phrases: [
 ["Огни́ в го́роде, а я в ко́мнате.","Lights in the city, and I'm in my room.","أضواء في المدينة، وأنا في غرفتي.","songs","no-is v-prep"],
 ["Ко́фе и́ли вино́?","Coffee or wine?","قهوة أم نبيذ؟","songs",""],
 ["Я люблю́ кино́.","I love the movies.","أحبّ السينما.","songs","ya-form"],
-["Ве́чером темно́.","It's dark in the evening.","المساء مظلم.","songs","chunks:more"],
-["Мне всё равно́.","I don't mind. / It's all the same to me.","سيّان عندي.","songs","nravitsya:state"],
-["Мне не всё равно́.","I do care.","يهمّني الأمر.","songs","nravitsya:state"],
+["Ве́чером темно́.","It's dark in the evening.","المساء مظلم.","songs",""],
+["Мне всё равно́.","I don't mind. / It's all the same to me.","سيّان عندي.","songs",""],
+["Мне не всё равно́.","I do care.","يهمّني الأمر.","songs",""],
 ["Что ты ду́маешь?","What do you think?","ماذا تظنّين؟","songs","ya-form"],
 ["Обними́ меня́.","Hug me.","عانِقني.","songs","acc-masc:pron"],
 ["Хо́чешь ко́фе?","Do you want coffee?","هل تريدين قهوة؟","songs","ya-form"],
@@ -1990,8 +2009,8 @@ phrases: [
 ["Я не могу́.","I can't.","لا أستطيع.","songs","ya-form"],
 ["Я тебе́ помогу́.","I'll help you.","سأساعدك.","songs",""],
 ["Где ча́шка и ло́жка?","Where are the cup and the spoon?","أين الفنجان والملعقة؟","songs",""],
-["Пусть всегда́ бу́дет со́лнце!","May there always be sunshine!","لتكن الشمس دائمًا!","songs","chunks"],
-["Пусть бу́дет мир!","Let there be peace!","ليكن السلام!","songs","chunks"],
+["Пусть всегда́ бу́дет со́лнце!","May there always be sunshine!","لتكن الشمس دائمًا!","songs",""],
+["Пусть бу́дет мир!","Let there be peace!","ليكن السلام!","songs",""],
 ["Ма́ма всегда́ до́ма.","Mum is always at home.","أمي دائمًا في البيت.","songs","no-is"],
 ["Алло́, кто э́то?","Hello? Who's this?","ألو، من معي؟","songs","no-is"],
 ["Э́то ло́жка, а э́то ча́шка.","This is a spoon, and this is a cup.","هذه ملعقة، وهذا فنجان.","songs","no-is"],
@@ -2083,7 +2102,35 @@ phrases: [
 ["Э́то вам!","This is for you! (polite)","هذا لكم!","songs",""],
 ["Вы мне нра́витесь.","I like you. (with вы)","تعجبونني. (بصيغة вы)","songs",""],
 ["Э́то пра́вда?","Is it true?","هل هذا صحيح؟","songs","no-is"],
-["Я вас не понима́ю.","I don't understand you. (with вы)","لا أفهمكم. (بصيغة вы)","songs","acc-masc:pron"]
+["Я вас не понима́ю.","I don't understand you. (with вы)","لا أفهمكم. (بصيغة вы)","songs","acc-masc:pron"],
+/* seven more for Culture (1.51) */
+["Всё бу́дет хорошо́!","Everything will be fine!","كلّ شيء سيكون بخير!","songs",""],
+["Я э́то зна́ю.","I know it.","أعرف ذلك.","songs",""],
+["Есть наде́жда.","There is hope.","هناك أمل.","songs",""],
+["Она́ певи́ца, а не принце́сса.","She's a singer, not a princess.","هي مغنّية وليست أميرة.","songs","no-is"],
+["Ло́шадь в тума́не.","A horse in the fog.","حصان في الضباب.","songs","no-is v-prep"],
+["Я в реке́.","I'm in the river.","أنا في النهر.","songs","no-is v-prep"],
+["Ёжик идёт в го́сти.","The hedgehog is going to visit a friend.","القنفذ ذاهب في زيارة.","songs","ya-form"],
+["Ёжик и медвежо́нок пьют чай.","The hedgehog and the bear cub are drinking tea.","القنفذ والدبّ الصغير يشربان الشاي.","songs","ya-form"],
+["Мы счита́ем звёзды.","We're counting the stars.","نعدّ النجوم.","songs","ya-form"],
+["Соба́ка — то́же друг.","A dog is a friend too.","الكلب أيضًا صديق.","songs","no-is"],
+["Прости́ меня́!","Forgive me! (to a friend)","سامحيني! / سامحْني! (لصديقة أو صديق)","songs","acc-masc:pron"],
+["Ты меня́ лю́бишь?","Do you love me?","هل تحبّينني؟ / هل تحبّني؟","songs","ya-form acc-masc:pron"],
+["Я ви́жу мо́ре и во́лны.","I see the sea and the waves.","أرى البحر والأمواج.","songs","ya-form acc-masc"],
+["Нас не дого́нят!","They won't catch us!","لن يلحقوا بنا!","songs",""],
+["Нас дво́е.","There are two of us.","نحن اثنان.","songs",""],
+["То́лько ты и я.","Only you and I.","أنت وأنا فقط.","songs",""],
+["Но́чью в не́бе облака́ и звёзды.","At night there are clouds and stars in the sky.","في الليل غيوم ونجوم في السماء.","songs","no-is v-prep"],
+["Мое́й душе́ поко́я нет.","My soul has no peace.","روحي لا تعرف السكينة.","songs",""],
+["Я кого́-то жду.","I'm waiting for someone.","أنتظر أحدًا ما.","songs","ya-form"],
+["Я не могу́ найти́ ключ.","I can't find the key.","لا أستطيع أن أجد المفتاح.","songs","ya-form:inf acc-masc"],
+["Я твоя́ неве́ста.","I'm your bride.","أنا عروسك.","songs","no-is moy-tvoy"],
+["Че́стно?","Honestly?","بصراحة؟","songs",""],
+["Она́ здесь вме́сто меня́.","She's here instead of me.","هي هنا بدلًا منّي.","songs",""],
+["Никогда́ не говори́ «никогда́»!","Never say never!","⟦لا تقولي|لا تقل⟧ «أبدًا» أبدًا!","songs",""],
+["Я хочу́ быть с тобо́й.","I want to be with you.","أريد أن أكون معك.","songs","ya-form:inf with"],
+["Я хочу́ быть до́ма.","I want to be at home.","أريد أن أكون في البيت.","songs","ya-form:inf"],
+["В ко́мнате бе́лая дверь.","There's a white door in the room.","في الغرفة باب أبيض.","songs","no-is v-prep moy-tvoy:adj"]
 ],
 
 /* ============ easy readings ============ */
@@ -2437,6 +2484,7 @@ forms: {
 },
 
 syn: [
+ ["извини́те","прости́","{извини́те} is a light “sorry” or “excuse me”, to someone you call {вы}. {прости́} goes deeper: forgive me, to a friend.","{извини́те} اعتذار خفيف لمن ⟦تخاطبينه|تخاطبه⟧ بـ {вы}. أمّا {прости́} فأعمق: سامحني، لصديقة أو صديق."],
 ["ка́ша","ка́шка","{ка́шка} is {ка́ша} said fondly, to or about a child.","{ка́шка} هي {ка́ша} بلطف، مع الأطفال أو عنهم."],
  ["большо́й","огро́мный","{большо́й} is big; {огро́мный} is much bigger: huge.","{большо́й} كبير؛ أمّا {огро́мный} فأكبر بكثير: ضخم."],
  ["обнима́ть","обними́","{обнима́ть} is to hug; {обними́} is what you say to a friend: hug (me)!","{обнима́ть} هو الفعل «أن يعانق»؛ و{обними́} ما تقوله لصديقة أو صديق: عانقي / عانِقْ!"],
@@ -2474,6 +2522,9 @@ gloss: {
  "пора́":["it's time (Мне пора́: I have to go)","حان الوقت (Мне пора́: عليّ أن أذهب)"],
  "де́лаете":["(you) do, are doing","تفعلون"], "кошма́р":["nightmare","كابوس"], "га́дость":["something disgusting","شيء مقرف"],
  "волну́йтесь":["worry (Не волну́йтесь! Don't worry!)","تقلقوا (Не волну́йтесь! لا تقلقوا!)"],
+ "дого́нят":["(they) will catch up (Нас не дого́нят! They won't catch us!)","سيلحقون (Нас не дого́нят! لن يلحقوا بنا!)"],
+ "дво́е":["two (people)","اثنان (من الناس)"], "счита́ем":["(we) count","نعدّ"],
+ "го́сти":["visit, guests (идти́ в го́сти: to go and visit)","زيارة، ضيوف (идти́ в го́сти: يذهب في زيارة)"],
  "войди́те":["come in!","ادخلوا!"], "сади́тесь":["sit down!","اجلسوا!"], "у́жас":["horror","هول، رعب"],
  "се́рдца":["heart (after вме́сто: instead of a heart)","القلب (بعد вме́сто: بدل القلب)"],
  "прости́те":["forgive, excuse","سامحوا"], "сты́дно":["ashamed, shameful","عيب، مخجل"], "брать":["to take, to buy","أن يأخذ، أن يشتري"],
@@ -2896,6 +2947,23 @@ means: {
  "ве́тер":["the wind","رياح|الريح|هواء"],
  "приро́да":["the nature","الطبيعة"],
  "цветы́":["flower","أزهار|ورد|ورود|الزهور"],
+ "наде́жда":["a hope","الأمل|رجاء"],
+ "певи́ца":["singer|female singer|a singer","مغنية|المغنية|مطربة"],
+ "принце́сса":["a princess","الأميرة"],
+ "ёжик":["a hedgehog|little hedgehog","القنفذ"],
+ "медвежо́нок":["bear|little bear|cub|teddy bear","دب صغير|دبدوب|دب"],
+ "тума́н":["mist|the fog","الضباب"],
+ "соба́ка":["a dog","الكلب|كلبة"],
+ "варе́нье":["a jam|preserve","المربى|مربى"],
+ "о́блако":["a cloud","سحابة|غيمة|غيم|سحاب"],
+ "прости́":["forgive|forgive me|sorry|excuse me","سامحني|سامحيني|اعذرني|آسف|آسفة"],
+ "волна́":["a wave","الموجة|موج"],
+ "поко́й":["calm|peace|rest|quiet","هدوء|سكينة|راحة|سلام"],
+ "кого́-то":["someone|somebody","أحدا ما|شخصا ما|أحد"],
+ "найти́":["find","أجد|أن يجد|يجد|إيجاد|العثور"],
+ "бе́лый":["a white","الأبيض|بيضاء"],
+ "быть":["be","أكون|أن يكون|يكون"],
+ "че́стно":["honest|truly|frankly","بصدق|بصراحة|صدقا|بأمانة"],
  "пра́вда":["the truth|true|really","الحقيقة|صحيح|صدق"],
  "уходи́те":["leave|go away|get out|go","اذهب|ارحل|اذهبي|ارحلي|اخرج"]
 },
@@ -2941,7 +3009,7 @@ reuse: [
  ["next","needs the past tense, which the course leaves for later","вчера́"],
  ["never","set expressions and little words learnt inside phrases","до свида́ния · пока́ · спаси́бо · пожа́луйста · да · извини́те · вот · коне́чно · всё"],
  ["never","names of peoples and states: used only in the sentences written for them","тата́рка · наро́д · респу́блика · ро́дина"],
- ["never","songs' own words: drilled in their song's sentences","мечта́ · душа́ · уби́ть · отча́янно · неопра́вданно · неосо́знанно · ого́нь · огни́ · отпусти́ · обними́ · всё равно́ · все звёзды · вме́сто · око́шко · живи́ · звук · вы́ше · кры́ша · где́-то · неве́сты · ми́лый · ме́сто · му́ха · нелегко́ · немно́жко · тебе́ · помогу́ · пожале́й · переле́й · всегда́ · пусть · бу́дет · мир · слон · алло́ · шокола́д · что тако́е · о́сенью · дождь · фона́рь · свет · ваго́н · голубо́й · си́ний · ме́дленно · медве́дь · медве́ди · моро́з · ми́лая · со́лнышко · лес · рай · больна́ · аллилу́йя · игра́ть слова́ми · ка́ша · ка́шка · гре́чневая · по и́мени · война́ · монопо́лия · ме́тод · ко́сти · дубль · ка́рточка · депута́т · взя́тка · рэ́кет · шампа́нское · ёлка · сча́стье · ба́ня · Ленингра́д · подожди́те · ничего́ · неве́ста · жени́х · хиру́рг · уходи́те · нача́льница · секрета́рша · отчёт · стати́стика · ци́фры · ма́льчик · де́вочка · вечери́нка · стихи́ · грибы́ · мы́мра · мо́да · сапоги́ · ту́фли · пла́тье · пого́да · снег · ве́тер · приро́да · цветы́ · пра́вда"]
+ ["never","songs' own words: drilled in their song's sentences","мечта́ · душа́ · уби́ть · отча́янно · неопра́вданно · неосо́знанно · ого́нь · огни́ · отпусти́ · обними́ · всё равно́ · все звёзды · вме́сто · око́шко · живи́ · звук · вы́ше · кры́ша · где́-то · неве́сты · ми́лый · ме́сто · му́ха · нелегко́ · немно́жко · тебе́ · помогу́ · пожале́й · переле́й · всегда́ · пусть · бу́дет · мир · слон · алло́ · шокола́д · что тако́е · о́сенью · дождь · фона́рь · свет · ваго́н · голубо́й · си́ний · ме́дленно · медве́дь · медве́ди · моро́з · ми́лая · со́лнышко · лес · рай · больна́ · аллилу́йя · игра́ть слова́ми · ка́ша · ка́шка · гре́чневая · по и́мени · война́ · монопо́лия · ме́тод · ко́сти · дубль · ка́рточка · депута́т · взя́тка · рэ́кет · шампа́нское · ёлка · сча́стье · ба́ня · Ленингра́д · подожди́те · ничего́ · неве́ста · жени́х · хиру́рг · уходи́те · нача́льница · секрета́рша · отчёт · стати́стика · ци́фры · ма́льчик · де́вочка · вечери́нка · стихи́ · грибы́ · мы́мра · мо́да · сапоги́ · ту́фли · пла́тье · пого́да · снег · ве́тер · приро́да · цветы́ · пра́вда · наде́жда · певи́ца · принце́сса · ёжик · медвежо́нок · тума́н · соба́ка · варе́нье · о́блако · прости́ · волна́ · поко́й · кого́-то · найти́ · бе́лый · быть · че́стно"]
 ],
 
 /* ============ fun facts ============
@@ -3130,6 +3198,34 @@ facts: [
  {id:"office-argue", k:"cul", w:"нача́льница", s:"sluzhebny",
   en:"Two things were fresh in 1977: the boss is a woman who really knows her job, and the man under her is raising two sons alone. What viewers argue about today is the rest. Does she really need new shoes and eyebrows to be loved? And why may the whole office read a woman's love letters?",
   ar:"شيئان كانا جديدين عام 1977: المديرة امرأة تتقن عملها فعلًا، والرجل الذي يعمل تحت إدارتها يربّي ولدين وحده. أما ما يتجادل حوله المشاهدون اليوم فهو الباقي. هل تحتاج فعلًا إلى حذاء جديد وحاجبين مرسومين كي تُحَبّ؟ ولماذا يحقّ للمكتب كله أن يقرأ رسائل حبّ كتبتها امرأة؟"},
+ /* ---- Culture, 1.51 ---- */
+ {id:"serd-carriage", k:"cul", w:"певи́ца", s:"serdyuchka",
+  en:"Verka Serduchka doesn't exist. She is a character of the Ukrainian actor Andriy Danylko, and she began as a loud-mouthed train attendant. The silver star on her head came later, with Eurovision 2007, where she took second place for Ukraine.",
+  ar:"فيركا سيردوتشكا ليست شخصية حقيقية. إنها دور يؤدّيه الممثل الأوكراني أندريه دانيلكو، وكانت في البداية مضيفة قطار سليطة اللسان. أما النجمة الفضية على رأسها فجاءت لاحقًا، مع يوروفيجن 2007، حيث نالت المركز الثاني لأوكرانيا."},
+ {id:"serd-gone", k:"his", s:"serdyuchka",
+  en:"On 30 December 2026 «Всё бу́дет хорошо́» disappeared from Russian streaming services, with no reason given. People in Russia had already been fined for playing her songs at parties. A song that says everything will be fine turned out to be dangerous.",
+  ar:"في 30 ديسمبر 2026 اختفت «Всё бу́дет хорошо́» من خدمات الموسيقى الروسية دون ذكر السبب. وكان أناس في روسيا قد غُرّموا من قبل لأنهم شغّلوا أغانيها في الحفلات. أغنية تقول إن كل شيء سيكون بخير صارت خطيرة."},
+ {id:"yozhik-fog", k:"cul", w:"тума́н", s:"yozhik",
+  en:"There were no computers in 1975, and the fog is real stuff: a thin dusty film that the crew moved closer to the camera or further away, over drawings laid out on eight levels of glass. Yuri Norstein learnt to use a hammer to build the stand.",
+  ar:"لم تكن هناك حواسيب عام 1975، والضباب مادّة حقيقية: غشاء رقيق مغبرّ كان الفريق يقرّبه من الكاميرا أو يبعده، فوق رسوم موزّعة على ثمانية مستويات من الزجاج. وتعلّم يوري نورشتين استعمال المطرقة ليبني هذا الجهاز."},
+ {id:"yozhik-best", k:"cul", w:"ёжик", s:"yozhik",
+  en:"In 2003, 140 critics and animators at a festival in Tokyo voted «Ёжик в тума́не» the best animated film of all time. It lasts about ten minutes. Since then «ёжик в тума́не» is also what Russians call themselves when they have no idea what's going on.",
+  ar:"في عام 2003 اختار 140 ناقدًا ورسّامًا في مهرجان بطوكيو «Ёжик в тума́не» أفضل فيلم رسوم متحرّكة في التاريخ. ومدّته نحو عشر دقائق. ويقول الروس عن أنفسهم «ёжик в тума́не» حين لا يفهمون شيئًا ممّا يجري."},
+ {id:"pmml-title", k:"how", w:"прости́", s:"pmml",
+  en:"П.М.М.Л. is a riddle made of first letters: Прости́ Меня́, Моя́ Любо́вь. It gave Zemfira's second album its name too. The record came out in March 2000 and sold more than 1.5 million copies.",
+  ar:"П.М.М.Л. لغز من الحروف الأولى: Прости́ Меня́, Моя́ Любо́вь، أي «سامحني يا حبّي». وهو أيضًا عنوان ألبوم زيمفيرا الثاني الذي صدر في مارس 2000 وبيع منه أكثر من مليون ونصف مليون نسخة."},
+ {id:"tatu-sochi", k:"his", s:"dogonyat",
+  en:"In February 2014 «Нас не дого́нят», a song about two girls in love, was heard at the opening of the Winter Olympics in Sochi. Less than a year before, Russia had banned “gay propaganda” among minors. Today the duo no longer sing their other big hit, «Я сошла́ с ума́», in Russian.",
+  ar:"في فبراير 2014 صدحت «Нас не дого́нят»، وهي أغنية عن فتاتين عاشقتين، في افتتاح الألعاب الأولمبية الشتوية في سوتشي. وقبلها بأقل من عام كانت روسيا قد حظرت «الدعاية المثلية» بين القاصرين. واليوم لم يعد الثنائي يغنّي أغنيته الكبيرة الأخرى «Я сошла́ с ума́» بالروسية."},
+ {id:"dusha-burns", k:"cul", w:"поко́й", s:"dusha",
+  en:"This song from «Служе́бный рома́н» is over two hundred years old: a poem by the Scot Robert Burns. In Burns, the speaker already has a Somebody and would do anything for them. Samuil Marshak's Russian version is about waiting and searching, and that's why it suits two lonely people in an office.",
+  ar:"هذه الأغنية من «Служе́бный рома́н» عمرها أكثر من مئتي عام: قصيدة للشاعر الاسكتلندي روبرت بيرنز. عند بيرنز للمتكلّم حبيب فعلًا، وهو مستعدّ لأي شيء من أجله. أما نسخة مارشاك الروسية فعن الانتظار والبحث، ولذلك تناسب شخصين وحيدين في مكتب."},
+ {id:"nevesta-face", k:"cul", w:"неве́ста", s:"nevesta",
+  en:"At first Glukoza was a cartoon: a girl with a big dog in an animated video, and nobody knew who was singing. People even guessed Zhanna Aguzarova. In 2003 a real person, Natalia Ionova, came out on stage on live TV and sang «Неве́ста».",
+  ar:"كانت غلوكوزا في البداية رسومًا متحرّكة: فتاة مع كلب كبير في فيديو كليب، ولم يعرف أحد من يغنّي. حتى إن بعضهم خمّن أنها جانا أغوزاروفا. وفي عام 2003 ظهرت على المسرح في التلفزيون إنسانة حقيقية، ناتاليا إيونوفا، وغنّت «Неве́ста»."},
+ {id:"nautilus-myth", k:"cul", s:"nautilus",
+  en:"The song is so full of pain that fans invented a tragedy behind it: a girl who died in a fire while Butusov was in the army. None of it is true, and he never served. The words are by the poet Ilya Kormiltsev, who said he wrote the chorus in about fifteen minutes.",
+  ar:"الأغنية مليئة بالألم حتى إن المعجبين اخترعوا لها مأساة: فتاة ماتت في حريق بينما كان بوتوسوف في الجيش. لا شيء من هذا صحيح، وهو لم يخدم في الجيش أصلًا. كتب الكلمات الشاعر إيليا كورميلتسيف، وقال إنه كتب اللازمة في نحو ربع ساعة."},
  {id:"new-year", k:"cul", w:"янва́рь дека́брь",
   en:"The big family holiday is New Year, not Christmas: a ёлка (tree), mandarins, оливье́ salad, and presents from Дед Моро́з and his granddaughter Снегу́рочка. Orthodox Christmas comes after, on 7 January. The Christmas tree was banned in the late 1920s and came back in 1935 as a New Year tree.",
   ar:"العيد العائلي الكبير هو رأس السنة لا الميلاد: ёлка (شجرة)، ويوسفي، وسلطة оливье́، وهدايا من Дед Моро́з وحفيدته Снегу́рочка. ويأتي عيد الميلاد الأرثوذكسي بعده في 7 يناير. مُنعت شجرة الميلاد في أواخر العشرينيات، ثم عادت عام 1935 شجرةً لرأس السنة."},
@@ -3382,13 +3478,659 @@ facts: [
    which is not on the path; once learned in a song, a word counts as known everywhere (path, practice, readings).
    Phrases are drilled only after their principle cards are done on the path, like everywhere else.
    notes and lesson bodies: {…} marks Russian, <ar>…</ar> marks Arabic, as in principles. */
-/* Songs and poems, from easiest to hardest, judged on the whole text, not just the chorus:
-   «Пусть всегда будет солнце», «Кофевино», «Пять минут», «Голубой вагон», «Телефон», «Песенка о медведях»,
-   «Хочешь?», «Милая моя», «Что такое осень» (poetic verses), «Звезда по имени Солнце», «Мне нравится»,
-   «Муха», «Ночь, улица, фонарь, аптека» (short but rare words), «Жить в твоей голове», «Монополия», «Выше крыш»,
-   «Что такое хорошо и что такое плохо?» (long, old-fashioned words). */
+/* Everything in Culture, from easiest to hardest, judged on the whole text, not just the chorus. The path follows the same
+   order: its "s:" steps are these lessons, each after the cards its sentences need (tools/check.mjs checks both). */
 songs: [
-/* a film (kind:"film"): no text to paste and nothing to play; its page always shows all its facts. «Иро́ния судьбы́» first, for New Year's Eve */
+/* films (kind:"film") have no text to paste, and their page always shows all their facts */
+{id:"serdyuchka", ru:"Всё бу́дет хорошо́", by:"Ве́рка Сердю́чка", en:"Everything will be fine", ar:"كلّ شيء سيكون بخير", year:2003,
+ ps:["chunks","no-is"],
+ notes:[
+  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
+   body:{en:`<p>You already know the whole chorus: {хорошо́}, {всё бу́дет хорошо́}, and then {я э́то зна́ю}, I know it. It comes back so many times that you'll be singing on the first listen.</p>
+<p>The verses are fast and silly. Let them go by, and dance.</p>`,
+         ar:`<p>اللازمة كلها ⟦تعرفينها|تعرفها⟧ تقريبًا: {хорошо́} ثم {всё бу́дет хорошо́} ثم {я э́то зна́ю}، أعرف ذلك. وهي تتكرّر كثيرًا حتى إنك ست⟦غنّينها|غنّيها⟧ من أول مرة.</p>
+<p>المقاطع سريعة ومرحة. ⟦دعيها|دعها⟧ تمرّ، و⟦ارقصي|ارقص⟧.</p>`}},
+  {id:"who", en:"Who is Verka", ar:"من هي فيركا",
+   body:{en:`<p>Verka is a Ukrainian star in drag: a big, loud, generous woman played by Andriy Danylko. Everyone who grew up in the 2000s from Kyiv to Vladivostok has danced to her at somebody's wedding.</p>`,
+         ar:`<p>فيركا نجمة أوكرانية يؤدّي دورها رجل بأزياء نسائية، أندريه دانيلكو: امرأة ضخمة الحضور، عالية الصوت، كريمة القلب. كل من كبر في العقد الأول من الألفية، من كييف إلى فلاديفوستوك، رقص على أغانيها في عرس ما.</p>`}}
+ ],
+ lessons:[
+  {en:"Everything will be fine", ar:"كلّ شيء سيكون بخير",
+   body:{en:`<ul><li>{Всё бу́дет хорошо́!} = Everything will be fine! {бу́дет} is “will be”. Learn the line whole: Russians say it to comfort each other.</li>
+<li>{Есть наде́жда.} = There is hope.</li>
+<li>{певи́ца} is a singer, {принце́сса} a princess. Both turn up in the song.</li></ul>`,
+         ar:`<ul><li>{Всё бу́дет хорошо́!} = كلّ شيء سيكون بخير! و{бу́дет} تعني «سيكون». احفظ⟦ي|⟧ الجملة كاملة: بها يواسي الروس بعضهم بعضًا.</li>
+<li>{Есть наде́жда.} = هناك أمل.</li>
+<li>{певи́ца} مغنّية، و{принце́сса} أميرة. وكلتاهما في الأغنية.</li></ul>`},
+   words:["всё","бу́дет","хорошо́","со́лнце","наде́жда","певи́ца","принце́сса"],
+   phrases:["Всё бу́дет хорошо́!","Я э́то зна́ю.","Есть наде́жда.","Она́ певи́ца, а не принце́сса."]}
+ ]},
+{id:"solntse", ru:"Пусть всегда́ бу́дет со́лнце", by:"Тама́ра Миансаро́ва", en:"May there always be sunshine", ar:"لتكن الشمس دائمًا", year:1962,
+ video:"paxlqGUxffw",
+ ps:["no-is","chunks"],
+ notes:[
+  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
+   body:{en:`<p>The easiest song in Russian. The chorus is four wishes: {со́лнце} (the sun), {не́бо} (the sky), {ма́ма} (mum) and {я} (me), each after the same words, {пусть всегда́ бу́дет}: may there always be.</p>
+<p>On the first listen, catch the four words. By the second, you'll be singing along.</p>`,
+         ar:`<p>أسهل أغنية بالروسية. اللازمة أربع أمنيات: {со́лнце} (الشمس)، {не́бо} (السماء)، {ма́ма} (الأم) و{я} (أنا)، وكل واحدة بعد الكلمات نفسها {пусть всегда́ бу́дет}: ليكن دائمًا.</p>
+<p>في الاستماع الأول التقط⟦ي|⟧ الكلمات الأربع. وفي الثاني ستغنّ⟦ين|ي⟧ معها.</p>`}},
+  {id:"story", en:"A four-year-old wrote the chorus", ar:"طفل في الرابعة كتب اللازمة",
+   body:{en:`<p>In 1928 a four-year-old boy in Moscow made up a little rhyme of four wishes. The children's poet Korney Chukovsky put it in his book about how children talk, «От двух до пяти́» (From two to five). Decades later the poet Lev Oshanin saw it on a poster and built a song around it, with music by Arkady Ostrovsky.</p>
+<p>Tamara Miansarova made it famous in 1962–63. It is a Soviet children's song against war, and it still sounds like the wish older Russians often say: «лишь бы не́ было войны́», “as long as there's no war”.</p>`,
+         ar:`<p>في عام 1928 ألّف طفل في الرابعة من عمره في موسكو أبياتًا صغيرة من أربع أمنيات. وضعها شاعر الأطفال كورني تشوكوفسكي في كتابه عن كلام الأطفال «От двух до пяти́» (من سنتين إلى خمس). وبعد عقود رآها الشاعر ليف أوشانين على ملصق فبنى حولها أغنية، ولحّنها أركادي أوستروفسكي.</p>
+<p>جعلتها تمارا ميانساروفا مشهورة في 1962–1963. إنها أغنية أطفال سوفيتية ضد الحرب، وما زالت تشبه الأمنية التي يردّدها كبار السنّ في روسيا: «лишь бы не́ было войны́»، أي «المهم ألّا تكون حرب».</p>`}}
+ ],
+ lessons:[
+  {en:"Four wishes", ar:"أربع أمنيات",
+   body:{en:`<ul><li>{пусть} = let, may: it turns a sentence into a wish. {Пусть бу́дет мир!} = Let there be peace!</li>
+<li>{бу́дет} = will be. Learn {пусть бу́дет} whole.</li>
+<li>{всегда́} = always: {Ма́ма всегда́ до́ма.}</li>
+<li>{мир} means both peace and the world.</li></ul>`,
+         ar:`<ul><li>{пусть} = لِيَكُن، عسى: تجعل الجملة أمنية. {Пусть бу́дет мир!} = ليكن السلام!</li>
+<li>{бу́дет} = سيكون. احفظ⟦ي|⟧ {пусть бу́дет} كاملة.</li>
+<li>{всегда́} = دائمًا: {Ма́ма всегда́ до́ма.} أمي دائمًا في البيت.</li>
+<li>{мир} تعني السلام والعالم معًا.</li></ul>`},
+   bridge:{en:`{пусть} works like the Arabic <ar>لِـ</ar> of wishing: <ar>لِتَكُنِ الشمسُ دائمًا</ar>. Both put the wish at the front.`,
+           ar:`{пусть} تعمل مثل لام الأمر في العربية: <ar>لِتَكُنِ الشمسُ دائمًا</ar>. وكلتاهما تضع الأمنية في أول الجملة.`},
+   words:["пусть","бу́дет","всегда́","со́лнце","не́бо","ма́ма","мир"],
+   phrases:["Пусть всегда́ бу́дет со́лнце!","Пусть бу́дет мир!","Ма́ма всегда́ до́ма."]}
+ ]},
+{id:"lozhka", kind:"poem", ru:"Э́то — ло́жка", by:"Де́тский сти́шок", en:"This is a spoon", ar:"هذه ملعقة",
+ ps:["no-is","v-prep"],
+ notes:[
+  {id:"before", en:"Before you read", ar:"قبل أن تقرأ",
+   body:{en:`<p>A tiny rhyme for feeding small children. It names what is on the table, one thing at a time: a spoon, a cup, and the porridge in the cup.</p>
+<p>Say it aloud and point at each thing as you name it.</p>`,
+         ar:`<p>أنشودة صغيرة تُقال عند إطعام الأطفال. تسمّي ما على المائدة شيئًا فشيئًا: ملعقة، وفنجان، والعصيدة في الفنجان.</p>
+<p>⟦قوليها|قلها⟧ بصوت عالٍ و⟦أشيري|أشر⟧ إلى كل شيء وأنت ⟦تسمّينه|تسمّيه⟧.</p>`}}
+ ],
+ lessons:[
+  {en:"On the table", ar:"على المائدة",
+   body:{en:`<ul><li>{э́то} + a thing = this is…: {Э́то ло́жка.} No “is”, no “a”.</li>
+<li>{ча́шка → в ча́шке} = in the cup: the {-а} turns into {-е}.</li>
+<li>{ка́ша} is porridge, a daily food. {ка́шка} is the same word said fondly, to a child.</li>
+<li>{гре́чневая ка́ша} = buckwheat porridge, a Russian favourite.</li></ul>`,
+         ar:`<ul><li>{э́то} + شيء = هذا / هذه: {Э́то ло́жка.} هذه ملعقة. بلا فعل «يكون»، كالجملة الاسمية.</li>
+<li>{ча́шка → в ча́шке} = في الفنجان: تتحوّل {-а} إلى {-е}.</li>
+<li>{ка́ша} عصيدة، طعام يومي. و{ка́шка} هي الكلمة نفسها بلطف، عند مخاطبة طفل.</li>
+<li>{гре́чневая ка́ша} = عصيدة الحنطة السوداء، من الأكلات المحبوبة عند الروس.</li></ul>`},
+   words:["э́то","ло́жка","ча́шка","ка́ша","ка́шка","гре́чневая"],
+   phrases:["Э́то ло́жка, а э́то ча́шка.","В ча́шке гре́чневая ка́шка."]}
+ ]},
+{id:"yozhik", kind:"film", ru:"Ёжик в тума́не", by:"Ю́рий Норште́йн", en:"Hedgehog in the Fog", ar:"القنفذ في الضباب", year:1975,
+ ps:["v-prep","no-is","ya-form"],
+ notes:[
+  {id:"before", en:"Before you watch", ar:"قبل المشاهدة",
+   body:{en:`<p>A cartoon of about ten minutes, and the gentlest Russian on film. Every evening {Ёжик} goes to see his friend {Медвежо́нок}. They drink tea from a samovar and count the stars. Tonight he carries raspberry jam in a little bundle, and on the way he sees a white horse in the fog. He goes in to see what it's like there.</p>
+<p>Few words, long silences. Watch it in the evening, with the lights off.</p>`,
+         ar:`<p>فيلم رسوم متحرّكة مدّته نحو عشر دقائق، وفيه ألطف روسية على الشاشة. كل مساء يذهب {Ёжик} إلى صديقه {Медвежо́нок}، فيشربان الشاي من السماور ويعدّان النجوم. والليلة يحمل مربّى التوت في صُرّة صغيرة، وفي الطريق يرى حصانًا أبيض في الضباب، فيدخل ليعرف كيف الحال هناك.</p>
+<p>كلمات قليلة وصمت طويل. ⟦شاهديه|شاهده⟧ في المساء، والأنوار مطفأة.</p>`}},
+  {id:"listen", en:"Catch these by ear", ar:"⟦التقطيها|التقطها⟧ بالسمع",
+   body:{en:`<p>{ёжик}, {медвежо́нок}, {ло́шадь}, {тума́н}, {звёзды}. And a small sentence said very calmly: {Я в реке́.}</p>`,
+         ar:`<p>{ёжик} و{медвежо́нок} و{ло́шадь} و{тума́н} و{звёзды}. وجملة صغيرة تُقال بهدوء شديد: {Я в реке́.}</p>`}}
+ ],
+ lessons:[
+  {en:"Into the fog", ar:"إلى الضباب",
+   body:{en:`<ul><li>{ёжик} is a little {ёж}, a hedgehog. {медвежо́нок} is a little {медве́дь}, a bear.</li>
+<li>{тума́н} is fog: {в тума́не}, in the fog.</li>
+<li>{идти́ в го́сти} = to go and visit someone. Learn it whole.</li></ul>`,
+         ar:`<ul><li>{ёжик} تصغير {ёж}، القنفذ. و{медвежо́нок} صغير {медве́дь}، الدبّ.</li>
+<li>{тума́н} الضباب، و{в тума́не} في الضباب.</li>
+<li>{идти́ в го́сти} = أن يذهب في زيارة. احفظ⟦ي|⟧ها كاملة.</li></ul>`},
+   words:["ёжик","медвежо́нок","тума́н","ло́шадь","бе́лый","река́"],
+   phrases:["Ёжик идёт в го́сти.","Ло́шадь в тума́не.","Я в реке́."]},
+  {en:"Tea, jam and stars", ar:"شاي ومربّى ونجوم",
+   body:{en:`<ul><li>{варе́нье} is jam with whole berries, eaten with a spoon beside the tea.</li>
+<li>{соба́ка} is a dog. Every {соба́ка} is “she” in Russian, whatever its name.</li>
+<li>{Мы счита́ем звёзды.} = We're counting the stars.</li></ul>`,
+         ar:`<ul><li>{варе́нье} مربّى بحبّات التوت الكاملة، يؤكل بالملعقة مع الشاي.</li>
+<li>{соба́ка} كلب، وهي كلمة مؤنّثة بالروسية مهما كان اسمه.</li>
+<li>{Мы счита́ем звёзды.} = نعدّ النجوم.</li></ul>`},
+   words:["звезда́","варе́нье","чай","соба́ка","друг","ночь"],
+   phrases:["Ёжик и медвежо́нок пьют чай.","Мы счита́ем звёзды.","Соба́ка — то́же друг."]}
+ ]},
+{id:"kofevino", ru:"Кофеви́но", by:"Земфи́ра", en:"Coffee-wine", ar:"قهوة-نبيذ", year:2013,
+ video:"YYGFmctvy0o",
+ ps:["nravitsya","acc-masc:pron","ya-form","chunks"],
+ notes:[
+  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
+   body:{en:`<p>From the same 2013 album as «Жить в твое́й голове́». The chorus is almost only two words, {ко́фе} and {вино́}, over and over, so this is the easiest song to start with.</p>
+<p>It's about not being able to choose and wanting to be let go, while still caring what one person thinks. On the first listen, just count how many times you hear {ко́фе} and {вино́}.</p>`,
+         ar:`<p>من ألبوم 2013 نفسه الذي فيه «Жить в твое́й голове́». اللازمة تكاد تكون كلمتين فقط، {ко́фе} و{вино́}، تتكرّران مرة بعد مرة، لذلك هذه أسهل أغنية للبداية.</p>
+<p>الأغنية عن العجز عن الاختيار والرغبة في التحرّر، مع الاهتمام برأي شخص واحد. في الاستماع الأول ⟦عُدّي|عُدّ⟧ فقط كم مرة تسمع⟦ين|⟧ {ко́фе} و{вино́}.</p>`}},
+  {id:"who", en:"Who is Zemfira", ar:"من هي زيمفيرا",
+   body:{en:`<p>Zemfira Ramazanova comes from Ufa and broke through in the late 1990s. She writes, arranges and produces her own music, and she is one of the most influential voices in Russian-language rock.</p>`,
+         ar:`<p>زيمفيرا رامازانوفا من مدينة أوفا، واشتهرت في أواخر التسعينيات. تكتب موسيقاها وتوزّعها وتنتجها بنفسها، وهي من أكثر الأصوات تأثيرًا في موسيقى الروك باللغة الروسية.</p>`}},
+  {id:"kino", en:"«Кино́» in the song", ar:"«Кино́» في الأغنية",
+   body:{en:`<p>{кино́} means the movies, but the song also names «Кино́», the band of Viktor Tsoi, the biggest name in Soviet rock of the 1980s. Coffee, wine and Kino: a whole mood in three words.</p>`,
+         ar:`<p>{кино́} تعني السينما، لكن الأغنية تذكر أيضًا «Кино́»، فرقة فيكتور تسوي، أشهر اسم في الروك السوفيتي في الثمانينيات. قهوة ونبيذ و«كينو»: مزاج كامل في ثلاث كلمات.</p>`}}
+ ],
+ lessons:[
+  {en:"Coffee, wine, the movies", ar:"القهوة والنبيذ والسينما",
+   body:{en:`<p>Most words here you can almost guess:</p>
+<ul><li>{ко́фе} came to Russian through Dutch and Turkish from Arabic <ar>قهوة</ar>. It's a “he” word: {мой ко́фе}.</li>
+<li>{вино́}, {кино́}, {окно́}: words ending in {-о} are “it” words.</li>
+<li>{и́ли} = or: {Ко́фе и́ли вино́?} A question needs only a rising voice.</li>
+<li>{темно́} = it's dark, like {хо́лодно}, it's cold. {Ве́чером темно́.}</li></ul>`,
+         ar:`<p>معظم الكلمات هنا تكاد⟦ين|⟧ تخمّن⟦ين|⟧ها:</p>
+<ul><li>{ко́фе} دخلت الروسية عبر الهولندية والتركية من العربية <ar>قهوة</ar>. وهي مذكّرة: {мой ко́фе}.</li>
+<li>{вино́}، {кино́}، {окно́}: الكلمات المنتهية بـ {-о} محايدة.</li>
+<li>{и́ли} = أو / أم: {Ко́фе и́ли вино́?} قهوة أم نبيذ؟ السؤال يحتاج فقط إلى رفع الصوت.</li>
+<li>{темно́} = الجو مظلم، مثل {хо́лодно} الجو بارد. {Ве́чером темно́.} المساء مظلم.</li></ul>`},
+   words:["ко́фе","вино́","кино́","и́ли","окно́","темно́","о́чень"],
+   phrases:["Ко́фе и́ли вино́?","Я хочу́ ко́фе.","Я люблю́ кино́.","Ве́чером темно́."]},
+  {en:"Let me go, hug me", ar:"اتركيني، عانقيني",
+   body:{en:`<ul><li>{отпусти́ меня́} = let me go, {обними́ меня́} = hug me. Asking a friend to do something often ends in {-и}. Learn these two whole.</li>
+<li>{меня́} is “me” as the object, the twin of {тебя́}.</li>
+<li>{мне всё равно́} = it's all the same to me, I don't mind. It's built like {мне хо́лодно}: “to me” + a state. The chorus turns it around: {мне не всё равно́}, I do care.</li>
+<li>{ду́маешь} = you think: the ты-ending {-ешь}, as in {живёшь}. {Что ты ду́маешь?}</li></ul>`,
+         ar:`<ul><li>{отпусти́ меня́} = اتركيني، {обними́ меня́} = عانقيني. الطلب من صديق ينتهي غالبًا بـ {-и}. احفظ⟦ي|⟧ هاتين كاملتين.</li>
+<li>{меня́} هي «ـني» مفعولًا به، توأم {тебя́}.</li>
+<li>{мне всё равно́} = سيّان عندي، لا يهمّني. مبنية مثل {мне хо́лодно}: «لي» + حالة. واللازمة تقلبها: {мне не всё равно́} يهمّني.</li>
+<li>{ду́маешь} = تفكّرين / تظنّين: نهاية «أنت» {-ешь} كما في {живёшь}. {Что ты ду́маешь?} ماذا تظنّين؟</li></ul>`},
+   bridge:{en:`{Мне не всё равно́} is <ar>يهمّني</ar>: “it matters to me”, with “me” in the to-whom form, exactly like Arabic.`,
+           ar:`{Мне не всё равно́} هي <ar>يهمّني</ar>: الأمر يعنيني، و«أنا» في صيغة «لِمَن»، تمامًا كما في العربية.`},
+   words:["меня́","отпусти́","обними́","всё равно́","ду́маю","что","пожа́луйста"],
+   phrases:["Мне всё равно́.","Мне не всё равно́.","Что ты ду́маешь?","Обними́ меня́."]}
+ ]},
+{id:"pmml", ru:"П.М.М.Л.", by:"Земфи́ра", en:"Forgive me, my love", ar:"سامحني يا حبّي", year:2000,
+ ps:["acc-masc:pron","moy-tvoy"],
+ notes:[
+  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
+   body:{en:`<p>The title is four first letters, and the chorus spells them out: {прости́ меня́, моя́ любо́вь}. You know every one of these words already, or nearly.</p>
+<p>Around it there's a sea: waves, wind, wet clothes, two people drifting apart. On the first listen, wait for {прости́}.</p>`,
+         ar:`<p>العنوان أربعة حروف أولى، واللازمة تكشفها: {прости́ меня́, моя́ любо́вь}، سامحني يا حبّي. ⟦تعرفين|تعرف⟧ هذه الكلمات كلها تقريبًا.</p>
+<p>وحولها بحر: أمواج وريح وثياب مبلّلة وشخصان يتباعدان. في الاستماع الأول ⟦انتظري|انتظر⟧ {прости́}.</p>`}}
+ ],
+ lessons:[
+  {en:"Forgive me", ar:"سامحيني",
+   body:{en:`<ul><li>{прости́} = forgive, to a friend. To someone you call {вы}: {прости́те}.</li>
+<li>{меня́} is “me”: {Прости́ меня́!}, {Ты меня́ лю́бишь?}</li>
+<li>{волна́} is a wave, {во́лны} waves.</li></ul>`,
+         ar:`<ul><li>{прости́} = سامحيني / سامحني، لصديقة أو صديق. ولمن تخاطبه بـ {вы}: {прости́те}.</li>
+<li>{меня́} هي ضمير المفعول «ـني»: {Прости́ меня́!} و{Ты меня́ лю́бишь?}</li>
+<li>{волна́} موجة، و{во́лны} أمواج.</li></ul>`},
+   words:["прости́","меня́","любо́вь","мо́ре","волна́"],
+   phrases:["Прости́ меня́!","Ты меня́ лю́бишь?","Я ви́жу мо́ре и во́лны."]}
+ ]},
+{id:"khochesh", ru:"Хо́чешь?", by:"Земфи́ра", en:"Do you want…?", ar:"هل تريدين…؟", year:2000,
+ video:"xpJ_fYyAeYk",
+ lyrics:"https://lyricstranslate.com/en/%D1%85%D0%BE%D1%87%D0%B5%D1%88%D1%8C-khochesh-do-you-want.html-0",
+ ps:["ya-form","ya-form:inf","no-is"],
+ notes:[
+  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
+   body:{en:`<p>One of Zemfira's best-known songs, from 2000. Almost every line is an offer that starts with the same word, {хо́чешь}: do you want…? Some offers are tender, some are wild.</p>
+<p>On the first listen, catch {хо́чешь} each time, and two things: {со́лнце} (the sun) and {ла́мпа} (a lamp).</p>`,
+         ar:`<p>من أشهر أغاني زيمفيرا، من عام 2000. كل سطر تقريبًا عرض يبدأ بالكلمة نفسها، {хо́чешь}: هل تريدين…؟ بعض العروض رقيق وبعضها جامح.</p>
+<p>في الاستماع الأول التقط⟦ي|⟧ {хо́чешь} كل مرة، وشيئين: {со́лнце} (الشمس) و{ла́мпа} (المصباح).</p>`}},
+  {id:"who", en:"Who is Zemfira", ar:"من هي زيمفيرا",
+   body:{en:`<p>Zemfira Ramazanova comes from Ufa and broke through in the late 1990s. She writes, arranges and produces her own music, and she is one of the most influential voices in Russian-language rock.</p>`,
+         ar:`<p>زيمفيرا رامازانوفا من مدينة أوفا، واشتهرت في أواخر التسعينيات. تكتب موسيقاها وتوزّعها وتنتجها بنفسها، وهي من أكثر الأصوات تأثيرًا في موسيقى الروك باللغة الروسية.</p>`}}
+ ],
+ lessons:[
+  {en:"Do you want…?", ar:"هل تريدين…؟",
+   body:{en:`<ul><li>{хочу́ → хо́чешь}: “want” is irregular, worth knowing by heart: {хочу́, хо́чешь, хо́чет, хоти́м, хоти́те, хотя́т}.</li>
+<li>A question needs no extra word, only a rising voice on the key word: {Хо́чешь ко́фе?}</li>
+<li>{вме́сто} = instead of: {чай вме́сто ко́фе}.</li>
+<li>{око́шко} is a small, dear {окно́}: {-шко} makes things small and warm.</li>
+<li>{живи́} = live! Asking a friend ends in {-и}, like {обними́} in «Кофеви́но».</li></ul>`,
+         ar:`<ul><li>{хочу́ ← хо́чешь}: فعل «يريد» شاذّ، يستحق الحفظ: {хочу́, хо́чешь, хо́чет, хоти́м, хоти́те, хотя́т}.</li>
+<li>السؤال لا يحتاج إلى كلمة إضافية، فقط رفع الصوت على الكلمة المهمّة: {Хо́чешь ко́фе?} هل تريدين قهوة؟</li>
+<li>{вме́сто} = بدلًا من: {чай вме́сто ко́фе} شاي بدل القهوة.</li>
+<li>{око́шко} نافذة صغيرة عزيزة من {окно́}: {-шко} تصغّر الشيء وتحبّبه.</li>
+<li>{живи́} = عيشي! الطلب من صديق ينتهي بـ {-и}، مثل {обними́} في «Кофеви́но».</li></ul>`},
+   bridge:{en:`{око́шко} works like the Arabic diminutive: <ar>كتاب ← كُتيّب</ar>, <ar>بيت ← بُيَيت</ar>. Arabic changes the inside of the word; Russian adds an ending.`,
+           ar:`{око́шко} مثل التصغير في العربية: <ar>كتاب ← كُتيّب</ar>، <ar>بيت ← بُيَيت</ar>. العربية تغيّر داخل الكلمة، والروسية تضيف نهاية.`},
+   words:["хо́чешь","хочу́","со́лнце","ла́мпа","вме́сто","око́шко","живи́","сосе́д"],
+   phrases:["Хо́чешь ко́фе?","Ты хо́чешь спать?","Хо́чешь чай вме́сто ко́фе?","Я ви́жу со́лнце.","Где ла́мпа?","Сосе́ди спят."]},
+  {en:"Sweet oranges, long stories", ar:"برتقال حلو وقصص طويلة",
+   body:{en:`<ul><li>One and many: {апельси́н → апельси́ны}, {расска́з → расска́зы}, {пе́сня → пе́сни}.</li>
+<li>The describing word changes with them: {сла́дкий апельси́н}, {сла́дкие апельси́ны}; {дли́нный расска́з}, {дли́нные расска́зы}; {но́вая пе́сня}, {но́вые пе́сни}.</li>
+<li>In the song you hear {сла́дких} and {дли́нных}. They are the same words, {сла́дкий} and {дли́нный}: catch them by how they start.</li></ul>`,
+         ar:`<ul><li>المفرد والجمع: {апельси́н ← апельси́ны}، {расска́з ← расска́зы}، {пе́сня ← пе́сни}.</li>
+<li>والصفة تتغيّر معها: {сла́дкий апельси́н} و{сла́дкие апельси́ны}؛ {дли́нный расска́з} و{дли́нные расска́зы}؛ {но́вая пе́сня} و{но́вые пе́сни}.</li>
+<li>في الأغنية تسمع⟦ين|⟧ {сла́дких} و{дли́нных}. إنهما الكلمتان نفسهما، {сла́дкий} و{дли́нный}: ⟦التقطيهما|التقطهما⟧ من بدايتهما.</li></ul>`},
+   bridge:{en:`Oranges carry the name of a faraway place. {апельси́н} came through Dutch and means “apple from China”; Arabic <ar>برتقال</ar> comes from Portugal.`,
+           ar:`يحمل البرتقال اسم بلد بعيد: {апельси́н} جاءت عبر الهولندية ومعناها «تفاحة من الصين»، و<ar>برتقال</ar> بالعربية من اسم البرتغال.`},
+   words:["апельси́н","сла́дкий","расска́з","дли́нный","пе́сня","му́зыка","но́вый"],
+   phrases:["Хо́чешь сла́дкий апельси́н?","Я люблю́ сла́дкие апельси́ны.","Э́то дли́нный расска́з.","Я люблю́ дли́нные расска́зы.","Хо́чешь но́вые пе́сни?","В голове́ му́зыка."]},
+  {en:"The sea and all the stars", ar:"البحر وكلّ النجوم",
+   body:{en:`<ul><li>{звезда́ → звёзды}: one star, many stars. The stress moves and {е} becomes {ё}. {все} = all: {все звёзды}.</li>
+<li>{огро́мный} is more than {большо́й}: huge. {любо́вь} is a she-word, so {огро́мная любо́вь}.</li>
+<li>{спать} = to sleep. It stays as it is after {хочу́}: {Я хочу́ спать.}</li>
+<li>{то́же} = too. It comes before the verb: {Я то́же хочу́ спать.}</li></ul>`,
+         ar:`<ul><li>{звезда́ ← звёзды}: نجمة ونجوم. ينتقل النبر وتصير {е} حرف {ё}. و{все} = كلّ: {все звёзды}.</li>
+<li>{огро́мный} أكثر من {большо́й}: ضخم. و{любо́вь} كلمة مؤنثة، لذلك {огро́мная любо́вь}.</li>
+<li>{спать} = أن ينام. تبقى كما هي بعد {хочу́}: {Я хочу́ спать.}</li>
+<li>{то́же} = أيضًا. تأتي قبل الفعل: {Я то́же хочу́ спать.}</li></ul>`},
+   words:["мо́ре","рай","все звёзды","огро́мный","любо́вь","голова́","спать","то́же"],
+   phrases:["Мо́ре — э́то рай.","Хо́чешь мо́ре и все звёзды?","Я ви́жу все звёзды.","Э́то огро́мная любо́вь.","Я то́же хочу́ спать."]}
+ ]},
+{id:"dogonyat", ru:"Нас не дого́нят", by:"«Тату́»", en:"They won't catch us", ar:"لن يلحقوا بنا", year:2001,
+ ps:["v-prep","chunks"],
+ notes:[
+  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
+   body:{en:`<p>Three words, shouted again and again: {нас не дого́нят}. Two girls in love run away from everyone who won't accept them, through the night, past the lights of an airport, into the clouds.</p>
+<p>The pictures in between are short and simple: {ночь}, {не́бо}, {огни́}, {то́лько}.</p>`,
+         ar:`<p>ثلاث كلمات تُصرخ مرة بعد مرة: {нас не дого́нят}. فتاتان عاشقتان تهربان من كل من لا يقبل بهما، عبر الليل، بمحاذاة أضواء مطار، إلى الغيوم.</p>
+<p>والصور بينها قصيرة وبسيطة: {ночь} و{не́бо} و{огни́} و{то́лько}.</p>`}},
+  {id:"story", en:"The story and the singers", ar:"القصة والمغنّيتان",
+   body:{en:`<p>The love story was a producer's invention: Lena Katina and Yulia Volkova weren't a couple. Yet for a generation of girls it was the first song in Russian about them.</p>
+<p>Neither singer has spoken publicly about the war. Volkova has performed in occupied Crimea and in 2021 tried to run for parliament with the ruling party. The song has gone further than its singers.</p>`,
+         ar:`<p>كانت قصة الحبّ من اختراع المنتج: لم تكن لينا كاتينا ويوليا فولكوفا حبيبتين. ومع ذلك كانت لجيل من الفتيات أول أغنية بالروسية عنهنّ.</p>
+<p>لم تتحدّث أيّ منهما علنًا عن الحرب. وغنّت فولكوفا في القرم المحتلّة، وحاولت عام 2021 الترشّح للبرلمان مع الحزب الحاكم. لقد ذهبت الأغنية أبعد من مغنّيتيها.</p>`}}
+ ],
+ lessons:[
+  {en:"Night, lights, clouds", ar:"ليل وأضواء وغيوم",
+   body:{en:`<ul><li>{Нас не дого́нят!} = They won't catch us! Nobody is named: Russian just says “won't catch”.</li>
+<li>{Нас дво́е.} = There are two of us. {То́лько ты и я.} = Only you and I.</li>
+<li>{о́блако} is a cloud, {облака́} clouds.</li></ul>`,
+         ar:`<ul><li>{Нас не дого́нят!} = لن يلحقوا بنا! ولا يُذكر من هم: تكتفي الروسية بالفعل.</li>
+<li>{Нас дво́е.} = نحن اثنان. و{То́лько ты и я.} = أنت وأنا فقط.</li>
+<li>{о́блако} غيمة، و{облака́} غيوم.</li></ul>`},
+   words:["то́лько","ночь","но́чью","не́бо","о́блако","огни́","звезда́"],
+   phrases:["Нас не дого́нят!","Нас дво́е.","То́лько ты и я.","Но́чью в не́бе облака́ и звёзды."]}
+ ]},
+{id:"dusha", ru:"Мое́й душе́ поко́я нет", by:"Али́са Фре́йндлих", en:"My soul has no peace", ar:"روحي لا تعرف السكينة", year:1977,
+ ps:["ya-form:inf","ya-form","u-menya:net"],
+ notes:[
+  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
+   body:{en:`<p>The main song of «Служе́бный рома́н», sung by the actress who plays the boss. Someone can't sleep and waits all day for {кого́-то}, someone, and doesn't even know who.</p>
+<p>It's slow and every word is clear. Count how many times you hear {кого́-то}.</p>`,
+         ar:`<p>الأغنية الرئيسية في «Служе́бный рома́н»، تغنّيها الممثلة التي تؤدّي دور المديرة. شخص لا ينام، وينتظر طوال اليوم {кого́-то}، أحدًا ما، ولا يعرف حتى من هو.</p>
+<p>الأغنية بطيئة وكل كلمة واضحة. ⟦عُدّي|عُدّ⟧ كم مرة ⟦تسمعين|تسمع⟧ {кого́-то}.</p>`}}
+ ],
+ lessons:[
+  {en:"Waiting for someone", ar:"في انتظار أحد ما",
+   body:{en:`<ul><li>{кого́-то} = someone, when you see, love or wait for them: {Я кого́-то жду.} г sounds like в.</li>
+<li>{поко́й} is peace, calm. {поко́я нет}: there is none.</li>
+<li>{найти́} = to find. Useful every morning: {Я не могу́ найти́ ключ.}</li></ul>`,
+         ar:`<ul><li>{кого́-то} = أحدًا ما، حين تراه أو تحبّه أو تنتظره: {Я кого́-то жду.} وحرف г يُلفظ в.</li>
+<li>{поко́й} السكينة والهدوء. و{поко́я нет}: لا وجود لها.</li>
+<li>{найти́} = أن يجد. كلمة مفيدة كل صباح: {Я не могу́ найти́ ключ.}</li></ul>`},
+   words:["душа́","поко́й","кого́-то","жду","день","мир","могу́","найти́"],
+   phrases:["Я кого́-то жду.","Я не могу́ найти́ ключ.","Мое́й душе́ поко́я нет."]}
+ ]},
+{id:"milaya", ru:"Ми́лая моя́", by:"Ю́рий Ви́збор", en:"My dear", ar:"يا عزيزتي",
+ video:"jlvrx6PZSXw",
+ ps:["moy-tvoy","moy-tvoy:adj"],
+ notes:[
+  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
+   body:{en:`<p>The campfire song: many Russians can sing it with a guitar. It's slow, and every word is clear. The chorus calls a beloved woman {ми́лая моя́} and {со́лнышко лесно́е}, my little forest sun.</p>
+<p>Listen for {ми́лая}, {моя́} and {со́лнышко}.</p>`,
+         ar:`<p>أغنية نار المخيّم: كثير من الروس يستطيعون غناءها مع الغيتار. بطيئة، وكل كلمة فيها واضحة. اللازمة تنادي امرأة حبيبة {ми́лая моя́} و{со́лнышко лесно́е}: شُمَيستي في الغابة.</p>
+<p>استمع⟦ي|⟧ لـ {ми́лая} و{моя́} و{со́лнышко}.</p>`}},
+  {id:"who", en:"Who is Vizbor", ar:"من هو فيزبور",
+   body:{en:`<p>Yuri Vizbor (1934–1984) was a journalist, mountaineer and bard: one of the poets who sang their own poems with a guitar in the 1960s and 70s. Their songs spread on home tape recordings, outside the official radio.</p>`,
+         ar:`<p>يوري فيزبور (1934–1984) صحفي ومتسلّق جبال وشاعر مغنٍّ: من الشعراء الذين غنّوا قصائدهم مع الغيتار في الستينيات والسبعينيات. انتشرت أغانيهم على تسجيلات منزلية، بعيدًا عن الإذاعة الرسمية.</p>`}}
+ ],
+ lessons:[
+  {en:"My dear, my little sun", ar:"يا عزيزتي، يا شُمَيستي",
+   body:{en:`<ul><li>{ми́лый → ми́лая}: a describing word follows the word it describes: {ми́лый друг}, {ми́лая подру́га}.</li>
+<li>{со́лнышко} is a small, dear {со́лнце}: {-ышко}, like {-шко} in {око́шко}. Russians call someone they love {со́лнышко}.</li>
+<li>{лес} = forest; {лесно́й} = of the forest.</li></ul>`,
+         ar:`<ul><li>{ми́лый → ми́лая}: الصفة تتبع الموصوف: {ми́лый друг}، {ми́лая подру́га}.</li>
+<li>{со́лнышко} شمس صغيرة عزيزة من {со́лнце}: {-ышко} مثل {-шко} في {око́шко}. ينادي الروس من يحبّون {со́лнышко}.</li>
+<li>{лес} = غابة؛ {лесно́й} = من الغابة.</li></ul>`},
+   bridge:{en:`Arabic calls a loved one the moon, <ar>يا قمر</ar>; Russian calls her the sun, {со́лнышко}. And <ar>يا عمري</ar> sits close to {ми́лая моя́}.`,
+           ar:`العربية تنادي الحبيبة بالقمر: <ar>يا قمر</ar>؛ والروسية تناديها بالشمس: {со́лнышко}. و<ar>يا عمري</ar> قريبة من {ми́лая моя́}.`},
+   words:["ми́лая","ми́лый","со́лнышко","со́лнце","лес","подру́га"],
+   phrases:["Ты моя́ ми́лая подру́га.","Где ты, моё со́лнышко?","Я люблю́ лес."]}
+ ]},
+{id:"nevesta", ru:"Неве́ста", by:"Глюко́за", en:"Bride", ar:"عروس", year:2003,
+ ps:["moy-tvoy","chunks"],
+ notes:[
+  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
+   body:{en:`<p>A cartoon punk in boots decides to be your bride {вме́сто} somebody else. The chorus hammers one word, {вме́сто}, and then {твоя́ неве́ста}. Pure 2003: short, rude, impossible to get out of your head.</p>`,
+         ar:`<p>فتاة بانك من عالم الرسوم المتحرّكة تقرّر أن تكون عروسك {вме́сто}، أي بدلًا من أخرى. تكرّر اللازمة كلمة واحدة، {вме́сто}، ثم {твоя́ неве́ста}. إنه عام 2003 خالصًا: أغنية قصيرة ووقحة ولا تخرج من الرأس.</p>`}}
+ ],
+ lessons:[
+  {en:"Instead of her", ar:"بدلًا منها",
+   body:{en:`<ul><li>{вме́сто} = instead of: {вме́сто меня́}, instead of me.</li>
+<li>{че́стно} = honestly. {Че́стно?} is “really? no lying?”.</li>
+<li>{никогда́} goes with {не}: {Никогда́ не говори́ «никогда́»!}</li></ul>`,
+         ar:`<ul><li>{вме́сто} = بدلًا من: {вме́сто меня́} بدلًا منّي.</li>
+<li>{че́стно} = بصراحة. و{Че́стно?} تعني «حقًّا؟ بلا كذب؟».</li>
+<li>{никогда́} ترافقها {не}: {Никогда́ не говори́ «никогда́»!}</li></ul>`},
+   words:["неве́ста","вме́сто","че́стно","никогда́","твой","жени́х"],
+   phrases:["Я твоя́ неве́ста.","Че́стно?","Она́ здесь вме́сто меня́.","Никогда́ не говори́ «никогда́»!"]}
+ ]},
+{id:"vagon", ru:"Голубо́й ваго́н", by:"Влади́мир Шаи́нский", en:"The light-blue carriage", ar:"العربة الزرقاء", year:1974,
+ video:"gCTFXHJ0ro8",
+ ps:["ya-form","no-is","idu-edu"],
+ notes:[
+  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
+   body:{en:`<p>Crocodile Gena sings this at the end of the cartoon «Шапокля́к» (1974), riding a train with his friends. A light-blue carriage rolls on, and the days roll away behind it. Russians sing it at goodbyes and graduations.</p>
+<p>Listen for {голубо́й ваго́н} and for {ме́дленно}: slowly.</p>`,
+         ar:`<p>يغنّيها التمساح غينا في نهاية فيلم الرسوم المتحركة «Шапокля́к» (1974)، وهو يركب القطار مع أصدقائه. عربة زرقاء فاتحة تمضي، والأيام تمضي خلفها. يغنّيها الروس في الوداع وحفلات التخرّج.</p>
+<p>استمع⟦ي|⟧ لـ {голубо́й ваго́н} ولـ {ме́дленно}: ببطء.</p>`}},
+  {id:"blues", en:"Two blues", ar:"لونان أزرقان",
+   body:{en:`<p>Russian has two basic blues: {голубо́й}, the light blue of the sky, and {си́ний}, dark blue. For Russians they are two different colours, like red and pink in English, and studies found Russian speakers tell them apart faster than English speakers.</p>
+<p>Arabic has <ar>أزرق</ar> and <ar>سماوي</ar> too, but treats them as shades of one colour.</p>`,
+         ar:`<p>في الروسية لونان أزرقان أساسيان: {голубо́й} الأزرق الفاتح لون السماء، و{си́ний} الأزرق الغامق. هما عند الروس لونان مختلفان، مثل الأحمر والوردي، ووجدت دراسات أن الناطقين بالروسية يميّزون بينهما أسرع من الناطقين بالإنجليزية.</p>
+<p>في العربية أيضًا <ar>أزرق</ar> و<ar>سماوي</ar>، لكنهما درجتان للون واحد.</p>`}}
+ ],
+ lessons:[
+  {en:"The carriage rolls on", ar:"العربة تمضي",
+   body:{en:`<ul><li>{ваго́н} = a train carriage; {по́езд} = the whole train.</li>
+<li>{голубо́й} and {си́ний}: light blue and dark blue.</li>
+<li>{ме́дленно} = slowly: {-о} turns a describing word into “how”, like {отча́янно} in Zemfira's song.</li>
+<li>{е́дет} = is going (by transport): {По́езд е́дет.}</li></ul>`,
+         ar:`<ul><li>{ваго́н} = عربة القطار؛ {по́езд} = القطار كله.</li>
+<li>{голубо́й} و{си́ний}: الأزرق الفاتح والأزرق الغامق.</li>
+<li>{ме́дленно} = ببطء: {-о} تجعل الصفة حالًا، مثل {отча́янно} في أغنية زيمفيرا.</li>
+<li>{е́дет} = يسير (بمركبة): {По́езд е́дет.}</li></ul>`},
+   words:["ваго́н","по́езд","голубо́й","си́ний","ме́дленно"],
+   phrases:["Мой ваго́н голубо́й.","По́езд е́дет ме́дленно.","Э́то голубо́й и́ли си́ний?"]}
+ ]},
+{id:"medvedi", ru:"Пе́сенка о медве́дях", by:"А́ида Веди́щева", en:"The song about bears", ar:"أغنية الدببة", year:1967,
+ video:"eqhH-kbhbfE",
+ ps:["no-is","chunks:more"],
+ notes:[
+  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
+   body:{en:`<p>A gentle waltz from the comedy «Кавка́зская пле́нница» (1967). Somewhere at the end of the world, where it's always frosty, bears rub their backs against the Earth's axis, and that is why the Earth turns.</p>
+<p>Listen for {где́-то}, {всегда́} and {медве́ди}.</p>`,
+         ar:`<p>فالس رقيق من الكوميديا «Кавка́зская пле́нница» (1967). في مكانٍ ما في آخر الدنيا، حيث الصقيع دائمًا، تحكّ الدببة ظهورها بمحور الأرض، ولهذا تدور الأرض.</p>
+<p>استمع⟦ي|⟧ لـ {где́-то} و{всегда́} و{медве́ди}.</p>`}},
+  {id:"voice", en:"The voice behind the actress", ar:"الصوت خلف الممثلة",
+   body:{en:`<p>On screen the song is sung by the actress Natalya Varley, but the voice is Aida Vedishcheva's. The film's title nods to Pushkin's and Tolstoy's stories «Кавка́зский пле́нник», about a Russian officer held captive in the Caucasus; Tolstoy's is still read in Russian schools.</p>`,
+         ar:`<p>على الشاشة تغنّي الممثلة ناتاليا فارلي، لكن الصوت صوت آيدا فيديشيفا. وعنوان الفيلم يحيل إلى قصّتَي بوشكين وتولستوي «Кавка́зский пле́нник» عن ضابط روسي أسير في القوقاز، وقصة تولستوي ما زالت تُقرأ في المدارس الروسية.</p>`}}
+ ],
+ lessons:[
+  {en:"Somewhere it's always cold", ar:"في مكانٍ ما برد دائم",
+   body:{en:`<ul><li>{где́-то} = somewhere, {всегда́} = always: {Где́-то всегда́ хо́лодно.}</li>
+<li>{медве́дь → медве́ди} = bear, bears.</li>
+<li>{моро́з} = hard frost: {Сего́дня моро́з.} New Year presents come from {Дед Моро́з}, Grandfather Frost.</li></ul>`,
+         ar:`<ul><li>{где́-то} = في مكانٍ ما، {всегда́} = دائمًا: {Где́-то всегда́ хо́лодно.}</li>
+<li>{медве́дь → медве́ди} = دبّ، دببة.</li>
+<li>{моро́з} = صقيع شديد: {Сего́дня моро́з.} وهدايا رأس السنة يأتي بها {Дед Моро́з}، «جدّ الصقيع».</li></ul>`},
+   words:["медве́дь","медве́ди","где́-то","всегда́","моро́з"],
+   phrases:["Где́-то всегда́ хо́лодно.","Медве́ди спят.","Сего́дня моро́з."]}
+ ]},
+{id:"nautilus", ru:"Я хочу́ быть с тобо́й", by:"Наути́лус Помпи́лиус", en:"I want to be with you", ar:"أريد أن أكون معك", year:1987,
+ ps:["ya-form:inf","with"],
+ notes:[
+  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
+   body:{en:`<p>One plain sentence, sung like a spell: {я хочу́ быть с тобо́й}. The verses are dark, full of broken glass and a love that can't be left behind. The chorus is the easy part, and the whole hall always sings it.</p>`,
+         ar:`<p>جملة واحدة بسيطة تُغنّى كأنها تعويذة: {я хочу́ быть с тобо́й}. المقاطع قاتمة، فيها زجاج مكسور وحبّ لا فكاك منه. أما اللازمة فهي الجزء السهل، والقاعة كلها تغنّيها دائمًا.</p>`}},
+  {id:"who", en:"The band", ar:"الفرقة",
+   body:{en:`<p>Nautilus Pompilius came from Sverdlovsk, now Yekaterinburg, and became one of the great bands of perestroika. Vyacheslav Butusov sang and wrote the music; the poet Ilya Kormiltsev wrote most of the words. In 2014 Butusov joined an antiwar appeal; after February 2022 he moved away from that side.</p>`,
+         ar:`<p>جاءت فرقة ناوتيلوس بومبيليوس من سفيردلوفسك، يكاترينبورغ اليوم، وصارت من أكبر فرق زمن البيريسترويكا. كان فياتشيسلاف بوتوسوف يغنّي ويلحّن، وكتب الشاعر إيليا كورميلتسيف معظم الكلمات. في عام 2014 شارك بوتوسوف في نداء ضد الحرب، وبعد فبراير 2022 ابتعد عن هذا الموقف.</p>`}}
+ ],
+ lessons:[
+  {en:"To be with you", ar:"أن أكون معك",
+   body:{en:`<ul><li>{быть} = to be. There's no “is” in the present, but after {хочу́} you need it: {Я хочу́ быть до́ма.}</li>
+<li>{с тобо́й} = with you.</li>
+<li>{бе́лый} is white, {наде́жда} is hope: both are in the song.</li></ul>`,
+         ar:`<ul><li>{быть} = أن يكون. لا فعل «يكون» في المضارع، لكن بعد {хочу́} لا بدّ منه: {Я хочу́ быть до́ма.}</li>
+<li>{с тобо́й} = معك.</li>
+<li>{бе́лый} أبيض، و{наде́жда} أمل: وكلتاهما في الأغنية.</li></ul>`},
+   bridge:{en:`Arabic does the same: <ar>أنا في البيت</ar> has no verb, but <ar>أريد أن أكون في البيت</ar> does.`,
+           ar:`العربية تفعل الشيء نفسه: <ar>أنا في البيت</ar> بلا فعل، لكن <ar>أريد أن أكون في البيت</ar> بفعل.`},
+   words:["быть","хочу́","ко́мната","бе́лый","огни́","наде́жда","любо́вь"],
+   phrases:["Я хочу́ быть с тобо́й.","Я хочу́ быть до́ма.","В ко́мнате бе́лая дверь."]}
+ ]},
+{id:"osen", ru:"Что тако́е о́сень", by:"ДДТ", en:"What is autumn", ar:"ما الخريف", year:1991,
+ video:"7VtUM8jsFSQ",
+ ps:["no-is","chunks:more"],
+ notes:[
+  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
+   body:{en:`<p>One of the best-loved Russian rock songs. The singer keeps asking {Что тако́е о́сень?} and answers with pictures, each built like {Э́то не́бо.}: no verb, just like the Arabic nominal sentence.</p>
+<p>On the first listen, catch {о́сень}, {э́то} and {не́бо}.</p>`,
+         ar:`<p>من أحبّ أغاني الروك الروسية. المغنّي يسأل مرة بعد مرة {Что тако́е о́сень?} ويجيب بصور، كل منها مبني مثل {Э́то не́бо.}: بلا فعل، مثل الجملة الاسمية تمامًا.</p>
+<p>في الاستماع الأول التقط⟦ي|⟧ {о́сень} و{э́то} و{не́бо}.</p>`}},
+  {id:"who", en:"Who are DDT", ar:"من هي فرقة «ДДТ»",
+   body:{en:`<p>DDT is a rock band from Ufa, Zemfira's home city, led by Yuri Shevchuk since 1980. Shevchuk is known for speaking his mind: in 2022 he was fined after speaking against the war in Ukraine at a concert.</p>`,
+         ar:`<p>«ДДТ» فرقة روك من أوفا، مدينة زيمفيرا، يقودها يوري شيفتشوك منذ 1980. شيفتشوك معروف بصراحته: في 2022 فُرضت عليه غرامة بعد أن تكلّم ضد الحرب في أوكرانيا في حفلة.</p>`}}
+ ],
+ lessons:[
+  {en:"What is…? It's…", ar:"ما هو…؟ هو…",
+   body:{en:`<ul><li>{Что тако́е…?} = What is…? It asks what something is, or what a word means: {Что тако́е «рейс»?}</li>
+<li>The answer needs no verb: {О́сень — э́то дождь.} The dash stands where English says “is”.</li>
+<li>{о́сень → о́сенью} = in autumn, with no {в}: {О́сенью хо́лодно.}</li>
+<li>{дождь} = rain.</li></ul>`,
+         ar:`<ul><li>{Что тако́е…?} = ما هو…؟ تسأل عن الشيء أو عن معنى الكلمة: {Что тако́е «рейс»?}</li>
+<li>الجواب لا يحتاج إلى فعل: {О́сень — э́то дождь.} الشَّرطة مكان «هو».</li>
+<li>{о́сень → о́сенью} = في الخريف، بلا {в}: {О́сенью хо́лодно.}</li>
+<li>{дождь} = مطر.</li></ul>`},
+   bridge:{en:`The answer is a pure nominal sentence: <ar>الخريف هو المطر</ar>. Russian {э́то} plays the part of the Arabic <ar>هو</ar>.`,
+           ar:`الجواب جملة اسمية خالصة: <ar>الخريف هو المطر</ar>. و{э́то} الروسية تقوم بدور <ar>هو</ar>.`},
+   words:["что тако́е","о́сень","о́сенью","не́бо","дождь","э́то"],
+   phrases:["Что тако́е о́сень?","О́сень — э́то дождь.","О́сенью хо́лодно."]}
+ ]},
+{id:"zvezda", ru:"Звезда́ по и́мени Со́лнце", by:"Кино́", en:"A star called the Sun", ar:"نجمة اسمها الشمس", year:1989,
+ video:"NfM9eg7OAcw",
+ ps:["no-is","chunks"],
+ notes:[
+  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
+   body:{en:`<p>The title song of Kino's 1989 album. Viktor Tsoi sings slowly and very clearly, which makes Kino a favourite of Russian learners. The song looks down on a city and on a war that has gone on for two thousand years with no real reason: an antiwar picture.</p>
+<p>Listen for {звезда́}, {со́лнце} and {го́род}.</p>`,
+         ar:`<p>أغنية العنوان في ألبوم «كينو» لعام 1989. يغنّي فيكتور تسوي ببطء وبوضوح شديد، ولهذا يحبّ متعلّمو الروسية فرقة «كينو». الأغنية تنظر من فوق إلى مدينة وإلى حرب مستمرة منذ ألفي عام بلا سبب حقيقي: صورة ضد الحرب.</p>
+<p>استمع⟦ي|⟧ لـ {звезда́} و{со́лнце} و{го́род}.</p>`}},
+  {id:"who", en:"Who was Viktor Tsoi", ar:"من كان فيكتور تسوي",
+   body:{en:`<p>Viktor Tsoi (1962–1990), Korean-Russian, was the voice of the last Soviet generation. He died in a car crash at 28. In Moscow a wall on the Arbat is still covered with fans' messages: {Цой жив}, Tsoi lives. You already met the band's name in «Кофеви́но».</p>`,
+         ar:`<p>فيكتور تسوي (1962–1990)، روسي من أصل كوري، كان صوت آخر جيل سوفيتي. مات في حادث سيارة في الثامنة والعشرين. وفي موسكو ما زال جدار في شارع أربات مغطّى برسائل المعجبين: {Цой жив}، أي «تسوي حيّ». وقد ⟦صادفتِ|صادفتَ⟧ اسم الفرقة في «Кофеви́но».</p>`}}
+ ],
+ lessons:[
+  {en:"A star, a name, a war", ar:"نجمة، واسم، وحرب",
+   body:{en:`<ul><li>{звезда́} = star: {Со́лнце — э́то звезда́.}</li>
+<li>{по и́мени} = called, by the name of: {Кот по и́мени Ба́рсик.}</li>
+<li>{война́} = war, {мир} = peace: {Война́ — э́то пло́хо.}</li></ul>`,
+         ar:`<ul><li>{звезда́} = نجمة: {Со́лнце — э́то звезда́.}</li>
+<li>{по и́мени} = اسمه، يُدعى: {Кот по и́мени Ба́рсик.} قطّ اسمه بارسيك.</li>
+<li>{война́} = حرب، {мир} = سلام: {Война́ — э́то пло́хо.}</li></ul>`},
+   words:["звезда́","со́лнце","по и́мени","война́","мир","го́род"],
+   phrases:["Со́лнце — э́то звезда́.","Кот по и́мени Ба́рсик.","Война́ — э́то пло́хо."]}
+ ]},
+{id:"mne-nravitsya", ru:"Мне нра́вится", by:"А́лла Пугачёва", en:"I like it", ar:"يعجبني", year:1975,
+ video:"NHhFjFkJeYE",
+ ps:["nravitsya","nravitsya:state","ty-vy","with"],
+ pd:"Tsvetaeva died in 1941; written in 1915. The film sings most of the poem",
+ text:`Мне нра́вится, что вы больны́ не мной,
+Мне нра́вится, что я больна́ не ва́ми,
+Что никогда́ тяжёлый шар земно́й
+Не уплывёт под на́шими нога́ми.
+Мне нра́вится, что мо́жно быть смешно́й —
+Распу́щенной — и не игра́ть слова́ми,
+И не красне́ть уду́шливой волно́й,
+Слегка́ соприкосну́вшись рукава́ми.
+
+Мне нра́вится ещё, что вы при мне
+Споко́йно обнима́ете другу́ю,
+Не про́чите мне в а́довом огне́
+Горе́ть за то, что я не вас целу́ю.
+Что и́мя не́жное моё, мой не́жный, не
+Упомина́ете ни днём, ни но́чью — всу́е…
+Что никогда́ в церко́вной тишине́
+Не пропою́т над на́ми: аллилу́йя!
+
+Спаси́бо вам и се́рдцем и руко́й
+За то, что вы меня́ — не зна́я са́ми! —
+Так лю́бите: за мой ночно́й поко́й,
+За ре́дкость встреч зака́тными часа́ми,
+За на́ши не-гуля́нья под луно́й,
+За со́лнце, не у нас над голова́ми, —
+За то, что вы больны́ — увы́! — не мной,
+За то, что я больна́ — увы́! — не ва́ми!`,
+ notes:[
+  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
+   body:{en:`<p>From the New Year film «Иро́ния судьбы́» (1975), which Russian TV still shows every 31 December. The words are a poem Marina Tsvetaeva wrote in 1915, and almost every line starts with {мне нра́вится}: I like (it that)…</p>
+<p>The poem speaks to someone as {вы}, at a respectful distance. Listen for {мне нра́вится} and {вы}.</p>`,
+         ar:`<p>من فيلم رأس السنة «Иро́ния судьбы́» (1975)، الذي ما زال التلفزيون الروسي يعرضه كل 31 ديسمبر. الكلمات قصيدة كتبتها مارينا تسفيتايفا عام 1915، وكل سطر تقريبًا يبدأ بـ {мне нра́вится}: يعجبني (أنّ)…</p>
+<p>القصيدة تخاطب الشخص بـ {вы}، بمسافة من الاحترام. استمع⟦ي|⟧ لـ {мне нра́вится} و{вы}.</p>`}},
+  {id:"who", en:"Tsvetaeva and Pugacheva", ar:"تسفيتايفا وبوغاتشيفا",
+   body:{en:`<p>Marina Tsvetaeva (1892–1941) is one of the great Russian poets. She left Russia after the revolution and came back in 1939; her husband and daughter were arrested soon after. Alla Pugacheva, who sings the heroine's songs in the film, became the biggest pop star of the Soviet Union. In 2022 she asked to be named a “foreign agent” too, in solidarity with her husband, who had been labelled one for speaking against the war.</p>`,
+         ar:`<p>مارينا تسفيتايفا (1892–1941) من كبار الشعراء الروس. غادرت روسيا بعد الثورة وعادت عام 1939، واعتُقل زوجها وابنتها بعد عودتها بقليل. أمّا آلا بوغاتشيفا، التي تغنّي أغاني البطلة في الفيلم، فصارت أكبر نجمة بوب في الاتحاد السوفيتي. وفي 2022 طلبت أن تُصنَّف «عميلة أجنبية» هي أيضًا، تضامنًا مع زوجها الذي صُنّف كذلك لأنه عارض الحرب.</p>`}}
+ ],
+ lessons:[
+  {en:"I like that…", ar:"يعجبني أنّ…",
+   body:{en:`<ul><li>{мне нра́вится, что…} = I like (it) that…: {Мне нра́вится, что вы здесь.}</li>
+<li>To someone you call {вы}: {Вам нра́вится чай?}</li>
+<li>{пе́сня} = song: {Мне нра́вится э́та пе́сня.}</li></ul>`,
+         ar:`<ul><li>{мне нра́вится, что…} = يعجبني أنّ…: {Мне нра́вится, что вы здесь.}</li>
+<li>لمن ⟦تخاطبينه|تخاطبه⟧ بـ {вы}: {Вам нра́вится чай?}</li>
+<li>{пе́сня} = أغنية: {Мне нра́вится э́та пе́сня.}</li></ul>`},
+   bridge:{en:`Exactly <ar>يعجبني أنّ…</ar>: the thing does the pleasing, and the person who likes it is “to me”.`,
+           ar:`تمامًا مثل <ar>يعجبني أنّ…</ar>: الشيء هو الذي يُعجب، ومن يحبّه في صيغة «لي».`},
+   words:["нра́вится","вы","что","пе́сня","о́чень"],
+   phrases:["Мне нра́вится, что вы здесь.","Вам нра́вится чай?","Мне о́чень нра́вится э́та пе́сня."]},
+  {en:"Hand, heart and a heavy ball", ar:"اليد والقلب وكرة ثقيلة",
+   body:{en:`<ul><li>{наш} = our. It changes like {мой}: {наш дом}, {на́ша ма́ма}, {на́ше се́рдце}, {на́ши но́ги}.</li>
+<li>{шар} is a ball. The {тяжёлый шар} in the poem is the Earth itself, which will never float away from under our feet.</li>
+<li>In the song these words come with other endings: {нога́ми}, {руко́й}, {се́рдцем}, {голова́ми}. Catch them by how they start: {нога́}, {рука́}, {се́рдце}, {голова́}.</li></ul>`,
+         ar:`<ul><li>{наш} = ـنا. تتغيّر مثل {мой}: {наш дом} بيتنا، {на́ша ма́ма} أمّنا، {на́ше се́рдце} قلبنا، {на́ши но́ги} أقدامنا.</li>
+<li>{шар} كرة. و{тяжёлый шар} في القصيدة هي الأرض نفسها، التي لن تسبح أبدًا بعيدًا من تحت أقدامنا.</li>
+<li>في الأغنية تأتي هذه الكلمات بنهايات أخرى: {нога́ми}، {руко́й}، {се́рдцем}، {голова́ми}. ⟦التقطيها|التقطها⟧ من بدايتها: {нога́}، {рука́}، {се́рдце}، {голова́}.</li></ul>`},
+   bridge:{en:`To propose marriage in Russian is to offer “hand and heart”, {рука́ и се́рдце}. Arabic asks only for the hand: <ar>طلب يدها</ar>.`,
+           ar:`عرض الزواج بالروسية هو تقديم «اليد والقلب»: {рука́ и се́рдце}. والعربية تكتفي باليد: <ar>طلب يدها</ar>.`},
+   words:["наш","нога́","рука́","се́рдце","голова́","тяжёлый","шар"],
+   phrases:["Вот на́ши но́ги.","Э́то тяжёлый шар.","Вот моя́ рука́ и моё се́рдце."]},
+  {en:"My tender name", ar:"اسمي الرقيق",
+   body:{en:`<ul><li>{и́мя не́жное моё}: my tender name. Poems may put {моё} last; in everyday speech it is {моё не́жное и́мя}. {и́мя} ends in {-я} but goes with {моё}.</li>
+<li>{обнима́ть} → {я обнима́ю}, {вы обнима́ете}. {целова́ть} → {я целу́ю}, {вы целу́ете}: {-ова-} turns into {-у-}.</li>
+<li>{больна́} = ill, about a woman. About a man it is {бо́лен}; with {вы} it is {больны́}. In the poem it means lovesick: “ill, but not with me”.</li></ul>`,
+         ar:`<ul><li>{и́мя не́жное моё}: اسمي الرقيق. في الشعر قد تأتي {моё} في الآخر؛ وفي الكلام اليومي {моё не́жное и́мя}. {и́мя} تنتهي بـ {-я} لكنها تأتي مع {моё}.</li>
+<li>{обнима́ть} ← {я обнима́ю}، {вы обнима́ете}. {целова́ть} ← {я целу́ю}، {вы целу́ете}: تتحوّل {-ова-} إلى {-у-}.</li>
+<li>{больна́} = مريضة. وللرجل {бо́лен}، ومع {вы} تصير {больны́}. والمقصود في القصيدة مرض الحبّ: «مريض، لكن ليس بي».</li></ul>`},
+   bridge:{en:`{игра́ть слова́ми}, to play with words, is the same picture as Arabic <ar>التلاعب بالكلمات</ar>.`,
+           ar:`{игра́ть слова́ми} هي الصورة نفسها في العربية: <ar>التلاعب بالكلمات</ar>.`},
+   words:["и́мя","не́жный","сло́во","игра́ть слова́ми","обнима́ть","целова́ть","больна́"],
+   phrases:["И́мя не́жное моё.","Мне нра́вится игра́ть слова́ми.","Я обнима́ю и целу́ю ма́му.","Она́ больна́."]},
+  {en:"Day, night, silence", ar:"النهار والليل والهدوء",
+   body:{en:`<ul><li>{днём} = in the daytime, {но́чью} = at night. The poem says {ни днём, ни но́чью}: neither by day nor by night.</li>
+<li>{никогда́} = never. The verb still needs {не}: {Я никогда́ не сплю днём.}</li>
+<li>{тишина́} = silence. {аллилу́йя} is sung in church; here it belongs to a wedding that will never be.</li></ul>`,
+         ar:`<ul><li>{днём} = في النهار، {но́чью} = في الليل. وتقول القصيدة {ни днём, ни но́чью}: لا في النهار ولا في الليل.</li>
+<li>{никогда́} = أبدًا. ويبقى الفعل بحاجة إلى {не}: {Я никогда́ не сплю днём.} كما في «لا أنام أبدًا».</li>
+<li>{тишина́} = الهدوء. و{аллилу́йя} تُرتَّل في الكنيسة؛ وهي هنا لعرس لن يكون.</li></ul>`},
+   bridge:{en:`In Russian the moon is “she”, {луна́}, and the sun is neither, {со́лнце}. Arabic has it the other way: <ar>القمر</ar> is “he” and <ar>الشمس</ar> is “she”.`,
+           ar:`القمر بالروسية مؤنث، {луна́}، والشمس محايدة، {со́лнце}. والعربية بالعكس: <ar>القمر</ar> مذكّر و<ar>الشمس</ar> مؤنثة.`},
+   words:["днём","но́чью","со́лнце","луна́","тишина́","никогда́","аллилу́йя"],
+   phrases:["Днём со́лнце, а но́чью луна́.","Мне о́чень нра́вится тишина́.","Я никогда́ не сплю днём."]}
+ ]},
+{id:"telefon", kind:"poem", ru:"Телефо́н", by:"Корне́й Чуко́вский", en:"The telephone", ar:"الهاتف", year:1926,
+ ps:["u-menya","no-is"],
+ notes:[
+  {id:"before", en:"Before you read", ar:"قبل أن تقرأ",
+   body:{en:`<p>Every Russian child knows this poem. The phone keeps ringing, and one animal after another calls with a funny request: an elephant, a crocodile, bunnies, monkeys, a bear. It opens with words you already know: {у меня́} and {телефо́н}.</p>
+<p>Read the start aloud as a dialogue. Listen for {Кто говори́т?} and the answer, {Слон.}</p>`,
+         ar:`<p>كل طفل روسي يعرف هذه القصيدة. الهاتف يرنّ بلا توقّف، وحيوان بعد حيوان يتّصل بطلب مضحك: فيل وتمساح وأرانب وقرود ودبّ. تبدأ بكلمات ⟦تعرفينها|تعرفها⟧: {у меня́} و{телефо́н}.</p>
+<p>⟦اقرئي|اقرأ⟧ البداية بصوت عالٍ كحوار. انتبه⟦ي|⟧ لـ {Кто говори́т?} وللجواب {Слон.}</p>`}},
+  {id:"who", en:"Who is Chukovsky", ar:"من هو تشوكوفسكي",
+   body:{en:`<p>Korney Chukovsky (1882–1969) is the best-loved Russian poet for children. He was also a translator and a scholar of how small children speak: his book «От двух до пяти́» collects the words toddlers invent. He wrote «Телефо́н» in 1926, in short lines that are easy to say.</p>`,
+         ar:`<p>كورني تشوكوفسكي (1882–1969) أحبّ شعراء الأطفال إلى الروس. كان أيضًا مترجمًا وباحثًا في كلام الصغار: كتابه «От двух до пяти́» يجمع الكلمات التي يخترعها الأطفال. كتب «Телефо́н» عام 1926، بأسطر قصيرة سهلة النطق.</p>`}}
+ ],
+ lessons:[
+  {en:"Who's calling?", ar:"من المتّصل؟",
+   body:{en:`<ul><li>The poem begins “at me rang the phone”: {у меня́} + a thing, as in {У меня́ есть кот.}</li>
+<li>{Кто говори́т?} = Who's speaking? A phone question. Today people answer the phone with {Алло́!} or simply {Да?}</li>
+<li>{слон} = elephant, {шокола́д} = chocolate: the elephant asks for a lot of it.</li></ul>`,
+         ar:`<ul><li>تبدأ القصيدة بـ«عندي رنّ الهاتف»: {у меня́} + شيء، كما في {У меня́ есть кот.}</li>
+<li>{Кто говори́т?} = من المتكلّم؟ سؤال الهاتف. واليوم يردّ الناس على الهاتف بـ {Алло́!} أو ببساطة {Да?}</li>
+<li>{слон} = فيل، {шокола́д} = شوكولاتة: الفيل يطلب منها الكثير.</li></ul>`},
+   words:["телефо́н","кто","слон","алло́","шокола́д"],
+   phrases:["Алло́, кто э́то?","Кто говори́т?","Слон хо́чет шокола́д.","У меня́ есть шокола́д."]}
+ ]},
+{id:"mukha", kind:"poem", ru:"Му́ха", by:"О́сип Мандельшта́м", en:"The fly", ar:"الذبابة",
+ lyrics:"https://www.culture.ru/poems/41716/mukha",
+ ps:["nravitsya:state","v-prep:to","ya-form","acc-masc:pron","idu-edu"],
+ notes:[
+  {id:"before", en:"Before you read", ar:"قبل أن تقرأ",
+   body:{en:`<p>A tiny poem for children by one of the greatest Russian poets. Twelve short lines: someone asks a fly that has fallen into the milk how it's doing, and the fly answers and asks for help.</p>
+<p>It's a dialogue, so read it aloud in two voices. Listen for {молоко́}, {ты} and {тебе́}.</p>`,
+         ar:`<p>قصيدة صغيرة للأطفال كتبها أحد أعظم الشعراء الروس. اثنا عشر سطرًا قصيرًا: شخص يسأل ذبابة وقعت في الحليب عن حالها، فتجيب الذبابة وتطلب المساعدة.</p>
+<p>إنها حوار، ⟦فاقرئيها|فاقرأها⟧ بصوت عالٍ بصوتين. انتبه⟦ي|⟧ لـ {молоко́} و{ты} و{тебе́}.</p>`}},
+  {id:"who", en:"Who is Mandelstam", ar:"من هو ماندلشتام",
+   body:{en:`<p>Osip Mandelstam (1891–1938) is one of the great Russian poets of the 20th century. In the 1920s, when he could hardly publish his own poems, he wrote small, playful books for children. He was arrested twice for his poetry and died in a Soviet transit camp near Vladivostok.</p>`,
+         ar:`<p>أوسيب ماندلشتام (1891–1938) من كبار الشعراء الروس في القرن العشرين. في العشرينيات، حين كان نشر قصائده شبه مستحيل، كتب كتبًا صغيرة مرحة للأطفال. اعتُقل مرتين بسبب شعره، ومات في معسكر عبور سوفيتي قرب فلاديفوستوك.</p>`}}
+ ],
+ lessons:[
+  {en:"A fly in the milk", ar:"ذبابة في الحليب",
+   body:{en:`<ul><li>{в молоко́} = into the milk: going into something. {в молоке́} = in the milk: being there. For an “it” word the where-to form doesn't change.</li>
+<li>{куда́?} = where to? {где?} = where? Russian keeps them apart, like <ar>إلى أين</ar> and <ar>أين</ar>.</li>
+<li>{Тебе́ хорошо́?} = are you all right? Word for word: “to you, good?”. It's built like {мне хо́лодно}. {нелегко́} = not easy: {не} + {легко́}.</li>
+<li>{немно́жко} = a little bit, a warm form of {немно́го}.</li></ul>`,
+         ar:`<ul><li>{в молоко́} = إلى داخل الحليب: الذهاب إلى داخل شيء. {в молоке́} = في الحليب: الوجود هناك. في الكلمة المحايدة لا تتغيّر صيغة «إلى أين».</li>
+<li>{куда́?} = إلى أين؟ {где?} = أين؟ الروسية تفرّق بينهما مثل <ar>إلى أين</ar> و<ar>أين</ar>.</li>
+<li>{Тебе́ хорошо́?} = هل أنت بخير؟ حرفيًا: «لك، جيد؟». مبنية مثل {мне хо́лодно}. {нелегко́} = ليس سهلًا: {не} + {легко́}.</li>
+<li>{немно́жко} = قليلًا، صيغة حانية من {немно́го}.</li></ul>`},
+   bridge:{en:`{Тебе́ хорошо́?} is close to <ar>هل يطيب لك؟</ar> or <ar>هل أنت مرتاح؟</ar>: the person who feels it stands in the “to whom” form, like <ar>لك</ar>.`,
+           ar:`{Тебе́ хорошо́?} قريبة من <ar>هل يطيب لك؟</ar>: صاحب الشعور في صيغة «لِمَن»، مثل <ar>لك</ar>.`},
+   words:["му́ха","молоко́","куда́","хорошо́","нелегко́","немно́жко","тебе́"],
+   phrases:["Му́ха в молоке́.","Куда́ ты идёшь?","Тебе́ хорошо́?","Мне нелегко́."]},
+  {en:"Help me!", ar:"ساعدني!",
+   body:{en:`<ul><li>{не могу́} = I can't. {помогу́} = I'll help: one finished action, so it's the future.</li>
+<li>Requests to a friend: after a vowel they end in {-й}: {пожале́й} (have pity), {переле́й} (pour it over). Otherwise in {-и}, like {обними́}.</li>
+<li>{ча́шка} = cup, {ло́жка} = spoon. {лу́чше} = better.</li></ul>`,
+         ar:`<ul><li>{не могу́} = لا أستطيع. {помогу́} = سأساعد: فعل واحد مكتمل، لذلك هو للمستقبل.</li>
+<li>الطلب من صديق: بعد حرف علّة ينتهي بـ {-й}: {пожале́й} (ارحمي)، {переле́й} (اسكبي). وإلا فبـ {-и} مثل {обними́}.</li>
+<li>{ча́шка} = فنجان، {ло́жка} = ملعقة. {лу́чше} = أفضل.</li></ul>`},
+   words:["могу́","помогу́","пожале́й","переле́й","ча́шка","ло́жка","лу́чше","меня́"],
+   phrases:["Я не могу́.","Я тебе́ помогу́.","Где ча́шка и ло́жка?"]}
+ ]},
+{id:"noch", kind:"poem", ru:"Ночь, у́лица, фона́рь, апте́ка…", by:"Алекса́ндр Блок", en:"Night, street, street lamp, pharmacy…", ar:"ليل، شارع، فانوس، صيدلية…", year:1912,
+ ps:["no-is","v-prep"],
+ pd:"Blok died in 1921; written in 1912",
+ text:`Ночь, у́лица, фона́рь, апте́ка,
+Бессмы́сленный и ту́склый свет.
+Живи́ ещё хоть че́тверть ве́ка —
+Всё бу́дет так. Исхо́да нет.
+
+Умрёшь — начнёшь опя́ть снача́ла
+И повтори́тся всё, как встарь:
+Ночь, ледяна́я рябь кана́ла,
+Апте́ка, у́лица, фона́рь.`,
+ notes:[
+  {id:"before", en:"Before you read", ar:"قبل أن تقرأ",
+   body:{en:`<p>Eight lines, and one of the most quoted Russian poems. The first line is just four city nouns, with no verb: night, street, street lamp, pharmacy. The poem ends where it began, with the same four words.</p>
+<p>Listen for {ночь}, {у́лица}, {фона́рь} and {апте́ка}. The rest of the poem is for listening: its words are glossed, not taught.</p>`,
+         ar:`<p>ثمانية أسطر، ومن أكثر القصائد الروسية اقتباسًا. السطر الأول أربعة أسماء من المدينة بلا فعل: ليل، شارع، فانوس، صيدلية. وتنتهي القصيدة حيث بدأت، بالكلمات الأربع نفسها.</p>
+<p>استمع⟦ي|⟧ لـ {ночь} و{у́лица} و{фона́рь} و{апте́ка}. بقية القصيدة للاستماع: كلماتها مشروحة، لا للحفظ.</p>`}},
+  {id:"who", en:"Who is Blok", ar:"من هو بلوك",
+   body:{en:`<p>Alexander Blok (1880–1921) was the great poet of St Petersburg. He wrote this poem in 1912. Russian poets love lines without verbs: Fet wrote a whole twelve-line poem with none, «Шёпот, ро́бкое дыха́нье».</p>`,
+         ar:`<p>ألكسندر بلوك (1880–1921) شاعر سانت بطرسبرغ الكبير، كتب هذه القصيدة عام 1912. يحبّ الشعراء الروس الأسطر بلا أفعال: كتب فيت قصيدة كاملة من اثني عشر سطرًا بلا فعل واحد، «Шёпот, ро́бкое дыха́нье».</p>`}}
+ ],
+ lessons:[
+  {en:"Four nouns, one picture", ar:"أربعة أسماء، صورة واحدة",
+   body:{en:`<ul><li>Four nouns in a row make a whole picture: no verb needed.</li>
+<li>{ночь → но́чью} = at night, like {о́сень → о́сенью}.</li>
+<li>{на у́лице} = in the street (Russian says “on the street”), {в апте́ке} = in the pharmacy.</li>
+<li>{фона́рь} = street lamp, {свет} = light.</li></ul>`,
+         ar:`<ul><li>أربعة أسماء متتالية ترسم صورة كاملة: لا حاجة إلى فعل.</li>
+<li>{ночь → но́чью} = في الليل، مثل {о́сень → о́сенью}.</li>
+<li>{на у́лице} = في الشارع (الروسية تقول «على الشارع»)، {в апте́ке} = في الصيدلية.</li>
+<li>{фона́рь} = فانوس الشارع، {свет} = ضوء.</li></ul>`},
+   bridge:{en:`Four nouns and no verb is the Arabic nominal style at its barest: <ar>ليلٌ، شارعٌ، فانوسٌ، صيدليةٌ</ar> sounds just as natural.`,
+           ar:`أربعة أسماء بلا فعل هي الأسلوب الاسمي في أبسط صوره: <ar>ليلٌ، شارعٌ، فانوسٌ، صيدليةٌ</ar> تبدو طبيعية بالعربية أيضًا.`},
+   words:["ночь","но́чью","у́лица","фона́рь","апте́ка","свет"],
+   phrases:["Но́чью на у́лице темно́.","Фона́рь на у́лице.","В апте́ке свет."]}
+ ]},
+{id:"pyat-minut", ru:"Пять мину́т", by:"Людми́ла Гу́рченко", en:"Five minutes", ar:"خمس دقائق", year:1956,
+ video:"jH8HCdDcRjI",
+ ps:["numbers","chunks","with"],
+ notes:[
+  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
+   body:{en:`<p>From the New Year comedy «Карнава́льная ночь» (1956). Five minutes before midnight, the heroine sings that a lot can happen in five minutes. Russians still play it every 31 December.</p>
+<p>The title comes back again and again: listen for {пять мину́т}.</p>`,
+         ar:`<p>من الكوميديا الخاصة برأس السنة «Карнава́льная ночь» (1956). قبل منتصف الليل بخمس دقائق تغنّي البطلة أن أشياء كثيرة يمكن أن تحدث في خمس دقائق. وما زال الروس يشغّلونها كل 31 ديسمبر.</p>
+<p>العنوان يعود مرة بعد مرة: استمع⟦ي|⟧ لـ {пять мину́т}.</p>`}},
+  {id:"who", en:"Gurchenko and the New Year", ar:"غورتشينكو ورأس السنة",
+   body:{en:`<p>Lyudmila Gurchenko (1935–2011) became a star overnight with this film, at 21. New Year, not Christmas, is the biggest holiday in Russia: the tree, the presents and the family dinner all belong to the night of 31 December.</p>`,
+         ar:`<p>صارت ليودميلا غورتشينكو (1935–2011) نجمة بين ليلة وضحاها بهذا الفيلم، في الحادية والعشرين. رأس السنة، لا عيد الميلاد، هو أكبر عيد في روسيا: الشجرة والهدايا وعشاء العائلة كلها لليلة 31 ديسمبر.</p>`}}
+ ],
+ lessons:[
+  {en:"Five minutes", ar:"خمس دقائق",
+   body:{en:`<ul><li>After {пять} and higher, the counted word takes its “many of” form: {мину́та → пять мину́т}, {рубль → пять рубле́й}.</li>
+<li>{С Но́вым го́дом!} = Happy New Year! Learn it whole.</li>
+<li>{час} = hour, {мину́та} = minute.</li></ul>`,
+         ar:`<ul><li>بعد {пять} وما فوقها يأخذ المعدود صيغة «الكثير من»: {мину́та → пять мину́т}، {рубль → пять рубле́й}.</li>
+<li>{С Но́вым го́дом!} = سنة سعيدة! احفظ⟦ي|⟧ها كاملة.</li>
+<li>{час} = ساعة، {мину́та} = دقيقة.</li></ul>`},
+   bridge:{en:`Arabic also changes the counted word after numbers: <ar>ثلاث دقائق</ar> but <ar>عشرون دقيقة</ar>. Russian switches at five, Arabic at eleven.`,
+           ar:`العربية أيضًا تغيّر المعدود بعد الأعداد: <ar>ثلاث دقائق</ar> لكن <ar>عشرون دقيقة</ar>. الروسية تتغيّر عند الخمسة، والعربية عند الحادي عشر.`},
+   words:["пять","мину́та","час","но́вый","год"],
+   phrases:["Пять мину́т, пожа́луйста.","Я жду пять мину́т.","С Но́вым го́дом!"]}
+ ]},
 {id:"ironiya", kind:"film", ru:"Иро́ния судьбы́", by:"Эльда́р Ряза́нов", en:"The Irony of Fate", ar:"سخرية القدر", year:1975,
  ps:["ty-vy","no-is","moy-tvoy","chunks"],
  notes:[
@@ -3546,530 +4288,6 @@ songs: [
    words:["цветы́","пра́вда","любо́вь","жизнь","почему́"],
    phrases:["Э́то вам!","Вы мне нра́витесь.","Э́то пра́вда?","Я вас не понима́ю."]}
  ]},
-{id:"solntse", ru:"Пусть всегда́ бу́дет со́лнце", by:"Тама́ра Миансаро́ва", en:"May there always be sunshine", ar:"لتكن الشمس دائمًا", year:1962,
- video:"paxlqGUxffw",
- ps:["no-is","chunks"],
- notes:[
-  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
-   body:{en:`<p>The easiest song in Russian. The chorus is four wishes: {со́лнце} (the sun), {не́бо} (the sky), {ма́ма} (mum) and {я} (me), each after the same words, {пусть всегда́ бу́дет}: may there always be.</p>
-<p>On the first listen, catch the four words. By the second, you'll be singing along.</p>`,
-         ar:`<p>أسهل أغنية بالروسية. اللازمة أربع أمنيات: {со́лнце} (الشمس)، {не́бо} (السماء)، {ма́ма} (الأم) و{я} (أنا)، وكل واحدة بعد الكلمات نفسها {пусть всегда́ бу́дет}: ليكن دائمًا.</p>
-<p>في الاستماع الأول التقط⟦ي|⟧ الكلمات الأربع. وفي الثاني ستغنّ⟦ين|ي⟧ معها.</p>`}},
-  {id:"story", en:"A four-year-old wrote the chorus", ar:"طفل في الرابعة كتب اللازمة",
-   body:{en:`<p>In 1928 a four-year-old boy in Moscow made up a little rhyme of four wishes. The children's poet Korney Chukovsky put it in his book about how children talk, «От двух до пяти́» (From two to five). Decades later the poet Lev Oshanin saw it on a poster and built a song around it, with music by Arkady Ostrovsky.</p>
-<p>Tamara Miansarova made it famous in 1962–63. It is a Soviet children's song against war, and it still sounds like the wish older Russians often say: «лишь бы не́ было войны́», “as long as there's no war”.</p>`,
-         ar:`<p>في عام 1928 ألّف طفل في الرابعة من عمره في موسكو أبياتًا صغيرة من أربع أمنيات. وضعها شاعر الأطفال كورني تشوكوفسكي في كتابه عن كلام الأطفال «От двух до пяти́» (من سنتين إلى خمس). وبعد عقود رآها الشاعر ليف أوشانين على ملصق فبنى حولها أغنية، ولحّنها أركادي أوستروفسكي.</p>
-<p>جعلتها تمارا ميانساروفا مشهورة في 1962–1963. إنها أغنية أطفال سوفيتية ضد الحرب، وما زالت تشبه الأمنية التي يردّدها كبار السنّ في روسيا: «лишь бы не́ было войны́»، أي «المهم ألّا تكون حرب».</p>`}}
- ],
- lessons:[
-  {en:"Four wishes", ar:"أربع أمنيات",
-   body:{en:`<ul><li>{пусть} = let, may: it turns a sentence into a wish. {Пусть бу́дет мир!} = Let there be peace!</li>
-<li>{бу́дет} = will be. Learn {пусть бу́дет} whole.</li>
-<li>{всегда́} = always: {Ма́ма всегда́ до́ма.}</li>
-<li>{мир} means both peace and the world.</li></ul>`,
-         ar:`<ul><li>{пусть} = لِيَكُن، عسى: تجعل الجملة أمنية. {Пусть бу́дет мир!} = ليكن السلام!</li>
-<li>{бу́дет} = سيكون. احفظ⟦ي|⟧ {пусть бу́дет} كاملة.</li>
-<li>{всегда́} = دائمًا: {Ма́ма всегда́ до́ма.} أمي دائمًا في البيت.</li>
-<li>{мир} تعني السلام والعالم معًا.</li></ul>`},
-   bridge:{en:`{пусть} works like the Arabic <ar>لِـ</ar> of wishing: <ar>لِتَكُنِ الشمسُ دائمًا</ar>. Both put the wish at the front.`,
-           ar:`{пусть} تعمل مثل لام الأمر في العربية: <ar>لِتَكُنِ الشمسُ دائمًا</ar>. وكلتاهما تضع الأمنية في أول الجملة.`},
-   words:["пусть","бу́дет","всегда́","со́лнце","не́бо","ма́ма","мир"],
-   phrases:["Пусть всегда́ бу́дет со́лнце!","Пусть бу́дет мир!","Ма́ма всегда́ до́ма."]}
- ]},
-{id:"kofevino", ru:"Кофеви́но", by:"Земфи́ра", en:"Coffee-wine", ar:"قهوة-نبيذ", year:2013,
- video:"YYGFmctvy0o",
- ps:["nravitsya","acc-masc:pron","ya-form","chunks"],
- notes:[
-  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
-   body:{en:`<p>From the same 2013 album as «Жить в твое́й голове́». The chorus is almost only two words, {ко́фе} and {вино́}, over and over, so this is the easiest song to start with.</p>
-<p>It's about not being able to choose and wanting to be let go, while still caring what one person thinks. On the first listen, just count how many times you hear {ко́фе} and {вино́}.</p>`,
-         ar:`<p>من ألبوم 2013 نفسه الذي فيه «Жить в твое́й голове́». اللازمة تكاد تكون كلمتين فقط، {ко́фе} و{вино́}، تتكرّران مرة بعد مرة، لذلك هذه أسهل أغنية للبداية.</p>
-<p>الأغنية عن العجز عن الاختيار والرغبة في التحرّر، مع الاهتمام برأي شخص واحد. في الاستماع الأول ⟦عُدّي|عُدّ⟧ فقط كم مرة تسمع⟦ين|⟧ {ко́фе} و{вино́}.</p>`}},
-  {id:"who", en:"Who is Zemfira", ar:"من هي زيمفيرا",
-   body:{en:`<p>Zemfira Ramazanova comes from Ufa and broke through in the late 1990s. She writes, arranges and produces her own music, and she is one of the most influential voices in Russian-language rock.</p>`,
-         ar:`<p>زيمفيرا رامازانوفا من مدينة أوفا، واشتهرت في أواخر التسعينيات. تكتب موسيقاها وتوزّعها وتنتجها بنفسها، وهي من أكثر الأصوات تأثيرًا في موسيقى الروك باللغة الروسية.</p>`}},
-  {id:"kino", en:"«Кино́» in the song", ar:"«Кино́» في الأغنية",
-   body:{en:`<p>{кино́} means the movies, but the song also names «Кино́», the band of Viktor Tsoi, the biggest name in Soviet rock of the 1980s. Coffee, wine and Kino: a whole mood in three words.</p>`,
-         ar:`<p>{кино́} تعني السينما، لكن الأغنية تذكر أيضًا «Кино́»، فرقة فيكتور تسوي، أشهر اسم في الروك السوفيتي في الثمانينيات. قهوة ونبيذ و«كينو»: مزاج كامل في ثلاث كلمات.</p>`}}
- ],
- lessons:[
-  {en:"Coffee, wine, the movies", ar:"القهوة والنبيذ والسينما",
-   body:{en:`<p>Most words here you can almost guess:</p>
-<ul><li>{ко́фе} came to Russian through Dutch and Turkish from Arabic <ar>قهوة</ar>. It's a “he” word: {мой ко́фе}.</li>
-<li>{вино́}, {кино́}, {окно́}: words ending in {-о} are “it” words.</li>
-<li>{и́ли} = or: {Ко́фе и́ли вино́?} A question needs only a rising voice.</li>
-<li>{темно́} = it's dark, like {хо́лодно}, it's cold. {Ве́чером темно́.}</li></ul>`,
-         ar:`<p>معظم الكلمات هنا تكاد⟦ين|⟧ تخمّن⟦ين|⟧ها:</p>
-<ul><li>{ко́фе} دخلت الروسية عبر الهولندية والتركية من العربية <ar>قهوة</ar>. وهي مذكّرة: {мой ко́фе}.</li>
-<li>{вино́}، {кино́}، {окно́}: الكلمات المنتهية بـ {-о} محايدة.</li>
-<li>{и́ли} = أو / أم: {Ко́фе и́ли вино́?} قهوة أم نبيذ؟ السؤال يحتاج فقط إلى رفع الصوت.</li>
-<li>{темно́} = الجو مظلم، مثل {хо́лодно} الجو بارد. {Ве́чером темно́.} المساء مظلم.</li></ul>`},
-   words:["ко́фе","вино́","кино́","и́ли","окно́","темно́","о́чень"],
-   phrases:["Ко́фе и́ли вино́?","Я хочу́ ко́фе.","Я люблю́ кино́.","Ве́чером темно́."]},
-  {en:"Let me go, hug me", ar:"اتركيني، عانقيني",
-   body:{en:`<ul><li>{отпусти́ меня́} = let me go, {обними́ меня́} = hug me. Asking a friend to do something often ends in {-и}. Learn these two whole.</li>
-<li>{меня́} is “me” as the object, the twin of {тебя́}.</li>
-<li>{мне всё равно́} = it's all the same to me, I don't mind. It's built like {мне хо́лодно}: “to me” + a state. The chorus turns it around: {мне не всё равно́}, I do care.</li>
-<li>{ду́маешь} = you think: the ты-ending {-ешь}, as in {живёшь}. {Что ты ду́маешь?}</li></ul>`,
-         ar:`<ul><li>{отпусти́ меня́} = اتركيني، {обними́ меня́} = عانقيني. الطلب من صديق ينتهي غالبًا بـ {-и}. احفظ⟦ي|⟧ هاتين كاملتين.</li>
-<li>{меня́} هي «ـني» مفعولًا به، توأم {тебя́}.</li>
-<li>{мне всё равно́} = سيّان عندي، لا يهمّني. مبنية مثل {мне хо́лодно}: «لي» + حالة. واللازمة تقلبها: {мне не всё равно́} يهمّني.</li>
-<li>{ду́маешь} = تفكّرين / تظنّين: نهاية «أنت» {-ешь} كما في {живёшь}. {Что ты ду́маешь?} ماذا تظنّين؟</li></ul>`},
-   bridge:{en:`{Мне не всё равно́} is <ar>يهمّني</ar>: “it matters to me”, with “me” in the to-whom form, exactly like Arabic.`,
-           ar:`{Мне не всё равно́} هي <ar>يهمّني</ar>: الأمر يعنيني، و«أنا» في صيغة «لِمَن»، تمامًا كما في العربية.`},
-   words:["меня́","отпусти́","обними́","всё равно́","ду́маю","что","пожа́луйста"],
-   phrases:["Мне всё равно́.","Мне не всё равно́.","Что ты ду́маешь?","Обними́ меня́."]}
- ]},
-{id:"pyat-minut", ru:"Пять мину́т", by:"Людми́ла Гу́рченко", en:"Five minutes", ar:"خمس دقائق", year:1956,
- video:"jH8HCdDcRjI",
- ps:["numbers","chunks","with"],
- notes:[
-  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
-   body:{en:`<p>From the New Year comedy «Карнава́льная ночь» (1956). Five minutes before midnight, the heroine sings that a lot can happen in five minutes. Russians still play it every 31 December.</p>
-<p>The title comes back again and again: listen for {пять мину́т}.</p>`,
-         ar:`<p>من الكوميديا الخاصة برأس السنة «Карнава́льная ночь» (1956). قبل منتصف الليل بخمس دقائق تغنّي البطلة أن أشياء كثيرة يمكن أن تحدث في خمس دقائق. وما زال الروس يشغّلونها كل 31 ديسمبر.</p>
-<p>العنوان يعود مرة بعد مرة: استمع⟦ي|⟧ لـ {пять мину́т}.</p>`}},
-  {id:"who", en:"Gurchenko and the New Year", ar:"غورتشينكو ورأس السنة",
-   body:{en:`<p>Lyudmila Gurchenko (1935–2011) became a star overnight with this film, at 21. New Year, not Christmas, is the biggest holiday in Russia: the tree, the presents and the family dinner all belong to the night of 31 December.</p>`,
-         ar:`<p>صارت ليودميلا غورتشينكو (1935–2011) نجمة بين ليلة وضحاها بهذا الفيلم، في الحادية والعشرين. رأس السنة، لا عيد الميلاد، هو أكبر عيد في روسيا: الشجرة والهدايا وعشاء العائلة كلها لليلة 31 ديسمبر.</p>`}}
- ],
- lessons:[
-  {en:"Five minutes", ar:"خمس دقائق",
-   body:{en:`<ul><li>After {пять} and higher, the counted word takes its “many of” form: {мину́та → пять мину́т}, {рубль → пять рубле́й}.</li>
-<li>{С Но́вым го́дом!} = Happy New Year! Learn it whole.</li>
-<li>{час} = hour, {мину́та} = minute.</li></ul>`,
-         ar:`<ul><li>بعد {пять} وما فوقها يأخذ المعدود صيغة «الكثير من»: {мину́та → пять мину́т}، {рубль → пять рубле́й}.</li>
-<li>{С Но́вым го́дом!} = سنة سعيدة! احفظ⟦ي|⟧ها كاملة.</li>
-<li>{час} = ساعة، {мину́та} = دقيقة.</li></ul>`},
-   bridge:{en:`Arabic also changes the counted word after numbers: <ar>ثلاث دقائق</ar> but <ar>عشرون دقيقة</ar>. Russian switches at five, Arabic at eleven.`,
-           ar:`العربية أيضًا تغيّر المعدود بعد الأعداد: <ar>ثلاث دقائق</ar> لكن <ar>عشرون دقيقة</ar>. الروسية تتغيّر عند الخمسة، والعربية عند الحادي عشر.`},
-   words:["пять","мину́та","час","но́вый","год"],
-   phrases:["Пять мину́т, пожа́луйста.","Я жду пять мину́т.","С Но́вым го́дом!"]}
- ]},
-{id:"vagon", ru:"Голубо́й ваго́н", by:"Влади́мир Шаи́нский", en:"The light-blue carriage", ar:"العربة الزرقاء", year:1974,
- video:"gCTFXHJ0ro8",
- ps:["ya-form","no-is","idu-edu"],
- notes:[
-  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
-   body:{en:`<p>Crocodile Gena sings this at the end of the cartoon «Шапокля́к» (1974), riding a train with his friends. A light-blue carriage rolls on, and the days roll away behind it. Russians sing it at goodbyes and graduations.</p>
-<p>Listen for {голубо́й ваго́н} and for {ме́дленно}: slowly.</p>`,
-         ar:`<p>يغنّيها التمساح غينا في نهاية فيلم الرسوم المتحركة «Шапокля́к» (1974)، وهو يركب القطار مع أصدقائه. عربة زرقاء فاتحة تمضي، والأيام تمضي خلفها. يغنّيها الروس في الوداع وحفلات التخرّج.</p>
-<p>استمع⟦ي|⟧ لـ {голубо́й ваго́н} ولـ {ме́дленно}: ببطء.</p>`}},
-  {id:"blues", en:"Two blues", ar:"لونان أزرقان",
-   body:{en:`<p>Russian has two basic blues: {голубо́й}, the light blue of the sky, and {си́ний}, dark blue. For Russians they are two different colours, like red and pink in English, and studies found Russian speakers tell them apart faster than English speakers.</p>
-<p>Arabic has <ar>أزرق</ar> and <ar>سماوي</ar> too, but treats them as shades of one colour.</p>`,
-         ar:`<p>في الروسية لونان أزرقان أساسيان: {голубо́й} الأزرق الفاتح لون السماء، و{си́ний} الأزرق الغامق. هما عند الروس لونان مختلفان، مثل الأحمر والوردي، ووجدت دراسات أن الناطقين بالروسية يميّزون بينهما أسرع من الناطقين بالإنجليزية.</p>
-<p>في العربية أيضًا <ar>أزرق</ar> و<ar>سماوي</ar>، لكنهما درجتان للون واحد.</p>`}}
- ],
- lessons:[
-  {en:"The carriage rolls on", ar:"العربة تمضي",
-   body:{en:`<ul><li>{ваго́н} = a train carriage; {по́езд} = the whole train.</li>
-<li>{голубо́й} and {си́ний}: light blue and dark blue.</li>
-<li>{ме́дленно} = slowly: {-о} turns a describing word into “how”, like {отча́янно} in Zemfira's song.</li>
-<li>{е́дет} = is going (by transport): {По́езд е́дет.}</li></ul>`,
-         ar:`<ul><li>{ваго́н} = عربة القطار؛ {по́езд} = القطار كله.</li>
-<li>{голубо́й} و{си́ний}: الأزرق الفاتح والأزرق الغامق.</li>
-<li>{ме́дленно} = ببطء: {-о} تجعل الصفة حالًا، مثل {отча́янно} في أغنية زيمفيرا.</li>
-<li>{е́дет} = يسير (بمركبة): {По́езд е́дет.}</li></ul>`},
-   words:["ваго́н","по́езд","голубо́й","си́ний","ме́дленно"],
-   phrases:["Мой ваго́н голубо́й.","По́езд е́дет ме́дленно.","Э́то голубо́й и́ли си́ний?"]}
- ]},
-{id:"telefon", kind:"poem", ru:"Телефо́н", by:"Корне́й Чуко́вский", en:"The telephone", ar:"الهاتف", year:1926,
- ps:["u-menya","no-is"],
- notes:[
-  {id:"before", en:"Before you read", ar:"قبل أن تقرأ",
-   body:{en:`<p>Every Russian child knows this poem. The phone keeps ringing, and one animal after another calls with a funny request: an elephant, a crocodile, bunnies, monkeys, a bear. It opens with words you already know: {у меня́} and {телефо́н}.</p>
-<p>Read the start aloud as a dialogue. Listen for {Кто говори́т?} and the answer, {Слон.}</p>`,
-         ar:`<p>كل طفل روسي يعرف هذه القصيدة. الهاتف يرنّ بلا توقّف، وحيوان بعد حيوان يتّصل بطلب مضحك: فيل وتمساح وأرانب وقرود ودبّ. تبدأ بكلمات ⟦تعرفينها|تعرفها⟧: {у меня́} و{телефо́н}.</p>
-<p>⟦اقرئي|اقرأ⟧ البداية بصوت عالٍ كحوار. انتبه⟦ي|⟧ لـ {Кто говори́т?} وللجواب {Слон.}</p>`}},
-  {id:"who", en:"Who is Chukovsky", ar:"من هو تشوكوفسكي",
-   body:{en:`<p>Korney Chukovsky (1882–1969) is the best-loved Russian poet for children. He was also a translator and a scholar of how small children speak: his book «От двух до пяти́» collects the words toddlers invent. He wrote «Телефо́н» in 1926, in short lines that are easy to say.</p>`,
-         ar:`<p>كورني تشوكوفسكي (1882–1969) أحبّ شعراء الأطفال إلى الروس. كان أيضًا مترجمًا وباحثًا في كلام الصغار: كتابه «От двух до пяти́» يجمع الكلمات التي يخترعها الأطفال. كتب «Телефо́н» عام 1926، بأسطر قصيرة سهلة النطق.</p>`}}
- ],
- lessons:[
-  {en:"Who's calling?", ar:"من المتّصل؟",
-   body:{en:`<ul><li>The poem begins “at me rang the phone”: {у меня́} + a thing, as in {У меня́ есть кот.}</li>
-<li>{Кто говори́т?} = Who's speaking? A phone question. Today people answer the phone with {Алло́!} or simply {Да?}</li>
-<li>{слон} = elephant, {шокола́д} = chocolate: the elephant asks for a lot of it.</li></ul>`,
-         ar:`<ul><li>تبدأ القصيدة بـ«عندي رنّ الهاتف»: {у меня́} + شيء، كما في {У меня́ есть кот.}</li>
-<li>{Кто говори́т?} = من المتكلّم؟ سؤال الهاتف. واليوم يردّ الناس على الهاتف بـ {Алло́!} أو ببساطة {Да?}</li>
-<li>{слон} = فيل، {шокола́д} = شوكولاتة: الفيل يطلب منها الكثير.</li></ul>`},
-   words:["телефо́н","кто","слон","алло́","шокола́д"],
-   phrases:["Алло́, кто э́то?","Кто говори́т?","Слон хо́чет шокола́д.","У меня́ есть шокола́д."]}
- ]},
-{id:"lozhka", kind:"poem", ru:"Э́то — ло́жка", by:"Де́тский сти́шок", en:"This is a spoon", ar:"هذه ملعقة",
- ps:["no-is","v-prep"],
- notes:[
-  {id:"before", en:"Before you read", ar:"قبل أن تقرأ",
-   body:{en:`<p>A tiny rhyme for feeding small children. It names what is on the table, one thing at a time: a spoon, a cup, and the porridge in the cup.</p>
-<p>Say it aloud and point at each thing as you name it.</p>`,
-         ar:`<p>أنشودة صغيرة تُقال عند إطعام الأطفال. تسمّي ما على المائدة شيئًا فشيئًا: ملعقة، وفنجان، والعصيدة في الفنجان.</p>
-<p>⟦قوليها|قلها⟧ بصوت عالٍ و⟦أشيري|أشر⟧ إلى كل شيء وأنت ⟦تسمّينه|تسمّيه⟧.</p>`}}
- ],
- lessons:[
-  {en:"On the table", ar:"على المائدة",
-   body:{en:`<ul><li>{э́то} + a thing = this is…: {Э́то ло́жка.} No “is”, no “a”.</li>
-<li>{ча́шка → в ча́шке} = in the cup: the {-а} turns into {-е}.</li>
-<li>{ка́ша} is porridge, a daily food. {ка́шка} is the same word said fondly, to a child.</li>
-<li>{гре́чневая ка́ша} = buckwheat porridge, a Russian favourite.</li></ul>`,
-         ar:`<ul><li>{э́то} + شيء = هذا / هذه: {Э́то ло́жка.} هذه ملعقة. بلا فعل «يكون»، كالجملة الاسمية.</li>
-<li>{ча́шка → в ча́шке} = في الفنجان: تتحوّل {-а} إلى {-е}.</li>
-<li>{ка́ша} عصيدة، طعام يومي. و{ка́шка} هي الكلمة نفسها بلطف، عند مخاطبة طفل.</li>
-<li>{гре́чневая ка́ша} = عصيدة الحنطة السوداء، من الأكلات المحبوبة عند الروس.</li></ul>`},
-   words:["э́то","ло́жка","ча́шка","ка́ша","ка́шка","гре́чневая"],
-   phrases:["Э́то ло́жка, а э́то ча́шка.","В ча́шке гре́чневая ка́шка."]}
- ]},
-{id:"medvedi", ru:"Пе́сенка о медве́дях", by:"А́ида Веди́щева", en:"The song about bears", ar:"أغنية الدببة", year:1967,
- video:"eqhH-kbhbfE",
- ps:["no-is","chunks:more"],
- notes:[
-  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
-   body:{en:`<p>A gentle waltz from the comedy «Кавка́зская пле́нница» (1967). Somewhere at the end of the world, where it's always frosty, bears rub their backs against the Earth's axis, and that is why the Earth turns.</p>
-<p>Listen for {где́-то}, {всегда́} and {медве́ди}.</p>`,
-         ar:`<p>فالس رقيق من الكوميديا «Кавка́зская пле́нница» (1967). في مكانٍ ما في آخر الدنيا، حيث الصقيع دائمًا، تحكّ الدببة ظهورها بمحور الأرض، ولهذا تدور الأرض.</p>
-<p>استمع⟦ي|⟧ لـ {где́-то} و{всегда́} و{медве́ди}.</p>`}},
-  {id:"voice", en:"The voice behind the actress", ar:"الصوت خلف الممثلة",
-   body:{en:`<p>On screen the song is sung by the actress Natalya Varley, but the voice is Aida Vedishcheva's. The film's title nods to Pushkin's and Tolstoy's stories «Кавка́зский пле́нник», about a Russian officer held captive in the Caucasus; Tolstoy's is still read in Russian schools.</p>`,
-         ar:`<p>على الشاشة تغنّي الممثلة ناتاليا فارلي، لكن الصوت صوت آيدا فيديشيفا. وعنوان الفيلم يحيل إلى قصّتَي بوشكين وتولستوي «Кавка́зский пле́нник» عن ضابط روسي أسير في القوقاز، وقصة تولستوي ما زالت تُقرأ في المدارس الروسية.</p>`}}
- ],
- lessons:[
-  {en:"Somewhere it's always cold", ar:"في مكانٍ ما برد دائم",
-   body:{en:`<ul><li>{где́-то} = somewhere, {всегда́} = always: {Где́-то всегда́ хо́лодно.}</li>
-<li>{медве́дь → медве́ди} = bear, bears.</li>
-<li>{моро́з} = hard frost: {Сего́дня моро́з.} New Year presents come from {Дед Моро́з}, Grandfather Frost.</li></ul>`,
-         ar:`<ul><li>{где́-то} = في مكانٍ ما، {всегда́} = دائمًا: {Где́-то всегда́ хо́лодно.}</li>
-<li>{медве́дь → медве́ди} = دبّ، دببة.</li>
-<li>{моро́з} = صقيع شديد: {Сего́дня моро́з.} وهدايا رأس السنة يأتي بها {Дед Моро́з}، «جدّ الصقيع».</li></ul>`},
-   words:["медве́дь","медве́ди","где́-то","всегда́","моро́з"],
-   phrases:["Где́-то всегда́ хо́лодно.","Медве́ди спят.","Сего́дня моро́з."]}
- ]},
-{id:"khochesh", ru:"Хо́чешь?", by:"Земфи́ра", en:"Do you want…?", ar:"هل تريدين…؟", year:2000,
- video:"xpJ_fYyAeYk",
- lyrics:"https://lyricstranslate.com/en/%D1%85%D0%BE%D1%87%D0%B5%D1%88%D1%8C-khochesh-do-you-want.html-0",
- ps:["ya-form","ya-form:inf","no-is"],
- notes:[
-  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
-   body:{en:`<p>One of Zemfira's best-known songs, from 2000. Almost every line is an offer that starts with the same word, {хо́чешь}: do you want…? Some offers are tender, some are wild.</p>
-<p>On the first listen, catch {хо́чешь} each time, and two things: {со́лнце} (the sun) and {ла́мпа} (a lamp).</p>`,
-         ar:`<p>من أشهر أغاني زيمفيرا، من عام 2000. كل سطر تقريبًا عرض يبدأ بالكلمة نفسها، {хо́чешь}: هل تريدين…؟ بعض العروض رقيق وبعضها جامح.</p>
-<p>في الاستماع الأول التقط⟦ي|⟧ {хо́чешь} كل مرة، وشيئين: {со́лнце} (الشمس) و{ла́мпа} (المصباح).</p>`}},
-  {id:"who", en:"Who is Zemfira", ar:"من هي زيمفيرا",
-   body:{en:`<p>Zemfira Ramazanova comes from Ufa and broke through in the late 1990s. She writes, arranges and produces her own music, and she is one of the most influential voices in Russian-language rock.</p>`,
-         ar:`<p>زيمفيرا رامازانوفا من مدينة أوفا، واشتهرت في أواخر التسعينيات. تكتب موسيقاها وتوزّعها وتنتجها بنفسها، وهي من أكثر الأصوات تأثيرًا في موسيقى الروك باللغة الروسية.</p>`}}
- ],
- lessons:[
-  {en:"Do you want…?", ar:"هل تريدين…؟",
-   body:{en:`<ul><li>{хочу́ → хо́чешь}: “want” is irregular, worth knowing by heart: {хочу́, хо́чешь, хо́чет, хоти́м, хоти́те, хотя́т}.</li>
-<li>A question needs no extra word, only a rising voice on the key word: {Хо́чешь ко́фе?}</li>
-<li>{вме́сто} = instead of: {чай вме́сто ко́фе}.</li>
-<li>{око́шко} is a small, dear {окно́}: {-шко} makes things small and warm.</li>
-<li>{живи́} = live! Asking a friend ends in {-и}, like {обними́} in «Кофеви́но».</li></ul>`,
-         ar:`<ul><li>{хочу́ ← хо́чешь}: فعل «يريد» شاذّ، يستحق الحفظ: {хочу́, хо́чешь, хо́чет, хоти́м, хоти́те, хотя́т}.</li>
-<li>السؤال لا يحتاج إلى كلمة إضافية، فقط رفع الصوت على الكلمة المهمّة: {Хо́чешь ко́фе?} هل تريدين قهوة؟</li>
-<li>{вме́сто} = بدلًا من: {чай вме́сто ко́фе} شاي بدل القهوة.</li>
-<li>{око́шко} نافذة صغيرة عزيزة من {окно́}: {-шко} تصغّر الشيء وتحبّبه.</li>
-<li>{живи́} = عيشي! الطلب من صديق ينتهي بـ {-и}، مثل {обними́} في «Кофеви́но».</li></ul>`},
-   bridge:{en:`{око́шко} works like the Arabic diminutive: <ar>كتاب ← كُتيّب</ar>, <ar>بيت ← بُيَيت</ar>. Arabic changes the inside of the word; Russian adds an ending.`,
-           ar:`{око́шко} مثل التصغير في العربية: <ar>كتاب ← كُتيّب</ar>، <ar>بيت ← بُيَيت</ar>. العربية تغيّر داخل الكلمة، والروسية تضيف نهاية.`},
-   words:["хо́чешь","хочу́","со́лнце","ла́мпа","вме́сто","око́шко","живи́","сосе́д"],
-   phrases:["Хо́чешь ко́фе?","Ты хо́чешь спать?","Хо́чешь чай вме́сто ко́фе?","Я ви́жу со́лнце.","Где ла́мпа?","Сосе́ди спят."]},
-  {en:"Sweet oranges, long stories", ar:"برتقال حلو وقصص طويلة",
-   body:{en:`<ul><li>One and many: {апельси́н → апельси́ны}, {расска́з → расска́зы}, {пе́сня → пе́сни}.</li>
-<li>The describing word changes with them: {сла́дкий апельси́н}, {сла́дкие апельси́ны}; {дли́нный расска́з}, {дли́нные расска́зы}; {но́вая пе́сня}, {но́вые пе́сни}.</li>
-<li>In the song you hear {сла́дких} and {дли́нных}. They are the same words, {сла́дкий} and {дли́нный}: catch them by how they start.</li></ul>`,
-         ar:`<ul><li>المفرد والجمع: {апельси́н ← апельси́ны}، {расска́з ← расска́зы}، {пе́сня ← пе́сни}.</li>
-<li>والصفة تتغيّر معها: {сла́дкий апельси́н} و{сла́дкие апельси́ны}؛ {дли́нный расска́з} و{дли́нные расска́зы}؛ {но́вая пе́сня} و{но́вые пе́сни}.</li>
-<li>في الأغنية تسمع⟦ين|⟧ {сла́дких} و{дли́нных}. إنهما الكلمتان نفسهما، {сла́дкий} و{дли́нный}: ⟦التقطيهما|التقطهما⟧ من بدايتهما.</li></ul>`},
-   bridge:{en:`Oranges carry the name of a faraway place. {апельси́н} came through Dutch and means “apple from China”; Arabic <ar>برتقال</ar> comes from Portugal.`,
-           ar:`يحمل البرتقال اسم بلد بعيد: {апельси́н} جاءت عبر الهولندية ومعناها «تفاحة من الصين»، و<ar>برتقال</ar> بالعربية من اسم البرتغال.`},
-   words:["апельси́н","сла́дкий","расска́з","дли́нный","пе́сня","му́зыка","но́вый"],
-   phrases:["Хо́чешь сла́дкий апельси́н?","Я люблю́ сла́дкие апельси́ны.","Э́то дли́нный расска́з.","Я люблю́ дли́нные расска́зы.","Хо́чешь но́вые пе́сни?","В голове́ му́зыка."]},
-  {en:"The sea and all the stars", ar:"البحر وكلّ النجوم",
-   body:{en:`<ul><li>{звезда́ → звёзды}: one star, many stars. The stress moves and {е} becomes {ё}. {все} = all: {все звёзды}.</li>
-<li>{огро́мный} is more than {большо́й}: huge. {любо́вь} is a she-word, so {огро́мная любо́вь}.</li>
-<li>{спать} = to sleep. It stays as it is after {хочу́}: {Я хочу́ спать.}</li>
-<li>{то́же} = too. It comes before the verb: {Я то́же хочу́ спать.}</li></ul>`,
-         ar:`<ul><li>{звезда́ ← звёзды}: نجمة ونجوم. ينتقل النبر وتصير {е} حرف {ё}. و{все} = كلّ: {все звёзды}.</li>
-<li>{огро́мный} أكثر من {большо́й}: ضخم. و{любо́вь} كلمة مؤنثة، لذلك {огро́мная любо́вь}.</li>
-<li>{спать} = أن ينام. تبقى كما هي بعد {хочу́}: {Я хочу́ спать.}</li>
-<li>{то́же} = أيضًا. تأتي قبل الفعل: {Я то́же хочу́ спать.}</li></ul>`},
-   words:["мо́ре","рай","все звёзды","огро́мный","любо́вь","голова́","спать","то́же"],
-   phrases:["Мо́ре — э́то рай.","Хо́чешь мо́ре и все звёзды?","Я ви́жу все звёзды.","Э́то огро́мная любо́вь.","Я то́же хочу́ спать."]}
- ]},
-{id:"milaya", ru:"Ми́лая моя́", by:"Ю́рий Ви́збор", en:"My dear", ar:"يا عزيزتي",
- video:"jlvrx6PZSXw",
- ps:["moy-tvoy","moy-tvoy:adj"],
- notes:[
-  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
-   body:{en:`<p>The campfire song: many Russians can sing it with a guitar. It's slow, and every word is clear. The chorus calls a beloved woman {ми́лая моя́} and {со́лнышко лесно́е}, my little forest sun.</p>
-<p>Listen for {ми́лая}, {моя́} and {со́лнышко}.</p>`,
-         ar:`<p>أغنية نار المخيّم: كثير من الروس يستطيعون غناءها مع الغيتار. بطيئة، وكل كلمة فيها واضحة. اللازمة تنادي امرأة حبيبة {ми́лая моя́} و{со́лнышко лесно́е}: شُمَيستي في الغابة.</p>
-<p>استمع⟦ي|⟧ لـ {ми́лая} و{моя́} و{со́лнышко}.</p>`}},
-  {id:"who", en:"Who is Vizbor", ar:"من هو فيزبور",
-   body:{en:`<p>Yuri Vizbor (1934–1984) was a journalist, mountaineer and bard: one of the poets who sang their own poems with a guitar in the 1960s and 70s. Their songs spread on home tape recordings, outside the official radio.</p>`,
-         ar:`<p>يوري فيزبور (1934–1984) صحفي ومتسلّق جبال وشاعر مغنٍّ: من الشعراء الذين غنّوا قصائدهم مع الغيتار في الستينيات والسبعينيات. انتشرت أغانيهم على تسجيلات منزلية، بعيدًا عن الإذاعة الرسمية.</p>`}}
- ],
- lessons:[
-  {en:"My dear, my little sun", ar:"يا عزيزتي، يا شُمَيستي",
-   body:{en:`<ul><li>{ми́лый → ми́лая}: a describing word follows the word it describes: {ми́лый друг}, {ми́лая подру́га}.</li>
-<li>{со́лнышко} is a small, dear {со́лнце}: {-ышко}, like {-шко} in {око́шко}. Russians call someone they love {со́лнышко}.</li>
-<li>{лес} = forest; {лесно́й} = of the forest.</li></ul>`,
-         ar:`<ul><li>{ми́лый → ми́лая}: الصفة تتبع الموصوف: {ми́лый друг}، {ми́лая подру́га}.</li>
-<li>{со́лнышко} شمس صغيرة عزيزة من {со́лнце}: {-ышко} مثل {-шко} في {око́шко}. ينادي الروس من يحبّون {со́лнышко}.</li>
-<li>{лес} = غابة؛ {лесно́й} = من الغابة.</li></ul>`},
-   bridge:{en:`Arabic calls a loved one the moon, <ar>يا قمر</ar>; Russian calls her the sun, {со́лнышко}. And <ar>يا عمري</ar> sits close to {ми́лая моя́}.`,
-           ar:`العربية تنادي الحبيبة بالقمر: <ar>يا قمر</ar>؛ والروسية تناديها بالشمس: {со́лнышко}. و<ar>يا عمري</ar> قريبة من {ми́лая моя́}.`},
-   words:["ми́лая","ми́лый","со́лнышко","со́лнце","лес","подру́га"],
-   phrases:["Ты моя́ ми́лая подру́га.","Где ты, моё со́лнышко?","Я люблю́ лес."]}
- ]},
-{id:"osen", ru:"Что тако́е о́сень", by:"ДДТ", en:"What is autumn", ar:"ما الخريف", year:1991,
- video:"7VtUM8jsFSQ",
- ps:["no-is","chunks:more"],
- notes:[
-  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
-   body:{en:`<p>One of the best-loved Russian rock songs. The singer keeps asking {Что тако́е о́сень?} and answers with pictures, each built like {Э́то не́бо.}: no verb, just like the Arabic nominal sentence.</p>
-<p>On the first listen, catch {о́сень}, {э́то} and {не́бо}.</p>`,
-         ar:`<p>من أحبّ أغاني الروك الروسية. المغنّي يسأل مرة بعد مرة {Что тако́е о́сень?} ويجيب بصور، كل منها مبني مثل {Э́то не́бо.}: بلا فعل، مثل الجملة الاسمية تمامًا.</p>
-<p>في الاستماع الأول التقط⟦ي|⟧ {о́сень} و{э́то} و{не́бо}.</p>`}},
-  {id:"who", en:"Who are DDT", ar:"من هي فرقة «ДДТ»",
-   body:{en:`<p>DDT is a rock band from Ufa, Zemfira's home city, led by Yuri Shevchuk since 1980. Shevchuk is known for speaking his mind: in 2022 he was fined after speaking against the war in Ukraine at a concert.</p>`,
-         ar:`<p>«ДДТ» فرقة روك من أوفا، مدينة زيمفيرا، يقودها يوري شيفتشوك منذ 1980. شيفتشوك معروف بصراحته: في 2022 فُرضت عليه غرامة بعد أن تكلّم ضد الحرب في أوكرانيا في حفلة.</p>`}}
- ],
- lessons:[
-  {en:"What is…? It's…", ar:"ما هو…؟ هو…",
-   body:{en:`<ul><li>{Что тако́е…?} = What is…? It asks what something is, or what a word means: {Что тако́е «рейс»?}</li>
-<li>The answer needs no verb: {О́сень — э́то дождь.} The dash stands where English says “is”.</li>
-<li>{о́сень → о́сенью} = in autumn, with no {в}: {О́сенью хо́лодно.}</li>
-<li>{дождь} = rain.</li></ul>`,
-         ar:`<ul><li>{Что тако́е…?} = ما هو…؟ تسأل عن الشيء أو عن معنى الكلمة: {Что тако́е «рейс»?}</li>
-<li>الجواب لا يحتاج إلى فعل: {О́сень — э́то дождь.} الشَّرطة مكان «هو».</li>
-<li>{о́сень → о́сенью} = في الخريف، بلا {в}: {О́сенью хо́лодно.}</li>
-<li>{дождь} = مطر.</li></ul>`},
-   bridge:{en:`The answer is a pure nominal sentence: <ar>الخريف هو المطر</ar>. Russian {э́то} plays the part of the Arabic <ar>هو</ar>.`,
-           ar:`الجواب جملة اسمية خالصة: <ar>الخريف هو المطر</ar>. و{э́то} الروسية تقوم بدور <ar>هو</ar>.`},
-   words:["что тако́е","о́сень","о́сенью","не́бо","дождь","э́то"],
-   phrases:["Что тако́е о́сень?","О́сень — э́то дождь.","О́сенью хо́лодно."]}
- ]},
-{id:"zvezda", ru:"Звезда́ по и́мени Со́лнце", by:"Кино́", en:"A star called the Sun", ar:"نجمة اسمها الشمس", year:1989,
- video:"NfM9eg7OAcw",
- ps:["no-is","chunks"],
- notes:[
-  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
-   body:{en:`<p>The title song of Kino's 1989 album. Viktor Tsoi sings slowly and very clearly, which makes Kino a favourite of Russian learners. The song looks down on a city and on a war that has gone on for two thousand years with no real reason: an antiwar picture.</p>
-<p>Listen for {звезда́}, {со́лнце} and {го́род}.</p>`,
-         ar:`<p>أغنية العنوان في ألبوم «كينو» لعام 1989. يغنّي فيكتور تسوي ببطء وبوضوح شديد، ولهذا يحبّ متعلّمو الروسية فرقة «كينو». الأغنية تنظر من فوق إلى مدينة وإلى حرب مستمرة منذ ألفي عام بلا سبب حقيقي: صورة ضد الحرب.</p>
-<p>استمع⟦ي|⟧ لـ {звезда́} و{со́лнце} و{го́род}.</p>`}},
-  {id:"who", en:"Who was Viktor Tsoi", ar:"من كان فيكتور تسوي",
-   body:{en:`<p>Viktor Tsoi (1962–1990), Korean-Russian, was the voice of the last Soviet generation. He died in a car crash at 28. In Moscow a wall on the Arbat is still covered with fans' messages: {Цой жив}, Tsoi lives. You already met the band's name in «Кофеви́но».</p>`,
-         ar:`<p>فيكتور تسوي (1962–1990)، روسي من أصل كوري، كان صوت آخر جيل سوفيتي. مات في حادث سيارة في الثامنة والعشرين. وفي موسكو ما زال جدار في شارع أربات مغطّى برسائل المعجبين: {Цой жив}، أي «تسوي حيّ». وقد ⟦صادفتِ|صادفتَ⟧ اسم الفرقة في «Кофеви́но».</p>`}}
- ],
- lessons:[
-  {en:"A star, a name, a war", ar:"نجمة، واسم، وحرب",
-   body:{en:`<ul><li>{звезда́} = star: {Со́лнце — э́то звезда́.}</li>
-<li>{по и́мени} = called, by the name of: {Кот по и́мени Ба́рсик.}</li>
-<li>{война́} = war, {мир} = peace: {Война́ — э́то пло́хо.}</li></ul>`,
-         ar:`<ul><li>{звезда́} = نجمة: {Со́лнце — э́то звезда́.}</li>
-<li>{по и́мени} = اسمه، يُدعى: {Кот по и́мени Ба́рсик.} قطّ اسمه بارسيك.</li>
-<li>{война́} = حرب، {мир} = سلام: {Война́ — э́то пло́хо.}</li></ul>`},
-   words:["звезда́","со́лнце","по и́мени","война́","мир","го́род"],
-   phrases:["Со́лнце — э́то звезда́.","Кот по и́мени Ба́рсик.","Война́ — э́то пло́хо."]}
- ]},
-{id:"mne-nravitsya", ru:"Мне нра́вится", by:"А́лла Пугачёва", en:"I like it", ar:"يعجبني", year:1975,
- video:"NHhFjFkJeYE",
- ps:["nravitsya","nravitsya:state","ty-vy","with"],
- pd:"Tsvetaeva died in 1941; written in 1915. The film sings most of the poem",
- text:`Мне нра́вится, что вы больны́ не мной,
-Мне нра́вится, что я больна́ не ва́ми,
-Что никогда́ тяжёлый шар земно́й
-Не уплывёт под на́шими нога́ми.
-Мне нра́вится, что мо́жно быть смешно́й —
-Распу́щенной — и не игра́ть слова́ми,
-И не красне́ть уду́шливой волно́й,
-Слегка́ соприкосну́вшись рукава́ми.
-
-Мне нра́вится ещё, что вы при мне
-Споко́йно обнима́ете другу́ю,
-Не про́чите мне в а́довом огне́
-Горе́ть за то, что я не вас целу́ю.
-Что и́мя не́жное моё, мой не́жный, не
-Упомина́ете ни днём, ни но́чью — всу́е…
-Что никогда́ в церко́вной тишине́
-Не пропою́т над на́ми: аллилу́йя!
-
-Спаси́бо вам и се́рдцем и руко́й
-За то, что вы меня́ — не зна́я са́ми! —
-Так лю́бите: за мой ночно́й поко́й,
-За ре́дкость встреч зака́тными часа́ми,
-За на́ши не-гуля́нья под луно́й,
-За со́лнце, не у нас над голова́ми, —
-За то, что вы больны́ — увы́! — не мной,
-За то, что я больна́ — увы́! — не ва́ми!`,
- notes:[
-  {id:"before", en:"Before you listen", ar:"قبل أن تستمع",
-   body:{en:`<p>From the New Year film «Иро́ния судьбы́» (1975), which Russian TV still shows every 31 December. The words are a poem Marina Tsvetaeva wrote in 1915, and almost every line starts with {мне нра́вится}: I like (it that)…</p>
-<p>The poem speaks to someone as {вы}, at a respectful distance. Listen for {мне нра́вится} and {вы}.</p>`,
-         ar:`<p>من فيلم رأس السنة «Иро́ния судьбы́» (1975)، الذي ما زال التلفزيون الروسي يعرضه كل 31 ديسمبر. الكلمات قصيدة كتبتها مارينا تسفيتايفا عام 1915، وكل سطر تقريبًا يبدأ بـ {мне нра́вится}: يعجبني (أنّ)…</p>
-<p>القصيدة تخاطب الشخص بـ {вы}، بمسافة من الاحترام. استمع⟦ي|⟧ لـ {мне нра́вится} و{вы}.</p>`}},
-  {id:"who", en:"Tsvetaeva and Pugacheva", ar:"تسفيتايفا وبوغاتشيفا",
-   body:{en:`<p>Marina Tsvetaeva (1892–1941) is one of the great Russian poets. She left Russia after the revolution and came back in 1939; her husband and daughter were arrested soon after. Alla Pugacheva, who sings the heroine's songs in the film, became the biggest pop star of the Soviet Union. In 2022 she asked to be named a “foreign agent” too, in solidarity with her husband, who had been labelled one for speaking against the war.</p>`,
-         ar:`<p>مارينا تسفيتايفا (1892–1941) من كبار الشعراء الروس. غادرت روسيا بعد الثورة وعادت عام 1939، واعتُقل زوجها وابنتها بعد عودتها بقليل. أمّا آلا بوغاتشيفا، التي تغنّي أغاني البطلة في الفيلم، فصارت أكبر نجمة بوب في الاتحاد السوفيتي. وفي 2022 طلبت أن تُصنَّف «عميلة أجنبية» هي أيضًا، تضامنًا مع زوجها الذي صُنّف كذلك لأنه عارض الحرب.</p>`}}
- ],
- lessons:[
-  {en:"I like that…", ar:"يعجبني أنّ…",
-   body:{en:`<ul><li>{мне нра́вится, что…} = I like (it) that…: {Мне нра́вится, что вы здесь.}</li>
-<li>To someone you call {вы}: {Вам нра́вится чай?}</li>
-<li>{пе́сня} = song: {Мне нра́вится э́та пе́сня.}</li></ul>`,
-         ar:`<ul><li>{мне нра́вится, что…} = يعجبني أنّ…: {Мне нра́вится, что вы здесь.}</li>
-<li>لمن ⟦تخاطبينه|تخاطبه⟧ بـ {вы}: {Вам нра́вится чай?}</li>
-<li>{пе́сня} = أغنية: {Мне нра́вится э́та пе́сня.}</li></ul>`},
-   bridge:{en:`Exactly <ar>يعجبني أنّ…</ar>: the thing does the pleasing, and the person who likes it is “to me”.`,
-           ar:`تمامًا مثل <ar>يعجبني أنّ…</ar>: الشيء هو الذي يُعجب، ومن يحبّه في صيغة «لي».`},
-   words:["нра́вится","вы","что","пе́сня","о́чень"],
-   phrases:["Мне нра́вится, что вы здесь.","Вам нра́вится чай?","Мне о́чень нра́вится э́та пе́сня."]},
-  {en:"Hand, heart and a heavy ball", ar:"اليد والقلب وكرة ثقيلة",
-   body:{en:`<ul><li>{наш} = our. It changes like {мой}: {наш дом}, {на́ша ма́ма}, {на́ше се́рдце}, {на́ши но́ги}.</li>
-<li>{шар} is a ball. The {тяжёлый шар} in the poem is the Earth itself, which will never float away from under our feet.</li>
-<li>In the song these words come with other endings: {нога́ми}, {руко́й}, {се́рдцем}, {голова́ми}. Catch them by how they start: {нога́}, {рука́}, {се́рдце}, {голова́}.</li></ul>`,
-         ar:`<ul><li>{наш} = ـنا. تتغيّر مثل {мой}: {наш дом} بيتنا، {на́ша ма́ма} أمّنا، {на́ше се́рдце} قلبنا، {на́ши но́ги} أقدامنا.</li>
-<li>{шар} كرة. و{тяжёлый шар} في القصيدة هي الأرض نفسها، التي لن تسبح أبدًا بعيدًا من تحت أقدامنا.</li>
-<li>في الأغنية تأتي هذه الكلمات بنهايات أخرى: {нога́ми}، {руко́й}، {се́рдцем}، {голова́ми}. ⟦التقطيها|التقطها⟧ من بدايتها: {нога́}، {рука́}، {се́рдце}، {голова́}.</li></ul>`},
-   bridge:{en:`To propose marriage in Russian is to offer “hand and heart”, {рука́ и се́рдце}. Arabic asks only for the hand: <ar>طلب يدها</ar>.`,
-           ar:`عرض الزواج بالروسية هو تقديم «اليد والقلب»: {рука́ и се́рдце}. والعربية تكتفي باليد: <ar>طلب يدها</ar>.`},
-   words:["наш","нога́","рука́","се́рдце","голова́","тяжёлый","шар"],
-   phrases:["Вот на́ши но́ги.","Э́то тяжёлый шар.","Вот моя́ рука́ и моё се́рдце."]},
-  {en:"My tender name", ar:"اسمي الرقيق",
-   body:{en:`<ul><li>{и́мя не́жное моё}: my tender name. Poems may put {моё} last; in everyday speech it is {моё не́жное и́мя}. {и́мя} ends in {-я} but goes with {моё}.</li>
-<li>{обнима́ть} → {я обнима́ю}, {вы обнима́ете}. {целова́ть} → {я целу́ю}, {вы целу́ете}: {-ова-} turns into {-у-}.</li>
-<li>{больна́} = ill, about a woman. About a man it is {бо́лен}; with {вы} it is {больны́}. In the poem it means lovesick: “ill, but not with me”.</li></ul>`,
-         ar:`<ul><li>{и́мя не́жное моё}: اسمي الرقيق. في الشعر قد تأتي {моё} في الآخر؛ وفي الكلام اليومي {моё не́жное и́мя}. {и́мя} تنتهي بـ {-я} لكنها تأتي مع {моё}.</li>
-<li>{обнима́ть} ← {я обнима́ю}، {вы обнима́ете}. {целова́ть} ← {я целу́ю}، {вы целу́ете}: تتحوّل {-ова-} إلى {-у-}.</li>
-<li>{больна́} = مريضة. وللرجل {бо́лен}، ومع {вы} تصير {больны́}. والمقصود في القصيدة مرض الحبّ: «مريض، لكن ليس بي».</li></ul>`},
-   bridge:{en:`{игра́ть слова́ми}, to play with words, is the same picture as Arabic <ar>التلاعب بالكلمات</ar>.`,
-           ar:`{игра́ть слова́ми} هي الصورة نفسها في العربية: <ar>التلاعب بالكلمات</ar>.`},
-   words:["и́мя","не́жный","сло́во","игра́ть слова́ми","обнима́ть","целова́ть","больна́"],
-   phrases:["И́мя не́жное моё.","Мне нра́вится игра́ть слова́ми.","Я обнима́ю и целу́ю ма́му.","Она́ больна́."]},
-  {en:"Day, night, silence", ar:"النهار والليل والهدوء",
-   body:{en:`<ul><li>{днём} = in the daytime, {но́чью} = at night. The poem says {ни днём, ни но́чью}: neither by day nor by night.</li>
-<li>{никогда́} = never. The verb still needs {не}: {Я никогда́ не сплю днём.}</li>
-<li>{тишина́} = silence. {аллилу́йя} is sung in church; here it belongs to a wedding that will never be.</li></ul>`,
-         ar:`<ul><li>{днём} = في النهار، {но́чью} = في الليل. وتقول القصيدة {ни днём, ни но́чью}: لا في النهار ولا في الليل.</li>
-<li>{никогда́} = أبدًا. ويبقى الفعل بحاجة إلى {не}: {Я никогда́ не сплю днём.} كما في «لا أنام أبدًا».</li>
-<li>{тишина́} = الهدوء. و{аллилу́йя} تُرتَّل في الكنيسة؛ وهي هنا لعرس لن يكون.</li></ul>`},
-   bridge:{en:`In Russian the moon is “she”, {луна́}, and the sun is neither, {со́лнце}. Arabic has it the other way: <ar>القمر</ar> is “he” and <ar>الشمس</ar> is “she”.`,
-           ar:`القمر بالروسية مؤنث، {луна́}، والشمس محايدة، {со́лнце}. والعربية بالعكس: <ar>القمر</ar> مذكّر و<ar>الشمس</ar> مؤنثة.`},
-   words:["днём","но́чью","со́лнце","луна́","тишина́","никогда́","аллилу́йя"],
-   phrases:["Днём со́лнце, а но́чью луна́.","Мне о́чень нра́вится тишина́.","Я никогда́ не сплю днём."]}
- ]},
-{id:"ty-i-vy", kind:"poem", ru:"Ты и вы", by:"Алекса́ндр Пу́шкин", en:"Thou and you", ar:"«ты» و«вы»", year:1828,
- ps:["ty-vy","with"],
- pd:"Pushkin died in 1837; written in 1828",
- text:`Пусто́е вы серде́чным ты
-Она́, обмо́лвясь, замени́ла,
-И все счастли́вые мечты́
-В душе́ влюблённой возбуди́ла.
-Пред ней заду́мчиво стою́,
-Свести́ оче́й с неё нет си́лы;
-И говорю́ ей: как вы ми́лы!
-И мы́слю: как тебя́ люблю́!`,
- notes:[
-  {id:"before", en:"Before you read", ar:"قبل أن تقرأ",
-   body:{en:`<p>Eight lines about a slip of the tongue. The woman he loves says {ты} to Pushkin instead of {вы}, by accident, and that one word sets him dreaming. Out loud he still answers politely, with {вы}. Inside, he says {ты}.</p>
-<p>Catch the last two lines: {как вы ми́лы!}, how sweet you are (polite), and {как тебя́ люблю́!}, how I love you (close).</p>`,
-         ar:`<p>ثمانية أسطر عن زلّة لسان. المرأة التي يحبّها تقول لبوشكين {ты} بدل {вы}، بالخطأ، وهذه الكلمة الواحدة تطلق أحلامه. بصوت عالٍ ما زال يجيبها بأدب، بـ{вы}. وفي داخله يقول {ты}.</p>
-<p>انتبه⟦ي|⟧ إلى السطرين الأخيرين: {как вы ми́лы!}، ما ألطف حضرتك (باحترام)، و{как тебя́ люблю́!}، كم أحبّك (بقرب).</p>`}},
-  {id:"who", en:"Who is Pushkin", ar:"من هو بوشكين",
-   body:{en:`<p>Alexander Pushkin (1799–1837) is to Russian what Shakespeare is to English, or al-Mutanabbi to Arabic: everyone quotes him, often without knowing it. His great-grandfather, Abram Gannibal, was born in Africa, taken as a boy to Istanbul and then to the court of Peter the Great. In 1824 Pushkin wrote «Подража́ния Кора́ну», nine poems after verses of the Quran. His birthday, 6 June, is Russian Language Day.</p>`,
-         ar:`<p>ألكسندر بوشكين (1799–1837) هو للروسية ما شكسبير للإنجليزية، أو المتنبي للعربية: الجميع يقتبسونه، وكثيرًا دون أن يعرفوا. وُلد جدّ أمّه، أبرام غانيبال، في أفريقيا، وأُخذ صبيًّا إلى إسطنبول ثم إلى بلاط بطرس الأكبر. وفي عام 1824 كتب بوشكين «Подража́ния Кора́ну»، تسع قصائد مستوحاة من آيات القرآن. ويوم ميلاده، 6 يونيو، هو يوم اللغة الروسية.</p>`}}
- ],
- lessons:[
-  {en:"ты inside, вы outside", ar:"ты في الداخل، вы في الخارج",
-   body:{en:`<ul><li>She switched from {вы} to {ты}; out loud, he didn't.</li>
-<li>{как вы ми́лы!} how sweet you are · {как тебя́ люблю́!} how I love you</li>
-<li>{серде́чным ты}: “with a heartfelt ты”, the with-form. She replaced вы with ты.</li>
-<li>{мечта́} dream · {душа́} soul, and {в душе́} in the soul, the where-form.</li></ul>`,
-         ar:`<ul><li>انتقلت هي من {вы} إلى {ты}؛ أما هو فلم ينتقل بصوت عالٍ.</li>
-<li>{как вы ми́лы!} ما ألطف حضرتك · {как тебя́ люблю́!} كم أحبّك</li>
-<li>{серде́чным ты}: «بـ ты قلبية»، صيغة «مع». استبدلت ты بـ вы.</li>
-<li>{мечта́} حلم · {душа́} روح، و{в душе́} في الروح، صيغة المكان.</li></ul>`},
-   bridge:{en:`Arabic love poetry slides between <ar>أنتِ</ar> and the distant third person (<ar>هي</ar>, <ar>ليلى</ar>) the same way: how you address someone is how close you dare to be.`,
-           ar:`الغزل العربي يتنقّل بالطريقة نفسها بين <ar>أنتِ</ar> وضمير الغائب البعيد (<ar>هي</ar>، <ar>ليلى</ar>): طريقة المخاطبة تقول كم تجرؤ على الاقتراب.`},
-   words:["ты","вы","мечта́","душа́"],
-   phrases:["Мо́жно на ты?","Как я тебя́ люблю́!"]}
- ]},
-{id:"mukha", kind:"poem", ru:"Му́ха", by:"О́сип Мандельшта́м", en:"The fly", ar:"الذبابة",
- lyrics:"https://www.culture.ru/poems/41716/mukha",
- ps:["nravitsya:state","v-prep:to","ya-form","acc-masc:pron","idu-edu"],
- notes:[
-  {id:"before", en:"Before you read", ar:"قبل أن تقرأ",
-   body:{en:`<p>A tiny poem for children by one of the greatest Russian poets. Twelve short lines: someone asks a fly that has fallen into the milk how it's doing, and the fly answers and asks for help.</p>
-<p>It's a dialogue, so read it aloud in two voices. Listen for {молоко́}, {ты} and {тебе́}.</p>`,
-         ar:`<p>قصيدة صغيرة للأطفال كتبها أحد أعظم الشعراء الروس. اثنا عشر سطرًا قصيرًا: شخص يسأل ذبابة وقعت في الحليب عن حالها، فتجيب الذبابة وتطلب المساعدة.</p>
-<p>إنها حوار، ⟦فاقرئيها|فاقرأها⟧ بصوت عالٍ بصوتين. انتبه⟦ي|⟧ لـ {молоко́} و{ты} و{тебе́}.</p>`}},
-  {id:"who", en:"Who is Mandelstam", ar:"من هو ماندلشتام",
-   body:{en:`<p>Osip Mandelstam (1891–1938) is one of the great Russian poets of the 20th century. In the 1920s, when he could hardly publish his own poems, he wrote small, playful books for children. He was arrested twice for his poetry and died in a Soviet transit camp near Vladivostok.</p>`,
-         ar:`<p>أوسيب ماندلشتام (1891–1938) من كبار الشعراء الروس في القرن العشرين. في العشرينيات، حين كان نشر قصائده شبه مستحيل، كتب كتبًا صغيرة مرحة للأطفال. اعتُقل مرتين بسبب شعره، ومات في معسكر عبور سوفيتي قرب فلاديفوستوك.</p>`}}
- ],
- lessons:[
-  {en:"A fly in the milk", ar:"ذبابة في الحليب",
-   body:{en:`<ul><li>{в молоко́} = into the milk: going into something. {в молоке́} = in the milk: being there. For an “it” word the where-to form doesn't change.</li>
-<li>{куда́?} = where to? {где?} = where? Russian keeps them apart, like <ar>إلى أين</ar> and <ar>أين</ar>.</li>
-<li>{Тебе́ хорошо́?} = are you all right? Word for word: “to you, good?”. It's built like {мне хо́лодно}. {нелегко́} = not easy: {не} + {легко́}.</li>
-<li>{немно́жко} = a little bit, a warm form of {немно́го}.</li></ul>`,
-         ar:`<ul><li>{в молоко́} = إلى داخل الحليب: الذهاب إلى داخل شيء. {в молоке́} = في الحليب: الوجود هناك. في الكلمة المحايدة لا تتغيّر صيغة «إلى أين».</li>
-<li>{куда́?} = إلى أين؟ {где?} = أين؟ الروسية تفرّق بينهما مثل <ar>إلى أين</ar> و<ar>أين</ar>.</li>
-<li>{Тебе́ хорошо́?} = هل أنت بخير؟ حرفيًا: «لك، جيد؟». مبنية مثل {мне хо́лодно}. {нелегко́} = ليس سهلًا: {не} + {легко́}.</li>
-<li>{немно́жко} = قليلًا، صيغة حانية من {немно́го}.</li></ul>`},
-   bridge:{en:`{Тебе́ хорошо́?} is close to <ar>هل يطيب لك؟</ar> or <ar>هل أنت مرتاح؟</ar>: the person who feels it stands in the “to whom” form, like <ar>لك</ar>.`,
-           ar:`{Тебе́ хорошо́?} قريبة من <ar>هل يطيب لك؟</ar>: صاحب الشعور في صيغة «لِمَن»، مثل <ar>لك</ar>.`},
-   words:["му́ха","молоко́","куда́","хорошо́","нелегко́","немно́жко","тебе́"],
-   phrases:["Му́ха в молоке́.","Куда́ ты идёшь?","Тебе́ хорошо́?","Мне нелегко́."]},
-  {en:"Help me!", ar:"ساعدني!",
-   body:{en:`<ul><li>{не могу́} = I can't. {помогу́} = I'll help: one finished action, so it's the future.</li>
-<li>Requests to a friend: after a vowel they end in {-й}: {пожале́й} (have pity), {переле́й} (pour it over). Otherwise in {-и}, like {обними́}.</li>
-<li>{ча́шка} = cup, {ло́жка} = spoon. {лу́чше} = better.</li></ul>`,
-         ar:`<ul><li>{не могу́} = لا أستطيع. {помогу́} = سأساعد: فعل واحد مكتمل، لذلك هو للمستقبل.</li>
-<li>الطلب من صديق: بعد حرف علّة ينتهي بـ {-й}: {пожале́й} (ارحمي)، {переле́й} (اسكبي). وإلا فبـ {-и} مثل {обними́}.</li>
-<li>{ча́шка} = فنجان، {ло́жка} = ملعقة. {лу́чше} = أفضل.</li></ul>`},
-   words:["могу́","помогу́","пожале́й","переле́й","ча́шка","ло́жка","лу́чше","меня́"],
-   phrases:["Я не могу́.","Я тебе́ помогу́.","Где ча́шка и ло́жка?"]}
- ]},
-{id:"noch", kind:"poem", ru:"Ночь, у́лица, фона́рь, апте́ка…", by:"Алекса́ндр Блок", en:"Night, street, street lamp, pharmacy…", ar:"ليل، شارع، فانوس، صيدلية…", year:1912,
- ps:["no-is","v-prep"],
- pd:"Blok died in 1921; written in 1912",
- text:`Ночь, у́лица, фона́рь, апте́ка,
-Бессмы́сленный и ту́склый свет.
-Живи́ ещё хоть че́тверть ве́ка —
-Всё бу́дет так. Исхо́да нет.
-
-Умрёшь — начнёшь опя́ть снача́ла
-И повтори́тся всё, как встарь:
-Ночь, ледяна́я рябь кана́ла,
-Апте́ка, у́лица, фона́рь.`,
- notes:[
-  {id:"before", en:"Before you read", ar:"قبل أن تقرأ",
-   body:{en:`<p>Eight lines, and one of the most quoted Russian poems. The first line is just four city nouns, with no verb: night, street, street lamp, pharmacy. The poem ends where it began, with the same four words.</p>
-<p>Listen for {ночь}, {у́лица}, {фона́рь} and {апте́ка}. The rest of the poem is for listening: its words are glossed, not taught.</p>`,
-         ar:`<p>ثمانية أسطر، ومن أكثر القصائد الروسية اقتباسًا. السطر الأول أربعة أسماء من المدينة بلا فعل: ليل، شارع، فانوس، صيدلية. وتنتهي القصيدة حيث بدأت، بالكلمات الأربع نفسها.</p>
-<p>استمع⟦ي|⟧ لـ {ночь} و{у́лица} و{фона́рь} و{апте́ка}. بقية القصيدة للاستماع: كلماتها مشروحة، لا للحفظ.</p>`}},
-  {id:"who", en:"Who is Blok", ar:"من هو بلوك",
-   body:{en:`<p>Alexander Blok (1880–1921) was the great poet of St Petersburg. He wrote this poem in 1912. Russian poets love lines without verbs: Fet wrote a whole twelve-line poem with none, «Шёпот, ро́бкое дыха́нье».</p>`,
-         ar:`<p>ألكسندر بلوك (1880–1921) شاعر سانت بطرسبرغ الكبير، كتب هذه القصيدة عام 1912. يحبّ الشعراء الروس الأسطر بلا أفعال: كتب فيت قصيدة كاملة من اثني عشر سطرًا بلا فعل واحد، «Шёпот, ро́бкое дыха́нье».</p>`}}
- ],
- lessons:[
-  {en:"Four nouns, one picture", ar:"أربعة أسماء، صورة واحدة",
-   body:{en:`<ul><li>Four nouns in a row make a whole picture: no verb needed.</li>
-<li>{ночь → но́чью} = at night, like {о́сень → о́сенью}.</li>
-<li>{на у́лице} = in the street (Russian says “on the street”), {в апте́ке} = in the pharmacy.</li>
-<li>{фона́рь} = street lamp, {свет} = light.</li></ul>`,
-         ar:`<ul><li>أربعة أسماء متتالية ترسم صورة كاملة: لا حاجة إلى فعل.</li>
-<li>{ночь → но́чью} = في الليل، مثل {о́сень → о́сенью}.</li>
-<li>{на у́лице} = في الشارع (الروسية تقول «على الشارع»)، {в апте́ке} = في الصيدلية.</li>
-<li>{фона́рь} = فانوس الشارع، {свет} = ضوء.</li></ul>`},
-   bridge:{en:`Four nouns and no verb is the Arabic nominal style at its barest: <ar>ليلٌ، شارعٌ، فانوسٌ، صيدليةٌ</ar> sounds just as natural.`,
-           ar:`أربعة أسماء بلا فعل هي الأسلوب الاسمي في أبسط صوره: <ar>ليلٌ، شارعٌ، فانوسٌ، صيدليةٌ</ar> تبدو طبيعية بالعربية أيضًا.`},
-   words:["ночь","но́чью","у́лица","фона́рь","апте́ка","свет"],
-   phrases:["Но́чью на у́лице темно́.","Фона́рь на у́лице.","В апте́ке свет."]}
- ]},
 {id:"golova", ru:"Жить в твое́й голове́", by:"Земфи́ра", en:"To live in your head", ar:"أن أعيش في رأسك", year:2013,
  video:"lfLBb-Q4hlc",
  lyrics:"https://lyricstranslate.com/en/zhit-v-tvoey-golove-%D0%B6%D0%B8%D1%82%D1%8C-%D0%B2-%D1%82%D0%B2%D0%BE%D0%B5%D0%B9-%D0%B3%D0%BE%D0%BB%D0%BE%D0%B2%D0%B5-live-your-head.html",
@@ -4135,6 +4353,42 @@ songs: [
 <li>{не́бо} كلمة محايدة، لذلك «واحدة» هي {одно́}: {Не́бо одно́.} السماء واحدة.</li></ul>`},
    words:["океа́н","го́род","города́","любо́вь","ко́мната","не́бо","ого́нь","огни́","вино́"],
    phrases:["Ме́жду на́ми океа́н.","Я живу́ в Петербу́рге, а ты в Пари́же.","Моя́ любо́вь живёт в Пари́же.","В мое́й ко́мнате ко́фе и вино́.","Не́бо в Петербу́рге и в Пари́же одно́.","Огни́ в го́роде, а я в ко́мнате."]}
+ ]},
+{id:"ty-i-vy", kind:"poem", ru:"Ты и вы", by:"Алекса́ндр Пу́шкин", en:"Thou and you", ar:"«ты» و«вы»", year:1828,
+ ps:["ty-vy","with"],
+ pd:"Pushkin died in 1837; written in 1828",
+ text:`Пусто́е вы серде́чным ты
+Она́, обмо́лвясь, замени́ла,
+И все счастли́вые мечты́
+В душе́ влюблённой возбуди́ла.
+Пред ней заду́мчиво стою́,
+Свести́ оче́й с неё нет си́лы;
+И говорю́ ей: как вы ми́лы!
+И мы́слю: как тебя́ люблю́!`,
+ notes:[
+  {id:"before", en:"Before you read", ar:"قبل أن تقرأ",
+   body:{en:`<p>Eight lines about a slip of the tongue. The woman he loves says {ты} to Pushkin instead of {вы}, by accident, and that one word sets him dreaming. Out loud he still answers politely, with {вы}. Inside, he says {ты}.</p>
+<p>Catch the last two lines: {как вы ми́лы!}, how sweet you are (polite), and {как тебя́ люблю́!}, how I love you (close).</p>`,
+         ar:`<p>ثمانية أسطر عن زلّة لسان. المرأة التي يحبّها تقول لبوشكين {ты} بدل {вы}، بالخطأ، وهذه الكلمة الواحدة تطلق أحلامه. بصوت عالٍ ما زال يجيبها بأدب، بـ{вы}. وفي داخله يقول {ты}.</p>
+<p>انتبه⟦ي|⟧ إلى السطرين الأخيرين: {как вы ми́лы!}، ما ألطف حضرتك (باحترام)، و{как тебя́ люблю́!}، كم أحبّك (بقرب).</p>`}},
+  {id:"who", en:"Who is Pushkin", ar:"من هو بوشكين",
+   body:{en:`<p>Alexander Pushkin (1799–1837) is to Russian what Shakespeare is to English, or al-Mutanabbi to Arabic: everyone quotes him, often without knowing it. His great-grandfather, Abram Gannibal, was born in Africa, taken as a boy to Istanbul and then to the court of Peter the Great. In 1824 Pushkin wrote «Подража́ния Кора́ну», nine poems after verses of the Quran. His birthday, 6 June, is Russian Language Day.</p>`,
+         ar:`<p>ألكسندر بوشكين (1799–1837) هو للروسية ما شكسبير للإنجليزية، أو المتنبي للعربية: الجميع يقتبسونه، وكثيرًا دون أن يعرفوا. وُلد جدّ أمّه، أبرام غانيبال، في أفريقيا، وأُخذ صبيًّا إلى إسطنبول ثم إلى بلاط بطرس الأكبر. وفي عام 1824 كتب بوشكين «Подража́ния Кора́ну»، تسع قصائد مستوحاة من آيات القرآن. ويوم ميلاده، 6 يونيو، هو يوم اللغة الروسية.</p>`}}
+ ],
+ lessons:[
+  {en:"ты inside, вы outside", ar:"ты في الداخل، вы في الخارج",
+   body:{en:`<ul><li>She switched from {вы} to {ты}; out loud, he didn't.</li>
+<li>{как вы ми́лы!} how sweet you are · {как тебя́ люблю́!} how I love you</li>
+<li>{серде́чным ты}: “with a heartfelt ты”, the with-form. She replaced вы with ты.</li>
+<li>{мечта́} dream · {душа́} soul, and {в душе́} in the soul, the where-form.</li></ul>`,
+         ar:`<ul><li>انتقلت هي من {вы} إلى {ты}؛ أما هو فلم ينتقل بصوت عالٍ.</li>
+<li>{как вы ми́лы!} ما ألطف حضرتك · {как тебя́ люблю́!} كم أحبّك</li>
+<li>{серде́чным ты}: «بـ ты قلبية»، صيغة «مع». استبدلت ты بـ вы.</li>
+<li>{мечта́} حلم · {душа́} روح، و{в душе́} في الروح، صيغة المكان.</li></ul>`},
+   bridge:{en:`Arabic love poetry slides between <ar>أنتِ</ar> and the distant third person (<ar>هي</ar>, <ar>ليلى</ar>) the same way: how you address someone is how close you dare to be.`,
+           ar:`الغزل العربي يتنقّل بالطريقة نفسها بين <ar>أنتِ</ar> وضمير الغائب البعيد (<ar>هي</ar>، <ar>ليلى</ar>): طريقة المخاطبة تقول كم تجرؤ على الاقتراب.`},
+   words:["ты","вы","мечта́","душа́"],
+   phrases:["Мо́жно на ты?","Как я тебя́ люблю́!"]}
  ]},
 {id:"monopoliya", ru:"Монопо́лия", by:"Моне́точка", en:"Monopoly", ar:"مونوبولي", year:2024,
  video:"vwsSW-xXikw",

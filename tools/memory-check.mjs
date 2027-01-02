@@ -23,7 +23,7 @@ export function memoryCheck() {
   const keep=JSON.stringify(S);
   S.v=2;S.rows={"p:acc-fem":{r:[1,0,1],k:["a","b","c"]},"s:words":{r:[1],k:["d"]},"t:hello":{r:[1],k:["e"]}};S.fx={};S.srs={[w0.key]:{b:3,d:day0+2,n:5,w:1},[p0.key]:{b:4,d:day0+5,n:6,w:0}};S.asp={[w0.key]:"rsh",[p0.key]:"bs"};
   migrateV3();
-  if(S.v!==8||S.asp)E.push("migration: state not marked done or kinds of practice left behind");
+  if(S.v!==9||S.asp)E.push("migration: state not marked done or kinds of practice left behind");
   if(JSON.stringify(S.rows)!==JSON.stringify({"p:acc-fem":{r:[1,0,1]}}))E.push("migration: old accuracy rows left behind: "+JSON.stringify(S.rows));
   const mw=fxm(w0.key,"m");if(!mw||mw[0]!==4)E.push("migration: a word in box 3 should hold its meaning 4 days, got "+JSON.stringify(mw));
   if(!fxm(w0.key,"t")||!fxm(w0.key,"h")||!fxm(w0.key,"f"))E.push("migration: typed, heard and finding-it ways were not carried over");
@@ -33,11 +33,23 @@ export function memoryCheck() {
   Object.assign(S,JSON.parse(keep));S.fx={};S.srs={};S.seen={};S.ps={};S.done={};S.rd={};S.read={};S.rows={};S.mx=[];S.cl={};S.ls={};S.rl="";S.sn=1;S.v=8;S.ac=0;S.pa=0;S.la=Date.now();
   /* 2b. day stamps become clock stamps once, in the same order */
   { const k=JSON.stringify(S),[a,b]=[WORDS[1].key,WORDS[2].key];S.v=4;S.ac=500;S.fx={[a]:{m:[4,5,day0-9,2,0,3]},[b]:{m:[4,5,day0-2,2,0,3]}};S.mx=[{a:"в",b:"на",d:day0-3}];const r0=fsR(9,4);migrateV5();
-    if(S.v!==8||!near(fxRec(a,"m"),r0,.01)||!(fxRec(a,"m")<fxRec(b,"m"))||!near(S.mx[0].d,now()-3,.02))E.push("clock: day stamps were not carried over");
+    if(S.v!==9||!near(fxRec(a,"m"),r0,.01)||!(fxRec(a,"m")<fxRec(b,"m"))||!near(S.mx[0].d,now()-3,.02))E.push("clock: day stamps were not carried over");
     const w=JSON.stringify(S.fx);migrateV5();if(JSON.stringify(S.fx)!==w)E.push("clock: moved twice");
     RENAMED.forEach(([o,n])=>{if(!ITEMS[n]&&!ITEMS[plain(n)])E.push("renamed: no such sentence now: "+n);if(ITEMS[o])E.push("renamed: still in the course: "+o)});
     S.v=6;S.fx={[RENAMED[0][0]]:{m:[4,5,1,2,0,3]}};migrateV7();if(!S.fx[RENAMED[0][1]]||S.fx[RENAMED[0][0]])E.push("renamed: progress was not carried over");Object.assign(S,JSON.parse(k)); }
   /* 2b2. one memory per way, on the session clock (1.48): moved once, nothing fades by the move, a miss is kept, answers add up */
+  /* Culture on the path (1.51): someone 30, 60 or all steps in keeps her windows and her next step, and the lessons behind her come one at a time */
+  { const k=JSON.stringify(S);for(const n of [0,30,60,999]){Object.assign(S,JSON.parse(k));delete S.late;delete S.dv;S.v=8;S.srs={};S.seen={};S.done={};S.rd={};buildPath();
+      const own=STEPS.filter(x=>x.k!=="s"),part=own.slice(0,n);part.forEach(x=>{[...(x.words||[]),...x.phrases].forEach(w=>{S.srs[w.key]={n:1,w:0};S.seen[w.key]=1});if(x.k!=="t")S.done[x.id]=1;if(x.k==="r")S.rd[x.rid]=1});
+      const want=own.find(x=>!stepDone(x)),lit=part.length?Math.max(1,Math.min(40,Math.round(own.filter(stepDone).length/own.length*40))):0,total=STEPS.length;migrateV9();
+      const cur=curStep(),d=STEPS.filter(stepDone).length,at=cur?cur.i:0;
+      if(STEPS.length!==total||new Set(STEPS.map(x=>x.id)).size!==total)E.push("culture on the path, "+n+" steps in: steps lost or doubled");
+      if(n&&want&&(!cur||cur.id!==want.id))E.push("culture on the path, "+n+" steps in: the next step jumped to "+(cur&&cur.id)+", not "+want.id);
+      if(dvCount(d)!==lit)E.push("culture on the path, "+n+" steps in: "+dvCount(d)+" windows lit, not "+lit);
+      if(dvCount(STEPS.length)!==40)E.push("culture on the path: a finished path does not light every window");
+      if(n===30)for(let i=at;i<at+20;i++)if(STEPS[i].k==="s"&&STEPS[i+1].k==="s")E.push("culture on the path: two lessons of Culture in a row after the update");
+      const z=STEPS.map(x=>x.id).join();migrateV9();buildPath();if(STEPS.map(x=>x.id).join()!==z)E.push("culture on the path: the order changed on reload")}
+    delete S.late;delete S.dv;Object.assign(S,JSON.parse(k));buildPath() }
   { const k=JSON.stringify(S),[a,b,c]=[WORDS[1].key,WORDS[2].key,PHRASES[0].key];S.v=7;S.ac=500;S.sn=12;
     S.fx={[a]:{m:[8,5,7,3,0,3],f:[4,5,8,2,0,3],t:[9,5,6,4,1,3]},[b]:{f:[9,5,4,5,0,3],t:[1,7,9,2,1,1]},[c]:{m:[3,5,9,1,0,3],b:[5,5,6,2,0,3]}};S.mx=[{a:"в",b:"на",d:7}];const r0=fsR(3,8);migrateV8();
     const sp=fxm(a,"t"),z=JSON.stringify(S.fx);if(Object.keys(S.fx[a]).sort().join()!=="m,sp"||Object.keys(S.fx[c]).join()!=="m")E.push("one memory per way: old kinds left behind "+z);
@@ -74,7 +86,7 @@ export function memoryCheck() {
     if(q.it&&where==="review"&&ITEMS[q.it.key]&&/[wp]/.test(ITEMS[q.it.key].kind)&&!learnt(q.it.key)&&!q.pair&&q.t!=="gw")E.push("review: “"+q.it.ru+"” asked before it was learnt");
   };
   const sim=(q,okP,where)=>{
-    if(!q)return;if(["intro","card","text","snote","tnote"].includes(q.t)){if(q.t==="intro")S.seen[q.it.key]=1;return}
+    if(!q)return;if(["intro","card","text","snote","sopen","tnote"].includes(q.t)){if(q.t==="intro")S.seen[q.it.key]=1;return}
     qs++;check(q,where);if(where==="review"){revN++;if(TYPES.has(q.t))typedN++}
     if(q.t==="match"){q.items.forEach(it=>matchRec(it,Math.random()<okP));return}
     const ok=Math.random()<okP,item=q.it||q.x,key=item.key,right=String(ansOf(q));

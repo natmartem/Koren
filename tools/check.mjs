@@ -100,14 +100,14 @@ for (const p of C.principles) {
 }
 
 // path
-const stepIds = new Set([...C.topics.map(t => "t:" + t.id), ...C.readings.map(r => "r:" + r.id),
+const stepIds = new Set([...C.topics.map(t => "t:" + t.id), ...C.readings.map(r => "r:" + r.id), ...(C.songs || []).flatMap(s => s.lessons.map((_, i) => `s:${s.id}:${i + 1}`)),
   ...C.principles.flatMap(p => ["p:" + p.id, ...(p.parts || []).map(x => `p:${p.id}:${x.id}`)])]);
 // "t:hello:3" places one lesson of a topic (topics are cut into lessons of about seven words); "t:hello" places the rest
 const lessonsOf = id => { const n = C.words.filter(w => w[3] === id).length, k = Math.ceil(n / 7); return k; };
 const topicOf = st => { const m = /^t:([^:]+)(?::(\d+))?$/.exec(st); return m ? { id: m[1], n: m[2] ? +m[2] : 0 } : null; };
 (C.path || []).forEach(st => { const t = topicOf(st);
   if (t && t.n) { if (!stepIds.has("t:" + t.id) || t.n > lessonsOf(t.id)) err("path", `unknown step “${st}”`); }
-  else if (!stepIds.has(st)) err("path", `unknown step “${st}”`); });
+  else if (!stepIds.has(st) && !(C.songs || []).some(s => "s:" + s.id === st)) err("path", `unknown step “${st}”`); });
 // a topic's notes: each opens one of its lessons, once, in both languages
 C.topics.forEach(t => { const at = new Set(); (t.notes || []).forEach(n => { const w = `topic ${t.id} note ${n.at}`;
   if (!Number.isInteger(n.at) || n.at < 1 || n.at > lessonsOf(t.id) || at.has(n.at)) err(w, "needs its own lesson number"); at.add(n.at);
@@ -115,10 +115,14 @@ C.topics.forEach(t => { const at = new Set(); (t.notes || []).forEach(n => { con
   for (const f of ["en", "ar"]) { const b = n.body?.[f] || ""; for (const m of b.matchAll(/\{([^}]+)\}/g)) checkStress(m[1], `${w} ${f}`);
     if ((b.match(/<ar>/g) || []).length !== (b.match(/<\/ar>/g) || []).length) err(w, `unbalanced <ar> in ${f}`); } }); });
 const songTopics = new Set(C.topics.filter(t => t.song).map(t => "t:" + t.id)); // song words are taught in the Songs tab, not on the path
-const placed = st => C.path.includes(st) || (st.startsWith("t:") && C.path.some(x => x.startsWith(st + ":")));
+const placed = st => C.path.includes(st) || (st.startsWith("s:") && C.path.includes(st.split(":").slice(0, 2).join(":"))) || (st.startsWith("t:") && C.path.some(x => x.startsWith(st + ":")));
 [...stepIds].forEach(st => { if (C.path && !placed(st) && !songTopics.has(st)) err("path", `“${st}” is not on the path`); });
 C.topics.forEach(t => { if (t.song || !C.path) return; const k = lessonsOf(t.id); if (C.path.includes("t:" + t.id)) return;
   for (let i = 1; i <= k; i++) if (!C.path.includes(`t:${t.id}:${i}`)) err("path", `lesson t:${t.id}:${i} is not on the path (add it, or "t:${t.id}" for the rest)`); });
+// Culture runs from easy to hard, and the path meets its pieces in the same order, each from its first lesson to its last
+if (C.path) { const met = C.path.filter(x => x.startsWith("s:")).map(x => x.split(":")), first = [...new Set(met.map(x => x[1]))], own = (C.songs || []).map(s => s.id);
+  if (first.join() !== own.join()) err("path", `Culture's pieces come in another order than in songs: ${first.find((x, i) => x !== own[i])}`);
+  first.forEach(id => { const ns = met.filter(x => x[1] === id).map(x => +x[2] || 0); if (ns.some((n, i) => i && n <= ns[i - 1])) err("path", `the lessons of s:${id} are out of order`); }); }
 songTopics.forEach(st => { if ((C.path || []).includes(st)) err("path", `${st} is a song topic: keep it off the path`); });
 C.principles.forEach(p => (p.parts || []).forEach(pt => { if (C.path && C.path.indexOf(`p:${p.id}:${pt.id}`) < C.path.indexOf("p:" + p.id)) err("path", `part ${p.id}:${pt.id} comes before its card`); }));
 

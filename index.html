@@ -1019,7 +1019,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.50";
+const APP_VERSION="1.51";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -1572,7 +1572,7 @@ function migrateV7(){
    answered n sessions ago, so nothing fades or gets fresher by the update. Of the memories that become one, the best held is kept, unless the
    latest answer was a miss: then the latest. Their answers and misses are added up. */
 function migrateV8(){
-  if(S.v>=8)return;const u=(S.ac||0)/50;S.pa=SESS_ANSWERS;S.la=0;const n1=now(),to=x=>+(n1-Math.max(0,u-(+x||0))).toFixed(2);
+  if(S.v>=8)return migrateV9();const u=(S.ac||0)/50;S.pa=SESS_ANSWERS;S.la=0;const n1=now(),to=x=>+(n1-Math.max(0,u-(+x||0))).toFixed(2);
   try{
     Object.entries(S.fx||{}).forEach(([k,o])=>{if(!o||typeof o!=="object")return;const by={};
       Object.keys(o).forEach(f=>{const m=o[f];if(!Array.isArray(m))return;delete o[f];m[2]=to(m[2]);const r=rowOf(k,f==="sp"||f==="fo"?"f":f);(by[r]||(by[r]=[])).push(m)});
@@ -1580,11 +1580,20 @@ function migrateV8(){
         o[r]=[m[0],m[1],last[2],ms.reduce((a,x)=>a+(x[3]||0),0),ms.reduce((a,x)=>a+(x[4]||0),0),last[5]||3]})});
     (Array.isArray(S.mx)?S.mx:[]).forEach(m=>{if(m)m.d=to(m.d)});
   }catch(e){try{console.warn("Корень: one memory per way",e)}catch(e2){}}
-  S.v=8;save();
+  S.v=8;save();migrateV9();
+}
+/* v9 (1.51), once: the lessons of Culture are steps of the path. The windows already lit stay lit, and the lessons that would lie behind her
+   are spread over the steps to come (buildPath) */
+function migrateV9(){
+  if(S.v>=9)return;const own=STEPS.filter(x=>x.k!=="s"),d=own.filter(stepDone).length;
+  if(d){const N=DV_WIN.length,cur=own.find(x=>!stepDone(x)),at=cur?cur.i:STEPS.length;
+    S.dv=[Math.max(1,Math.min(N,Math.round(d/own.length*N))),STEPS.filter(stepDone).length];
+    const ids=STEPS.filter(x=>x.k==="s"&&x.i<at&&!stepDone(x)).map(x=>x.id);if(ids.length){S.late={from:cur?cur.id:"",ids};buildPath()}}
+  S.v=9;save();
 }
 /* ================= the path =================
    One line of small lessons that covers the whole course: every principle card, every word
-   (topics are split into lessons of about six words), every phrase, every reading.
+   (topics are split into lessons of about six words), every phrase, every reading, every lesson of Culture ("s:", since 1.51).
    A phrase is taught at the first step where its topic has been reached AND its grammar explained.
    A step is done when its lesson is finished. Practice only ever reviews what the path has taught. */
 function buildPath(){
@@ -1592,6 +1601,7 @@ function buildPath(){
   TOP.forEach(t=>{if(!t.song&&!order.includes("t:"+t.id))order.push("t:"+t.id)});
   PR.forEach(x=>{if(!order.includes("p:"+x.id))order.push("p:"+x.id);(x.parts||[]).forEach(pt=>{if(!order.includes(`p:${x.id}:${pt.id}`))order.push(`p:${x.id}:${pt.id}`)})});
   READS.forEach(r=>{if(!order.includes("r:"+r.id))order.push("r:"+r.id)});
+  SONGS.forEach(s=>{if(!order.some(x=>x==="s:"+s.id||x.startsWith("s:"+s.id+":")))order.push("s:"+s.id)});
   /* a topic is cut into lessons of about seven words; "t:hello" places all of its lessons not placed by name ("t:hello:3") elsewhere in the path */
   const chunks={};TOP.forEach(t=>{const ws=WORDS.filter(w=>w.topic===t.id);if(!ws.length||t.song)return;const n=Math.ceil(ws.length/7),size=Math.ceil(ws.length/n);
     chunks[t.id]=[];for(let i=0;i<n;i++)chunks[t.id].push({id:`t:${t.id}:${i+1}`,k:"t",topic:t.id,words:ws.slice(i*size,(i+1)*size),part:i+1,parts:n,phrases:[]})});
@@ -1601,7 +1611,12 @@ function buildPath(){
       else chunks[id].forEach(c=>{if(!named.has(c.id)&&!STEPm[c.id]){STEPS.push(c);STEPm[c.id]=c}})}
     else if(k==="p"&&PRm[id]&&(!part||(PRm[id].parts||[]).some(pt=>pt.id===part)))STEPS.push({id:"p:"+id+(part?":"+part:""),k:"p",pid:id,part:part||"",phrases:[]});
     else if(k==="r"&&READS.some(r=>r.id===id))STEPS.push({id:"r:"+id,k:"r",rid:id,phrases:[]});
+    else if(k==="s"&&SONGm[id])SONGm[id].lessons.forEach((_,li)=>{const sid=`s:${id}:${li+1}`;if((part?+part===li+1:!order.includes(sid))&&!STEPS.some(x=>x.id===sid))STEPS.push({id:sid,k:"s",sid:id,li,phrases:[]})});
   });
+  /* Culture joined the path in 1.51. For someone already further along, the lessons behind her don't queue up: they come one after each new step */
+  if(S.late&&Array.isArray(S.late.ids)){const ids=new Set(S.late.ids),late=S.late.ids.map(i=>STEPS.find(x=>x.id===i)).filter(Boolean),out=[];let on=false;
+    STEPS.filter(x=>!ids.has(x.id)).forEach((x,i,a)=>{out.push(x);if(x.id===S.late.from)on=true;if(on&&late.length&&x.k!=="s"&&!(a[i+1]&&a[i+1].k==="s"))out.push(late.shift())});
+    STEPS=out.concat(late)}
   STEPm={};STEPS.forEach((x,i)=>{x.i=i;STEPm[x.id]=x});
   PHRASES.forEach(ph=>{if(TOPm[ph.topic]&&TOPm[ph.topic].song)return; /* song sentences live on their song page */
     let idx=STEPS.findIndex(x=>x.topic===ph.topic);
@@ -1626,18 +1641,22 @@ const unlocked=tag=>{const st=STEPm["p:"+tag];return st?stepDone(st):stepDone(ST
 const partOf=(pid,part)=>part?((PRm[pid].parts||[]).find(x=>x.id===part)||null):null;
 const ready=it=>!it.ps||it.ps.every(unlocked);
 const curStep=()=>STEPS.find(x=>!stepDone(x))||null;
+const stepHtml=x=>x.k==="s"?`<bdi class="ru" dir="ltr">${esc(stepName(x))}</bdi>`:esc(stepName(x));
 function stepName(x){
+  if(x.k==="s")return plain(SONGm[x.sid].ru);
   if(x.k==="t"){const t=TOPm[x.topic],nt=topicNote(x);if(nt)return L(nt);return L(t)+(x.parts>1?` · ${x.part}/${x.parts}`:"")}
   if(x.k==="p"){const pt=partOf(x.pid,x.part);return pt?L(pt):L(PRm[x.pid])}
   const r=READS.find(y=>y.id===x.rid);return L(r);
 }
-function stepKind(x){return x.k==="t"?T("New words","كلمات جديدة"):x.k==="p"?T("Rule","قاعدة"):T("Reading","قراءة")}
+function stepKind(x){return x.k==="s"?kindOf(SONGm[x.sid]):x.k==="t"?T("New words","كلمات جديدة"):x.k==="p"?T("Rule","قاعدة"):T("Reading","قراءة")}
 function stepSub(x){
+  if(x.k==="s")return L(SONGm[x.sid].lessons[x.li]);
   if(x.k==="t")return x.words.slice(0,4).map(w=>plain(w.ru)).join(", ")+(x.words.length>4?"…":"");
   if(x.k==="p"){const pt=partOf(x.pid,x.part);return pt?T(`More on: ${L(PRm[x.pid])}`,`المزيد عن: ${L(PRm[x.pid])}`):L(PRm[x.pid].can)}
   const r=READS.find(y=>y.id===x.rid);return tname(r.topic);
 }
 function lessonQs(x){ /* built against what she knows plus what this step teaches */
+  if(x.k==="s"){const l=songQs(SONGm[x.sid],x.li);return x.li?l:[{t:"sopen",sid:x.sid},...l]} /* a new piece opens with what it is, and the song itself */
   return withK(x.k==="t"?KT([...x.words,...x.phrases].map(w=>w.key),[]):x.k==="p"?KT(x.phrases.map(w=>w.key),[x.pid+(x.part?":"+x.part:"")]):KT(x.phrases.map(w=>w.key),[]),()=>lessonQs0(x));
 }
 /* a topic may open its lessons with a short text: history, a place (notes in course.js) */
@@ -1667,8 +1686,8 @@ function lessonQs0(x){
 }
 function startStep(id){
   const x=STEPm[id];if(!x)return;const h=location.hash||"#home";Q0BACK=h==="#drill"?(Q&&Q.from)||"#path":h;
-  startQ(lessonQs(x),"step",`Path step ${x.i+1}: ${x.k==="t"?TOPm[x.topic].en+(x.parts>1?` ${x.part}/${x.parts}`:""):x.k==="p"?PRm[x.pid].en+(x.part?" · "+partOf(x.pid,x.part).en:""):READS.find(r=>r.id===x.rid).en} (${x.id})`);
-  if(Q)Q.stepId=id;
+  startQ(lessonQs(x),"step",`Path step ${x.i+1}: ${x.k==="t"?TOPm[x.topic].en+(x.parts>1?` ${x.part}/${x.parts}`:""):x.k==="p"?PRm[x.pid].en+(x.part?" · "+partOf(x.pid,x.part).en:""):x.k==="s"?`“${stepName(x)}” lesson ${x.li+1}`:READS.find(r=>r.id===x.rid).en} (${x.id})`);
+  if(Q){Q.stepId=id;if(x.k==="s")Q.song={id:x.sid,li:x.li}}
 }
 /* ================= practice: only what the path has taught ================= */
 function poolOf(f){
@@ -2262,7 +2281,8 @@ const DV_ORDER=[35,22,21,9,1,24,27,17,25,15,37,28,18,16,36,10,20,3,2,39,31,0,23,
 const DV_LIGHT=[["#cdb37c","#8d7449"],["#c99c64","#8a5e3a"],["#a3b3bf","#5d6f80"],["#d2d1c4","#8f918a"]];
 /* balconies by window index: rail, glazed (jars and skis), laundry (frozen washing), skis; "g" carries the New Year garland */
 const DV_BAL={1:"rail",9:"glazed",17:"laundry",25:"rail",5:"glazed",13:"skis",21:"g",29:"rail"};
-const dvCount=done=>{const N=DV_WIN.length,n=STEPS.length?Math.min(N,Math.round(done/STEPS.length*N)):0;return done&&!n?1:n};
+/* S.dv = [windows lit, steps done] when the path last grew for her: she goes on from there, and no window goes dark */
+const dvCount=done=>{const N=DV_WIN.length,[n0,d0]=Array.isArray(S.dv)?S.dv:[0,0],left=STEPS.length-d0,n=left>0?Math.max(n0,Math.min(N,n0+Math.round(Math.max(0,done-d0)/left*(N-n0)))):N;return done&&!n?1:n};
 const newYearNow=()=>{const d=new Date(),m=d.getMonth(),t=d.getDate();return (m===11&&t>=15)||(m===0&&t<=14)};
 /* ================= История подъезда 3 (1.29): a life behind every window =================
    In the spirit of «История старой квартиры»: the хрущёвка has 20 flats (кв. 41–60, four to a floor, two windows each),
@@ -2597,7 +2617,7 @@ const noStore=()=>storageOK?"":`<div class="card"><p>${T("This browser is not sa
    now: the next step, unless what she knows is slipping, then practice. Listen is always last. */
 function vHome(){
   const cur=curStep(),done=STEPS.filter(stepDone).length,can=WORDS.some(w=>learnt(w.key)),lsnOn=AP.sess&&!AP.done,ic=i=>ICON[i].replace("<svg ",'<svg width="24" height="24" ');
-  const next=cur?haCard(`data-act="step" data-id="${esc(cur.id)}"`,ic(cur.k==="r"?"read":"path"),esc(stepName(cur))):"";
+  const next=cur?haCard(`data-act="step" data-id="${esc(cur.id)}"`,ic(cur.k==="r"?"read":cur.k==="s"?"songs":"path"),stepHtml(cur)):"";
   const prac=haCard(can?'data-act="practice"':"disabled",ic("practice"),T("Practice","تدريب"));
   return `${dvor(done)}<section class="home">
    ${(can&&lagging()?[prac,next]:[next,prac]).join("")}
@@ -2607,9 +2627,9 @@ function vHome(){
 /* the path, a tab of its own (1.30, after Jidr): one flat list; finished steps before the current one fold into one row */
 function pathRow(x,cur){
   const d=stepDone(x),isCur=cur&&cur.id===x.id,r=x.k==="r"?READS.find(y=>y.id===x.rid):null,p=x.k==="p"?PRm[x.pid]:null;
-  const ru=r?r.lines[0][0]:p?((p.list.find(y=>(y.part||"")===(x.part||""))||p.list[0]||{}).full||(p.list[0]||{}).ru||""):x.words.slice(0,3).map(w=>w.ru).join(", ");
+  const s=x.k==="s",ru=s?"":r?r.lines[0][0]:p?((p.list.find(y=>(y.part||"")===(x.part||""))||p.list[0]||{}).full||(p.list[0]||{}).ru||""):x.words.slice(0,3).map(w=>w.ru).join(", ");
   const add=!d&&stepPassed(x)&&addedLater(x);
-  return `<button type="button" class="tl${d?" done":""}${isCur?" cur":""}" data-act="step" data-id="${esc(x.id)}"><span class="tl-n">${d?"✓":r?ICON.read.replace("<svg ",'<svg width="16" height="16" '):x.i+1}</span><span class="tl-t"><span class="t">${esc(stepName(x))}</span><small${add?"":' class="ru"'}>${add?T("new phrases added","أُضيفت عبارات جديدة"):esc(plain(ru))}</small></span></button>`;
+  return `<button type="button" class="tl${d?" done":""}${isCur?" cur":""}" data-act="step" data-id="${esc(x.id)}"><span class="tl-n">${d?"✓":r||s?ICON[s?"songs":"read"].replace("<svg ",'<svg width="16" height="16" '):x.i+1}</span><span class="tl-t"><span class="t">${stepHtml(x)}</span><small${add||s?"":' class="ru"'}>${add?T("new phrases added","أُضيفت عبارات جديدة"):esc(s?stepSub(x):plain(ru))}</small></span></button>`;
 }
 function vPath(){
   const cur=curStep(),cut=cur?cur.i:STEPS.length,before=STEPS.slice(0,cut),rest=STEPS.slice(cut),list=xs=>`<div class="tls">${xs.map(x=>pathRow(x,cur)).join("")}</div>`;
@@ -2842,6 +2862,13 @@ function lyricsCard(s){
    ${nt<lines.length?`<div class="row" style="margin-top:6px">${trLink}${P("tr",T("Paste a translation","الصق⟦ي|⟧ ترجمة"),true)}</div><p class="tap-hint">${T("Copy a translation of the whole song, then tap Paste: it lines up with the Russian lines.","انسخ⟦ي|⟧ ترجمة الأغنية كاملة ثم اضغط⟦ي|⟧ «الصق⟦ي|⟧»: ستتطابق مع السطور الروسية.")}</p>`:""}
    ${editor}</div>`;
 }
+/* the song's video; without a checked one, a search for it on YouTube */
+function songVid(s){
+  if(s.video)return `<div class="card"><div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(s.video)}" title="${esc(plain(s.ru))}, ${esc(plain(s.by))}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+   <a href="https://www.youtube.com/watch?v=${encodeURIComponent(s.video)}" target="_blank" rel="noopener">${T("If the video doesn't load, open it on YouTube","إذا لم يعمل الفيديو، افتح⟦ي|⟧ه على يوتيوب")}</a></div>`;
+  if(isPoem(s))return "";
+  return `<a class="btn wide" href="https://www.youtube.com/results?search_query=${encodeURIComponent(plain(s.ru)+" "+plain(s.by).replace(/[«»]/g,""))}" target="_blank" rel="noopener">${TK(s,T("Find the song on YouTube","ابحث⟦ي|⟧ عن الأغنية على يوتيوب"),"",T("Find the film on YouTube","ابحث⟦ي|⟧ عن الفيلم على يوتيوب"))}</a>`;
+}
 function vSong(id){
   const s=SONGm[id],ws=songWords(s),ph=songPhrases(s),nx=songNext(s),started=s.lessons.some((_,i)=>S.done[sdKey(id,i)]);
   const lessonRow=(l,i)=>{const d=!!S.done[sdKey(id,i)],cur=i===nx;
@@ -2850,8 +2877,7 @@ function vSong(id){
   return `${wkBack("#songs",T("Culture","ثقافة"))}
   <h1 class="ru">${esc(s.ru)}</h1>
   <button type="button" class="reveal" data-reveal style="background:none;border:0;padding:0;text-align:start;display:flex;flex-direction:column;gap:2px"><span class="lead"><span class="ru">${esc(s.by)}</span>${s.year?" · "+esc(s.year):""} · <span class="tap-hint">${T("tap for the title's meaning","اضغط⟦ي|⟧ لمعنى العنوان")}</span></span><span class="m" hidden style="font-size:17px">${esc(L(s))}</span></button>
-  ${s.video?`<div class="card"><div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(s.video)}" title="${esc(plain(s.ru))}, ${esc(plain(s.by))}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-   <a href="https://www.youtube.com/watch?v=${encodeURIComponent(s.video)}" target="_blank" rel="noopener">${T("If the video doesn't load, open it on YouTube","إذا لم يعمل الفيديو، افتح⟦ي|⟧ه على يوتيوب")}</a></div>`:""}
+  ${songVid(s)}
   ${(s.notes||[]).map(n=>`<div class="card body"><span class="label">${esc(L(n))}</span>${md(L(n.body))}</div>`).join("")}
   <div class="card"><span class="label">${TK(s,T("Learn the song's words","تعلّم⟦ي|⟧ كلمات الأغنية"),T("Learn the poem's words","تعلّم⟦ي|⟧ كلمات القصيدة"),T("Learn the film's words","تعلّم⟦ي|⟧ كلمات الفيلم"))}</span>
    ${nx<0?`<button type="button" class="btn primary wide" data-act="songpractice" data-id="${esc(id)}">${TK(s,T("Practise this song","تدرّب⟦ي|⟧ على هذه الأغنية"),T("Practise this poem","تدرّب⟦ي|⟧ على هذه القصيدة"),T("Practise this film","تدرّب⟦ي|⟧ على هذا الفيلم"))}</button>`
@@ -3090,9 +3116,10 @@ function sessMix(ex){
   const A=AU(),cur=curStep(),fresh=x=>!wasHeard(ex,x.akey||x.key);
   const learned=WORDS.filter(w=>seenOrDrilled(w)&&fresh(w)),fade=w=>{const r=fxRec(w.key,"m");return r==null?1:r};
   const oldW=[...learned.filter(w=>fade(w)<.95).sort((a,b)=>fade(a)-fade(b)),...shuffle(learned.filter(w=>fade(w)>=.95))].slice(0,12);
-  const newW=cur&&cur.k==="t"?cur.words.filter(w=>!seenOrDrilled(w)&&fresh(w)):[];
+  const nextS=cur&&cur.k==="s"?SONGm[cur.sid].lessons[cur.li]:null,nextW=nextS?(nextS.words||[]).map(r=>ITEMS[wkey(r)]).filter(Boolean):cur&&cur.k==="t"?cur.words:[];
+  const newW=nextW.filter(w=>!seenOrDrilled(w)&&fresh(w));
   const oldP=shuffle(PHRASES.filter(p=>seenOrDrilled(p)&&ready(p)&&fresh(p))).slice(0,6);
-  const newP=cur?cur.phrases.filter(p=>!seenOrDrilled(p)&&fresh(p)):[];
+  const newP=(nextS?(nextS.phrases||[]).map(r=>ITEMS[pkey(r)]).filter(p=>p&&ready(p)):cur?cur.phrases:[]).filter(p=>!seenOrDrilled(p)&&fresh(p));
   const pex=cur&&cur.k==="p"?(PRm[cur.pid].ex||[]).map(x=>({key:"S:"+plain(x[0]),akey:"S:"+plain(x[0]),ru:x[0],en:x[1],ar:x[2]})).filter(fresh):[];
   const z=Sess(T("Your mix","مزيج⟦كِ|ك⟧"));
   const E=EASY(),put=(x,known)=>E?z.easy(x,known,A.reps):z.reps(x,A.reps);
@@ -3570,7 +3597,8 @@ const EMO={"кот":"🐈","ко́шка":"🐈","дом":"🏠","окно́":"�
   "музе́й":"🏛️","теа́тр":"🎭","мост":"🌉","шко́ла":"🏫","авто́бус":"🚌","трамва́й":"🚋","маши́на":"🚗","по́езд":"🚆","самолёт":"✈️","велосипе́д":"🚲","биле́т":"🎫",
   "вода́":"💧","чай":"🫖","ко́фе":"☕","молоко́":"🥛","хлеб":"🍞","сыр":"🧀","мя́со":"🥩","ры́ба":"🐟","суп":"🍲","сок":"🧃","я́блоко":"🍎","яйцо́":"🥚","пи́цца":"🍕","вино́":"🍷",
   "му́зыка":"🎵","рука́":"✋","нога́":"🦵","зуб":"🦷","се́рдце":"❤️","у́хо":"👂","нос":"👃","со́лнце":"☀️","ла́мпа":"💡","ло́жка":"🥄","фотогра́фия":"📷","ка́рта":"💳",
-  "ма́льчик":"👦","де́вочка":"👧","грибы́":"🍄","сапоги́":"👢","ту́фли":"👠","пла́тье":"👗","снег":"❄️","цветы́":"💐"};
+  "ма́льчик":"👦","де́вочка":"👧","грибы́":"🍄","сапоги́":"👢","ту́фли":"👠","пла́тье":"👗","снег":"❄️","цветы́":"💐",
+  "ёжик":"🦔","соба́ка":"🐕","о́блако":"☁️","принце́сса":"👸","волна́":"🌊"};
 const emoOf=it=>EMO[it.ru]||"";
 function matchQ(words,fill){
   const out=[],labs=new Set(),add=w=>{if(out.length>=5||out.includes(w)||w.kind!=="w")return;const l=plain(M(w)).toLowerCase();if(labs.has(l)||out.some(y=>sameSense(w,y)))return;labs.add(l);out.push(w)};
@@ -3783,7 +3811,7 @@ function startQ(list,title,src){
 }
 
 /* what a question looked like, in words, for feedback notes */
-const TASK={tm:"Type the meaning",gty:"Type the missing word of a phrase",gw:"A new word: what does it mean?",pic:"Which picture?",sread:"What does this sentence say?",swhich:"Which sentence says this?",fits:"Which word fits?",reply:"Which answer fits?",say:"What do you say?",miss:"Which letter is missing?",wrong:"Which one is spelt wrong?",spell:"Build the word",tap:"Tap the loud vowel",match:"Match the pairs",lform:"Listen and pick the form",spos:"Which word has the stress here?",rsign:"Which sign says this?",lsign:"Listen and pick the sign",snote:"Song lesson card",tnote:"Topic lesson card",fty:"Type the missing words",gap:"Fill the gap in a sentence",build:"Build the sentence from tiles",intro:"New word card",pm:"What does it mean?",pr:"Which one is it? (meaning → Russian)",lp:"Listen and pick",ty:"Type it in Russian",lt:"Listen and type",form:"Fill the gap",pat:"Which is the Russian word? (English → Russian)",pmean:"What does it mean? (rule word)",pty:"Use the rule: type it",stress:"Where is the stress?",read:"Read the sign"};
+const TASK={tm:"Type the meaning",gty:"Type the missing word of a phrase",gw:"A new word: what does it mean?",pic:"Which picture?",sread:"What does this sentence say?",swhich:"Which sentence says this?",fits:"Which word fits?",reply:"Which answer fits?",say:"What do you say?",miss:"Which letter is missing?",wrong:"Which one is spelt wrong?",spell:"Build the word",tap:"Tap the loud vowel",match:"Match the pairs",lform:"Listen and pick the form",spos:"Which word has the stress here?",rsign:"Which sign says this?",lsign:"Listen and pick the sign",snote:"Song lesson card",sopen:"A new song, poem or film",tnote:"Topic lesson card",fty:"Type the missing words",gap:"Fill the gap in a sentence",build:"Build the sentence from tiles",intro:"New word card",pm:"What does it mean?",pr:"Which one is it? (meaning → Russian)",lp:"Listen and pick",ty:"Type it in Russian",lt:"Listen and type",form:"Fill the gap",pat:"Which is the Russian word? (English → Russian)",pmean:"What does it mean? (rule word)",pty:"Use the rule: type it",stress:"Where is the stress?",read:"Read the sign"};
 function qCtx(i){
   const Qr=Q,q=Q.list[i];
   return ()=>{
@@ -4106,6 +4134,10 @@ function renderQ(){
     body=`<p class="prompt">${esc(L(t))} · ${T(`lesson ${q.part}`,`الدرس ${q.part}`)}</p><h1 style="margin:0">${esc(L(n))}</h1>
      <div class="card body" style="margin:0">${md(L(n.body))}</div>
      <button type="button" class="btn primary wide" data-act="next">${T("Now its words","والآن الكلمات")}</button>`;
+  }else if(q.t==="sopen"){const s=SONGm[q.sid],n=(s.notes||[])[0];
+    body=`<p class="prompt">${TK(s,T("New song","أغنية جديدة"),T("New poem","قصيدة جديدة"),T("New film","فيلم جديد"))} · <span class="ru">${esc(s.by)}</span></p><h1 class="ru" style="margin:0">${esc(s.ru)}</h1><p class="lead">${esc(L(s))}</p>
+     ${songVid(s)}${n?`<div class="card body" style="margin:0">${md(L(n.body))}</div>`:""}
+     <button type="button" class="btn primary wide" data-act="next">${T("Now its words","والآن الكلمات")}</button>`;
   }else if(q.t==="snote"){const s=SONGm[q.sid],l=s.lessons[q.li];
     body=`<p class="prompt">${kindOf(s)} · <span class="ru">${esc(s.ru)}</span> · ${T(`lesson ${q.li+1} of ${s.lessons.length}`,`الدرس ${q.li+1} من ${s.lessons.length}`)}</p><h1 style="margin:0">${esc(L(l))}</h1>
      <div class="card body" style="margin:0">${md(L(l.body))}</div>${l.bridge?`<div class="card bridge body" style="margin:0"><span class="label">${T("From what you already know","ممّا تعرف⟦ين|⟧ه أصلًا")}</span><p>${md(L(l.bridge))}</p></div>`:""}
@@ -4267,11 +4299,11 @@ function renderEnd(){
   const nx=curStep(),fromPath=Q.title==="step",sg=Q.song?SONGm[Q.song.id]:null,snx=sg?songNext(sg):-1;
   return `<div class="drill"><h1>${fromPath?T("Step done","أنجزت الخطوة"):sg?T("Lesson done","أنجزت الدرس"):T("Done for now","انتهينا الآن")}</h1>
    <p class="lead">${T(`You worked with ${Q.touched.size} words and patterns. They'll come back in Practice at the right time.`,`تدرّبت على ${Q.touched.size} من الكلمات والأنماط. ستعود في التدريب في الوقت المناسب.`)}</p>
-   ${fromPath&&nx?`<div class="card"><span class="label">${T(`Next: step ${nx.i+1} of ${STEPS.length}`,`التالي: الخطوة ${nx.i+1} من ${STEPS.length}`)} · ${esc(stepKind(nx))}</span><h2>${esc(stepName(nx))}</h2><p class="lead">${esc(stepSub(nx))}</p>
+   ${fromPath&&nx?`<div class="card"><span class="label">${T(`Next: step ${nx.i+1} of ${STEPS.length}`,`التالي: الخطوة ${nx.i+1} من ${STEPS.length}`)} · ${esc(stepKind(nx))}</span><h2>${stepHtml(nx)}</h2><p class="lead">${esc(stepSub(nx))}</p>
      <button type="button" class="btn primary wide" data-act="step" data-id="${esc(nx.id)}">${T("Next","التالي")}</button></div>`:""}
-   ${sg&&snx>=0?`<div class="card"><span class="label">${T(`Next: lesson ${snx+1} of ${sg.lessons.length}`,`التالي: الدرس ${snx+1} من ${sg.lessons.length}`)}</span><h2>${esc(L(sg.lessons[snx]))}</h2>
+   ${sg&&snx>=0&&!fromPath?`<div class="card"><span class="label">${T(`Next: lesson ${snx+1} of ${sg.lessons.length}`,`التالي: الدرس ${snx+1} من ${sg.lessons.length}`)}</span><h2>${esc(L(sg.lessons[snx]))}</h2>
      <button type="button" class="btn primary wide" data-act="song" data-id="${esc(sg.id)}" data-li="${snx}">${T("Next","التالي")}</button></div>`:""}
-   ${sg&&snx<0?`<div class="card"><h2>${TK(sg,T("You've learned the song's words","تعلّمت كلمات الأغنية"),T("You've learned the poem's words","تعلّمت كلمات القصيدة"),T("You've learned the film's words","تعلّمت كلمات الفيلم"))}</h2><p class="lead">${TK(sg,T("Play the song again: you'll recognise much more now.","شغّل⟦ي|⟧ الأغنية مرة أخرى: ستعرف⟦ين|⟧ أكثر بكثير الآن."),T("Read the poem again: you'll recognise much more now.","⟦اقرئي|اقرأ⟧ القصيدة مرة أخرى: ستعرف⟦ين|⟧ أكثر بكثير الآن."),T("Now the film: catch them as they go by.","والآن إلى الفيلم: التقط⟦يها|ها⟧ وهي تمرّ."))}</p></div>`:""}
+   ${sg&&snx<0?`<div class="card"><h2>${TK(sg,T("You've learned the song's words","تعلّمت كلمات الأغنية"),T("You've learned the poem's words","تعلّمت كلمات القصيدة"),T("You've learned the film's words","تعلّمت كلمات الفيلم"))}</h2><p class="lead">${TK(sg,T("Play the song again: you'll recognise much more now.","شغّل⟦ي|⟧ الأغنية مرة أخرى: ستعرف⟦ين|⟧ أكثر بكثير الآن."),T("Read the poem again: you'll recognise much more now.","⟦اقرئي|اقرأ⟧ القصيدة مرة أخرى: ستعرف⟦ين|⟧ أكثر بكثير الآن."),T("Now the film: catch them as they go by.","والآن إلى الفيلم: التقط⟦يها|ها⟧ وهي تمرّ."))}</p>${fromPath?`<a class="btn wide" href="#song/${esc(sg.id)}">${TK(sg,T("Open the song","افتح⟦ي|⟧ الأغنية"),T("Open the poem","افتح⟦ي|⟧ القصيدة"),T("Open the film","افتح⟦ي|⟧ الفيلم"))}</a>`:""}</div>`:""}
    ${Q.title==="practice"?`<button type="button" class="btn primary wide" data-act="again">${T("Another round","جولة أخرى")}</button>`:""}
    <button type="button" class="btn wide" data-act="quit">${Q.back?T("Back to the page","العودة إلى الصفحة"):fromPath?T("Back to the path","العودة إلى المسار"):sg?TK(sg,T("Back to the song","العودة إلى الأغنية"),T("Back to the poem","العودة إلى القصيدة"),T("Back to the film","العودة إلى الفيلم")):Q.title==="practice"?T("Back to Practice","العودة إلى التدريب"):T("Back","رجوع")}</button>
    ${fbBox("d:"+Q.qid,()=>{const qs=Q.list.filter(q=>q.t!=="intro"&&q.t!=="card"&&q.t!=="text"),wr=Q.list.map((q,i)=>Q.res[i]===false?(q.t==="match"?q.items.filter(it=>q.miss.has(it.key)).map(it=>it.ru).join(", "):q.x&&q.x.full?q.x.full:(q.x||q.it).ru):null).filter(Boolean);return {kind:"drill",src:Q.src,score:`${Q.right}/${qs.length} right`,wrong:wr.join(", ")}})}</div>`;
@@ -4337,7 +4369,7 @@ document.addEventListener("click",e=>{
   if(a==="quiet"){S.quiet=t.dataset.v==="1";save();if(S.quiet)stopAudio();
     if(Q&&!Q.finished&&$(".drill")){const q=Q.list[Q.i];if(S.quiet&&q)deafen(q,true);renderQ();if(!S.quiet)autoPlay()}else render();return}
   if(a==="deaf"){if(Q&&!Q.answered){stopAudio();const q=Q.list[Q.i];if(deafen(q,true))renderQ()}return}
-  if(a==="quit"){stopAudio();const back=Q&&Q.back?Q.back:Q&&Q.song?"#song/"+Q.song.id:Q&&Q.filter&&Q.filter.song?"#song/"+Q.filter.song:Q&&Q.title==="practice"?(Q.from||"#home"):Q&&Q.title==="step"?(Q.finished?"#path":Q.from||"#path"):null;Q=null;location.hash=back||"#home";return}
+  if(a==="quit"){stopAudio();const back=Q&&Q.back?Q.back:Q&&Q.song&&Q.title!=="step"?"#song/"+Q.song.id:Q&&Q.filter&&Q.filter.song?"#song/"+Q.filter.song:Q&&Q.title==="practice"?(Q.from||"#home"):Q&&Q.title==="step"?(Q.finished?"#path":Q.from||"#path"):null;Q=null;location.hash=back||"#home";return}
   if(a==="again"){const f=Q&&Q.filter;const l=practiceQs(f,15);if(l.length){Q0BACK=Q.from;startQ(l,"practice",Q.src);Q.filter=f;Q.endless=!f;render()}return}
   if(a==="finish"){stopAudio();const n=Q.i+(Q.answered?1:0);if(!n){const b=Q.from||"#home";Q=null;location.hash=b;return}Q.list=Q.list.slice(0,n);Q.i=n-1;Q.finished=true;renderQ();window.scrollTo(0,0);return}
   if(a==="markread"){S.read[t.dataset.id]=S.read[t.dataset.id]?0:1;save();render();return}
@@ -4386,7 +4418,7 @@ document.addEventListener("change",async e=>{
   }
   if(t.dataset.act==="restore"){
     const m=$("#bkmsg");if(!o||o.app!=="koren-backup"||!o.state){m.textContent=T("That isn't a Корень backup file.","هذا ليس ملف نسخة احتياطية لتطبيق Корень.");return}
-    if(!o.state.fx)S.fx={};if(!o.state.cl){S.cl={};S.ls={};S.rl=""}S=Object.assign(S,o.state);if(Array.isArray(o.packs))PACKS=o.packs;if(o.lyrics&&typeof o.lyrics==="object"&&!Array.isArray(o.lyrics)){LYR=o.lyrics;saveLyr()}if(Array.isArray(o.feedback)){FB=o.feedback.filter(x=>x&&typeof x.id==="string"&&typeof x.text==="string");saveFB()}save();savePacks();build();migrateV3();render();
+    delete S.late;delete S.dv;if(!o.state.fx)S.fx={};if(!o.state.cl){S.cl={};S.ls={};S.rl=""}S=Object.assign(S,o.state);if(Array.isArray(o.packs))PACKS=o.packs;if(o.lyrics&&typeof o.lyrics==="object"&&!Array.isArray(o.lyrics)){LYR=o.lyrics;saveLyr()}if(Array.isArray(o.feedback)){FB=o.feedback.filter(x=>x&&typeof x.id==="string"&&typeof x.text==="string");saveFB()}save();savePacks();build();migrateV3();render();
     const m2=$("#bkmsg");if(m2)m2.textContent=T("Progress restored.","تمت استعادة التقدم.");
   }
 });

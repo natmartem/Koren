@@ -62,6 +62,11 @@ export function walkPath(run) {
       r.lines.forEach(l=>unknownWords(l[0],w+" reading"));
       if(cover<.95)R.errors.push(w+": "+info.cover+"% of its words are known at this point (needs 95%) · not yet known: "+info.unknown.join(", "));
     }
+    if(st.k==="s"){ /* a lesson of Culture: its words are its own; the card of every sentence must come before it */
+      const s=SONGm[st.sid],l=s.lessons[st.li],ws=(l.words||[]).map(r=>ITEMS[wkey(r)]).filter(Boolean),ph=(l.phrases||[]).map(r=>ITEMS[pkey(r)]).filter(Boolean);
+      ph.forEach(x=>{const miss=x.ps.filter(t=>!P.has(t));if(miss.length)R.errors.push(w+": the sentence “"+x.ru+"” needs the card "+miss.join(", ")+" before it")});
+      info.fitS=ph.length;ws.concat(ph).forEach(x=>W.add(x.key));
+    }
     st.phrases.forEach(ph=>{unknownWords(ph.ru,w+" phrase");const u=unknownToks(ph.ru,with_([...(st.words||[]),...st.phrases].map(x=>x.key),tag?[tag]:[]));
       if(u.length)R.errors.push(w+": phrase “"+ph.ru+"” uses "+u.join(", ")+" before it is taught")});
     R.steps.push(info);
