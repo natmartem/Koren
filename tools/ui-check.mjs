@@ -278,6 +278,22 @@ async function session(width, lang, gender, stepsDone) {
     if(Q.i!==i||document.querySelector("#view").innerHTML!==was)bad.push("the question under the sheet changed");
     if(document.querySelector("#view").inert)bad.push("the screen stayed locked");Q=null;return bad})()`);
   sheetSays.forEach(m => add(label, [{ k: "error", sig: "sheet: " + m, ex: m }]));
+  /* a recordings file brings its song texts: added, kept for a song this version doesn't know yet, and never called saved when they aren't (1.53) */
+  const impSays = await page.evaluate(`(async()=>{const bad=[],w=ms=>new Promise(r=>setTimeout(r,ms)),KEY="koren-lyrics",was=localStorage.getItem(KEY),mem=LYR;
+    const imp=async lyrics=>{location.hash="#more";await w(80);const i=document.querySelector("input[data-act=impaudio]"),d=new DataTransfer();
+      d.items.add(new File([JSON.stringify({app:"koren-audio",v:2,speaker:2,lyrics,clips:{}})],"koren-audio-2.json",{type:"application/json"}));
+      i.files=d.files;i.dispatchEvent(new Event("change",{bubbles:true}));await w(300);return document.querySelector("#audmsg").textContent};
+    const old=await idbGet("audio2");LYR={};localStorage.removeItem(KEY);
+    await imp({pmml:"Это первая строка","song-from-the-future":"Это новая песня"});
+    const got=JSON.parse(localStorage.getItem(KEY)||"{}");
+    if(!got.pmml)bad.push("the text of a known song was not saved");if(!got["song-from-the-future"])bad.push("the text of a newer song was dropped");
+    LYR={};localStorage.removeItem(KEY);const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===KEY)throw new Error("full");return set.call(this,k,v)};
+    const m=await imp({pmml:"Это первая строка"});Storage.prototype.setItem=set;
+    if(LYR.pmml||/Lyrics added|أُضيفت الكلمات/.test(m))bad.push("texts that could not be saved were called added");
+    if(!/couldn't be saved|تعذّر حفظ كلمات/.test(m))bad.push("a failed save of the texts was not reported");
+    LYR=mem;if(was===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,was);
+    await idbOp("readwrite",s=>old?s.put(old,"audio2"):s.delete("audio2"));return bad})()`);
+  impSays.forEach(m => add(label, [{ k: "error", sig: "import: " + m, ex: m }]));
   await page.close();
 }
 

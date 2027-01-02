@@ -1026,7 +1026,7 @@ function generate(c){
       const o={pid:"stress",part:"",tag:"stress",ru:w.ru,en:w.en,ar:w.ar,key:"I:stress:"+pw+"||",akey:w.key,gen:1};PITEMS[o.key]=o;PRm.stress.list.push(o)})}
 }
 build();
-const APP_VERSION="1.52";
+const APP_VERSION="1.53";
 
 /* ================= feedback notes (localStorage "koren-feedback") =================
    A note box under each drill question, drill result, topic, principle and reading.
@@ -4558,11 +4558,15 @@ document.addEventListener("change",async e=>{
     const sp=+o.speaker===2?2:1,lines=o.kind==="lines";
     /* the speaker's song text comes with the recordings (older files: with the separate song lines): fill songs that have no lyrics yet, keep the learner's own */
     let lyrNote="";
-    if(o.lyrics&&typeof o.lyrics==="object"){const got=[],kept=[];
-      Object.entries(o.lyrics).forEach(([id,txt])=>{const sg=SONGm[id];if(!sg||typeof txt!=="string"||!txt.trim())return;
-        if(!LYR[id]){LYR[id]=txt;got.push(plain(sg.ru))}else if(LYR[id]!==txt)kept.push(plain(sg.ru))});
-      if(got.length)saveLyr();delete o.lyrics;
+    if(o.lyrics&&typeof o.lyrics==="object"){const got=[],kept=[],later=[],put=[];
+      /* a song this version doesn't know (the recorder was newer): its text is kept and shows up once the app is updated (1.53) */
+      Object.entries(o.lyrics).forEach(([id,txt])=>{const sg=SONGm[id];if(typeof txt!=="string"||!txt.trim())return;
+        if(!LYR[id]){LYR[id]=txt;put.push(id);if(sg)got.push(plain(sg.ru));else later.push(id)}else if(sg&&LYR[id]!==txt)kept.push(plain(sg.ru))});
+      if(put.length&&!saveLyr()){put.forEach(id=>delete LYR[id]);got.length=later.length=0;
+        lyrNote+=" "+T("The song texts couldn't be saved: the phone's storage for Корень is full or blocked. Free some space, then import the file again.","تعذّر حفظ كلمات الأغاني: مساحة التخزين المخصّصة لتطبيق Корень ممتلئة أو محظورة. ⟦أفرغي|أفرغ⟧ بعض المساحة ثم ⟦استوردي|استورد⟧ الملف مرة أخرى.")}
+      delete o.lyrics;
       if(got.length)lyrNote+=" "+T(`Lyrics added: ${got.join(", ")}.`,`أُضيفت الكلمات: ${got.join("، ")}.`);
+      if(later.length)lyrNote+=" "+T(`Saved for later: the texts of newer songs (${later.length}). Close Корень completely and open it again online to see them.`,`حُفظت لوقت لاحق كلمات أغانٍ أحدث من هذه النسخة (${later.length}). ⟦أغلقي|أغلق⟧ Корень تمامًا ⟦وافتحيه|وافتحه⟧ مع اتصال بالإنترنت لتظهر.`);
       if(kept.length)lyrNote+=" "+T(`You already had lyrics for ${kept.join(", ")}, so yours stay; lines written differently won't play. To use the speaker's text, delete yours on the song page and import again.`,`كانت عند⟦كِ|ك⟧ كلمات ${kept.join("، ")} فبقيت كما هي، والسطور المكتوبة بشكل مختلف لن تُسمع. لاستخدام نص المتحدّث، احذف⟦ي|⟧ نص⟦كِ|ك⟧ في صفحة الأغنية ثم استورد⟦ي|⟧ الملف مرة أخرى.`)}
     if(lines){const old=await idbGet("lines"+sp).catch(()=>null);if(old&&old.clips)o.clips=Object.assign({},old.clips,o.clips)} /* song lines add up, song by song */
     try{await idbSet(lines?"lines"+sp:sp===1?"audio":"audio2",o)}catch(err){}
