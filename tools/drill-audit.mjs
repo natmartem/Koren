@@ -10,13 +10,14 @@
 // When it fails, fix how the generator picks its options; never loosen the check to pass.
 import { readFileSync } from "node:fs";
 import { loadApp } from "./order.mjs";
+import { readDict } from "./dict.mjs";
 
 export function drillAudit() {
   const root = new URL("../", import.meta.url), spec = JSON.parse(readFileSync(new URL("tools/drilling.json", root), "utf8")), errors = [], lines = [];
   const html = readFileSync(new URL("index.html", root), "utf8");
   for (const [k, v] of Object.entries(spec.values)) { const m = html.match(new RegExp("\\b" + k + "=([^,;]+)")); if (!m || m[1] !== String(v)) errors.push(`${k} is ${m && m[1]} in index.html and ${v} in tools/drilling.json`); }
   const run = loadApp("f"), made = new Set(), dict = new Set(), kinds = {};
-  { const D = JSON.parse(readFileSync(new URL("koren-dict.json", root), "utf8")), add = w => dict.add(String(w).toLowerCase().replace(/\u0301|'/g, "").replace(/ё/g, "е"));
+  { const D = readDict().map(e => [e[0], ...e[3].split("|")]), add = w => dict.add(String(w).toLowerCase().replace(/\u0301|'/g, "").replace(/ё/g, "е"));
     const walk = (o, d) => { if (d > 3 || !o) return; if (typeof o === "string") { if (/^[а-яё'\u0301-]+$/i.test(o)) add(o); } else if (Array.isArray(o)) o.forEach(x => walk(x, d + 1)); else if (typeof o === "object") for (const k in o) { if (/^[а-яё-]+$/i.test(k)) add(k); walk(o[k], d + 1); } };
     walk(D, 0); }
   const swaps = run(`WORDS.filter(oneWord).flatMap(it=>{const w=plain(it.ru).toLowerCase();if(w.length<5)return [];const c=[];[...w].forEach((l,i)=>[...(NEARL[l]||"")].forEach(x=>{const v=w.slice(0,i)+x+w.slice(i+1);if(!/ё/.test(x)&&!realForm(v)&&!REALSWAP.has(v))c.push(v)}));return c})`);

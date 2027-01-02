@@ -238,6 +238,16 @@ if (!errors.length) { const ws = new Map(RAW.words.map(w => [w[0], w])), rules =
   (RAW.bank || []).forEach(b => { const n = `“${b[0]}”`; if (b.length !== 9 || b.some((x, i) => !x && i !== 6)) err("bank", `${n} needs 9 fields`); if (ws.has(b[0]) || rules.has(b[0])) err("bank", `${n} is already in the course`);
     if (!/\u0301|ё/.test(b[0])) err("bank", `${n} has no stress mark`); if (!pids.has(b[3])) err("bank", `${n}: no rule “${b[3]}”`); if (b[6] && !ws.has(b[6])) err("bank", `${n}: “${b[6]}” is not a course word`);
     if ((b[4] + b[5]).replace(/[\u0301-]/g, "") !== b[0].replace(/\u0301/g, "")) err("bank", `${n} is not ${b[4]} + ${b[5]}`); }); }
+// The words under a song's line: [English, Arabic], with no stress marks in the key and no English in the Arabic
+Object.entries(RAW.little || {}).forEach(([w, v]) => { if (!Array.isArray(v) || v.length !== 2 || !v[0] || !v[1] || /[a-z]/i.test(v[1]) || /[\u0301A-ZА-Я]/.test(w)) err("little", `“${w}” needs [English, Arabic] and a plain lower-case key`); });
+// A song word by word (1.52): the dictionary opens, knows every person of a verb, and the poems in the app have a meaning under nearly every word
+if (!errors.length) { const { loadApp } = await import("./order.mjs"), run = loadApp("f"), js = readFileSync(new URL("../koren-dict.json", import.meta.url), "utf8");
+  run(`fetch=()=>({then(f){const v=f({ok:true,json:()=>JSON.parse(${JSON.stringify(js)})});return {then(g){g(v);return {catch(){return this}}}}}});loadDict()`);
+  const r = JSON.parse(run(`(()=>{const o={bad:[],n:0,empty:[]},is=(l,i,g)=>{const c=lineCells(l).filter(x=>x.w)[i];if(!c||c.g!==g)o.bad.push(l+": "+(c&&c.w)+" is “"+(c&&c.g)+"”, not “"+g+"”")};
+    for(const lang of ["en","ar"]){S.lang=lang;SONGS.filter(s=>s.text).forEach(s=>lyrParse(s.text).filter(x=>x.ru).forEach(x=>lineCells(x.ru).forEach(c=>{if(!c.w)return;o.n++;if(!c.g)o.empty.push(c.w);if(lang==="en"&&/[а-яё]|undefined|NaN/i.test(c.g||""))o.bad.push(c.w+" is “"+c.g+"”")})))}
+    S.lang="en";is("Они поют",1,"sing");is("Ветер дует с моря",2,"from");is("Она пила вино",1,"drank");is("Всё равно я жду",0,"don't care");is("Птицы летят на юг",2,"to, onto");is("Хочешь апельсин",0,"(you) want");
+    if(!wkHref("книгу").startsWith("#w/")||wkHref("карапуз"))o.bad.push("what is in the wiki and what is not");return JSON.stringify(o)})()`));
+  r.bad.forEach(x => err("word by word", x)); if (r.empty.length > r.n * .05) err("word by word", `${r.empty.length} of ${r.n} words have no meaning: ${[...new Set(r.empty)].slice(0, 12).join(", ")}`); }
 // Conversation (1.32): situ and replies name real phrases of the course; every situation is in both languages, with a group for its near-answers
 if (!errors.length) { const { loadApp } = await import("./order.mjs"), ph = new Set(JSON.parse(loadApp("f")("JSON.stringify(PHRASES.map(p=>p.ru))")));
   (RAW.situ || []).forEach(z => { if (z.length !== 4 || z.some(x => !x)) err("situ", `“${z[0]}” needs [phrase, English, Arabic, group]`); if (!ph.has(z[0])) err("situ", `“${z[0]}” is not a course phrase`); });

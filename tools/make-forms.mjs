@@ -4,6 +4,7 @@
 // Run after adding or removing words: node tools/make-forms.mjs   (tools/check.mjs fails when forms.js is out of date)
 import { readFileSync, writeFileSync } from "node:fs";
 import { loadApp } from "./order.mjs";
+import { readDict } from "./dict.mjs";
 
 const plain = s => s.replace(/\u0301/g, ""), tn = s => plain(s).toLowerCase().replace(/ё/g, "е");
 const one = f => (f.match(/[аеиоуыэюяё]/gi) || []).length < 2 ? plain(f) : f; // one vowel needs no stress mark
@@ -22,7 +23,9 @@ export function makeForms() {
     VERBS.forEach(v=>{const i=ITEMS[wkey(v.inf)]||ITEMS[wkey(v.forms[0])];if(i){words.filter(w=>w.ru===i.ru).forEach(w=>w.kind="v");words.push({ru:i.ru,head:v.inf,kind:"v"})}});
     const known=[];[FWD,FWT].forEach(m=>m.forEach((ks,t)=>{if([...ks].some(k=>ITEMS[k]&&ITEMS[k].kind==="w"&&!/\\s/.test(ITEMS[k].ru)))known.push(t)}));
     return JSON.stringify({words,known})})()`));
-  const K = new Set(known), dict = OWN.concat(JSON.parse(readFileSync(new URL("../koren-dict.json", import.meta.url), "utf8")).entries);
+  const K = new Set(known), rank = {}, full = readDict(),
+    dict = OWN.concat(full.map(e => e[2][0] === "v" ? [e[0], e[1], e[2], e[3].split("|").slice(0, 12).join("|")] : e)), /* participles open their own dictionary entry, not a course word's page */
+    common = new Set(full.filter(e => { const k = e[2][0]; rank[k] = (rank[k] || 0) + 1; return rank[k] <= { n: 7000, v: 3500, a: 3000, o: 5000 }[k]; }).map(e => e[0] + e[2])); /* a rare word doesn't take a form away from a course word */
   const heads = new Map(); words.forEach(w => { const a = heads.get(tn(w.head)); if (a) a.push(w); else heads.set(tn(w.head), [w]); });
   const formsIn = e => { const f = (e[3] || "").split("|"); if (e[2] === "n" && f[8] && !f[11]) f[11] = (f[8] === "=" ? e[0] : f[8]).replace(/м$/, "х"); if (e[2] === "a" && !/[ей]$/.test(f[28] || "е")) f[28] = ""; /* a few comparatives are cut short in the source */ return f; };
   const owner = new Map(); // dictionary entry → course word
@@ -31,7 +34,7 @@ export function makeForms() {
   const heard = new Set([...owner.values()]), byForm = new Map(words.filter(w => !heard.has(w.ru) && !w.kind).map(w => [tn(w.ru), w.ru]));
   dict.forEach((e, i) => { if (owner.has(i) || e[2][0] !== "v") return; const f = formsIn(e).find(x => x && byForm.has(tn(x))); if (f) owner.set(i, byForm.get(tn(f))); });
   // a form that is also another word's (not in the course) is left to the dictionary, which shows both
-  const other = new Set(); dict.forEach((e, i) => { if (!owner.has(i) && !OWN.some(o => tn(o[0]) === tn(e[0]))) [e[0], ...formsIn(e)].forEach(f => { if (f && f !== "=") other.add(tn(f)); }); });
+  const other = new Set(); dict.forEach((e, i) => { if (!owner.has(i) && common.has(e[0] + e[2]) && !OWN.some(o => tn(o[0]) === tn(e[0]))) [e[0], ...formsIn(e)].forEach(f => { if (f && f !== "=") other.add(tn(f)); }); });
   const out = {}, had = {};
   dict.forEach((e, i) => { if (!owner.has(i)) return; const ru = owner.get(i), seen = had[ru] = had[ru] || new Set(), list = [];
     [e[0], ...formsIn(e)].forEach((f, j) => { if (!f || f === "=") return; const t = tn(f); if (/\s/.test(f) || K.has(t) || other.has(t) || seen.has(t)) return; seen.add(t);

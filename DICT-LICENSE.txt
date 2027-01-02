@@ -6,7 +6,10 @@ Data: OpenRussian.org (https://en.openrussian.org), built from Wiktionary with c
 taken from the public export at https://github.com/Badestrand/russian-dictionary.
 Licence: Creative Commons Attribution-ShareAlike 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
 
-Koren keeps the most frequent entries (about 15,000), shortens the English meanings and lists each word's forms with stress marks.
+Participles and gerunds (without stress marks): OpenCorpora (https://opencorpora.org), CC BY-SA 3.0, through pymorphy3-dicts-ru.
+
+Koren keeps the most frequent entries (about 35,000), shortens the English meanings, puts a better first meaning on some 350 common words
+(tools/dict-first.json) and lists each word's forms with stress marks.
 Both adapted files are shared under the same licence, CC BY-SA 4.0, separately from the rest of Koren's content.
 
-To rebuild it: git clone --depth 1 https://github.com/Badestrand/russian-dictionary /tmp/ord && node tools/build-dict.mjs /tmp/ord
+To rebuild it: git clone --depth 1 https://github.com/Badestrand/russian-dictionary /tmp/ord && pip install pymorphy3 pymorphy3-dicts-ru && node tools/build-dict.mjs /tmp/ord
