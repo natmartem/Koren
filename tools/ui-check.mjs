@@ -94,7 +94,7 @@ const SCAN = () => {
     if (tops.size >= words && box.width < 140 && (words >= 3 || box.width < 60)) { seen.add(el); out.push({ k: "squeeze", sig: sig(el), ex: `“${t.replace(/\s+/g, " ")}” in ${Math.round(box.width)} px, ${tops.size} lines` }); }
   }
   if (document.documentElement.scrollWidth > W + 1) out.push({ k: "overflow", sig: "page", ex: `page is ${document.documentElement.scrollWidth} px wide` });
-  const dl = document.querySelector("#view .drill a[href^='#']"); if (dl) out.push({ k: "link", sig: "a wiki link in a drill", ex: desc(dl) }); /* her decision (1.38): only the words themselves can be tapped */
+  const qt = Q && !Q.finished && Q.list[Q.i] ? Q.list[Q.i].t : "", dl = qt && !["sopen", "snote"].includes(qt) && document.querySelector("#view .drill a[href^='#']"); if (dl) out.push({ k: "link", sig: "a wiki link in a drill", ex: desc(dl) }); /* her decision (1.38): only the words themselves can be tapped. The first screens of a Culture lesson ask nothing, so they may open the piece's page (1.55) */
   if (sheet && sheet.scrollWidth > sheet.clientWidth + 1) out.push({ k: "overflow", sig: "sheet", ex: `a sheet is ${sheet.scrollWidth} px wide in ${sheet.clientWidth}` });
   const txt = document.body.innerText;
   const m = txt.match(/.{0,30}(\bundefined\b|\bNaN\b|\[object [A-Z]\w+\]|⟦|⟧).{0,30}/);
@@ -222,6 +222,36 @@ async function session(width, lang, gender, stepsDone) {
   /* the end of a lesson */
   await go(`(()=>{if(Q){Q.finished=true;renderQ()}})()`);
   await scan(page, `${label} · end of a lesson`);
+
+  /* 1.55: every piece of Culture is one page, from the path, from Culture and from its own lessons; a lesson ends back in the piece */
+  const pieces = await go(`SONGS.map(s=>s.id)`);
+  for (const id of (QUICK ? pieces.filter((_, i) => i % 4 === 0) : pieces)) {
+    const J = JSON.stringify(id);
+    await hash("#song/" + id); await go(`document.querySelectorAll("#view details").forEach(d=>d.open=true)`); await scan(page, `${label} · ${id}, folds open`);
+    const says = await go(`(async()=>{const bad=[],w=ms=>new Promise(r=>setTimeout(r,ms)),s=SONGm[${J}],had=LYR[${J}],folds=()=>[...document.querySelectorAll("#view details[data-fold^='s-']")].map(d=>d.dataset.fold).join(" ");
+      const page=folds(),vids=()=>document.querySelectorAll("#view .vid, #view a[href*='youtube.com/results']").length,v=vids();
+      Q=null;startStep("s:"+s.id+":1");await w(60);if(Q.list[0].t!=="sopen")bad.push("the path does not open with the piece");
+      if(folds()!==page)bad.push("the path shows less than the page: "+folds()+" / "+page);if(vids()!==v)bad.push("the path and the page differ in the video");
+      nextQ();const a=document.querySelector("#view .plink");if(!a)bad.push("no way from a lesson to the piece");else{const was=document.querySelector("#view").innerHTML,i=Q.i;a.click();await w(100);
+        if(document.querySelector("#sheet").hidden||!document.querySelector("#sheet h1"))bad.push("the piece did not open over its lesson");
+        if(document.querySelector("#sheet [data-act=song],#sheet [data-act=songpractice]"))bad.push("another lesson can be started over this one");
+        document.querySelector("#sheet [data-shclose]").click();await w(150);if(!document.querySelector("#sheet").hidden)bad.push("× left the piece open");
+        if(!Q||Q.i!==i||document.querySelector("#view").innerHTML!==was)bad.push("the lesson under the piece changed")}
+      return bad})()`);
+    says.forEach(m => add(label, [{ k: "error", sig: "Culture: " + m, ex: id + ": " + m }]));
+    await go(`document.querySelector("#view .plink")&&document.querySelector("#view .plink").click()`); await new Promise(r => setTimeout(r, 120));
+    await go(`document.querySelectorAll("#sheet details").forEach(d=>d.open=true)`); await scan(page, `${label} · ${id} over its lesson`);
+    /* the end of each lesson, without a text and with one made of the lessons' own sentences */
+    const n = await go(`SONGm[${J}].lessons.length`);
+    for (let li = 0; li < n; li++) for (const own of [0, 1]) {
+      const m = await go(`(()=>{const s=SONGm[${J}],had=LYR[s.id],sf=S.sf;if(${own})LYR[s.id]=s.lessons.flatMap(l=>[...(l.phrases||[]),(l.words||[]).join(" ")]).join("\\n");Q=null;location.hash="#drill";startSong(s.id,${li});Q.finished=true;renderQ();
+        const t=document.querySelector("#view .drill"),e=[];if(${own}&&!isFilm(s)&&(s.lessons[${li}].words||[]).length&&!t.querySelector(".lw.hit"))e.push("no line shows the lesson's words");
+        if(had===undefined)delete LYR[s.id];else LYR[s.id]=had;return e})()`);
+      m.forEach(x => add(label, [{ k: "error", sig: "Culture: " + x, ex: `${id}:${li + 1}: ${x}` }]));
+      if (own || li === 0) await scan(page, `${label} · end of ${id}:${li + 1}`);
+    }
+  }
+  await go(`(()=>{Q=null;location.hash="#home";render()})()`);
 
   /* practice and principle practice (only what she has learned, so only for the learner who has done steps) */
   if (stepsDone) {
